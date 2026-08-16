@@ -1,0 +1,35 @@
+# Environment
+.env
+.env.local
+venv/
+env/
+*.pyc
+__pycache__/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+
+# Artifacts (local cache, but not snapshot)
+artifacts/*.json
+!artifacts/binance_usdm_snapshot.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+*.egg-info/
+dist/
+build/
+
+# Cache
+.pytest_cache/
+.coverage
+htmlcov/

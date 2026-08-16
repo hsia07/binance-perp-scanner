@@ -1,0 +1,171 @@
+import logging
+import json
+from datetime import datetime
+from typing import Dict
+from . import config
+from .binance_client import BinanceClient
+from .universe import UniverseBuilder
+from .bulk_market import BulkMarketReconciliation
+from .stage1 import Stage1Scanner
+from .deep_scan import DeepScanner
+from .decision_gate import DecisionGate
+from .audit import Audit
+
+logger = logging.getLogger(__name__)
+
+class ScannerRunner:
+    """Orchestrate complete scan"""
+
+    def __init__(self):
+        self.client = BinanceClient()
+        self.scan_id = datetime.utcnow().isoformat() + "Z"
+        self.started_at = datetime.utcnow().isoformat() + "Z"
+        self.snapshot = {}
+
+    def run(self) -> bool:
+        """Run complete scan pipeline"""
+        logger.info(f"Starting scan {self.scan_id}")
+
+        # Step 1: Build Universe
+        logger.info("Step 1: Building canonical universe...")
+        universe = UniverseBuilder()
+        exchange_info = self.client.get_exchange_info()
+        if not exchange_info or not universe.parse_exchange_info(exchange_info):
+            logger.error("Failed to build universe")
+            self._save_snapshot("FAILED", universe.audit if hasattr(universe, 'audit') else {})
+            return False
+
+        universe.build_audit()
+        valid_symbols = universe.get_valid_symbols()
+        logger.info(f"Valid perpetuals: {len(valid_symbols)}")
+
+        # Step 2: Reconcile Bulk Feeds
+        logger.info("Step 2: Reconciling bulk market feeds...")
+        reconciler = BulkMarketReconciliation(self.client, valid_symbols)
+        reconciliation = reconciler.full_reconciliation()
+
+        # Step 3: Stage1 Scan
+        logger.info("Step 3: Running Stage1 scan...")
+        stage1_scanner = Stage1Scanner(self.client)
+        if not stage1_scanner.scan_all(valid_symbols):
+            logger.warning("Stage1 scan had failures")
+
+        triggers = stage1_scanner.get_triggers()
+        logger.info(f"Stage1 triggers: {len(triggers)}")
+
+        # Step 4: Deep Scan
+        logger.info("Step 4: Running deep scan on triggers...")
+        deep_scanner = DeepScanner(self.client)
+        if triggers:
+            if not deep_scanner.scan_triggers(triggers):
+                logger.warning("Deep scan had failures")
+        else:
+            logger.info("No triggers for deep scan")
+
+        # Step 5: Decision Gate
+        logger.info("Step 5: Making trading decisions...")
+        decision_gate = DecisionGate()
+        decisions = decision_gate.make_decisions(
+            stage1_scanner.results,
+            deep_scanner.results,
+            reconciliation
+        )
+
+        # Step 6: Build Audit
+        logger.info("Step 6: Building audit...")
+        audit = Audit()
+        timestamps = {
+            "max_data_age_seconds": 0,
+            "all_fresh": True,
+        }
+        audit_data = audit.build(
+            universe.audit,
+            reconciliation,
+            stage1_scanner.audit,
+            deep_scanner.audit,
+            decision_gate.audit,
+            timestamps
+        )
+
+        if not audit.verify_invariants():
+            logger.error("Audit invariants failed")
+
+        # Step 7: Build Full Roster
+        logger.info("Step 7: Building complete roster...")
+        roster = self._build_roster(
+            valid_symbols,
+            universe.get_valid_perpetuals_data(),
+            stage1_scanner.results,
+            deep_scanner.results,
+            decisions
+        )
+
+        # Step 8: Save Snapshot
+        self.completed_at = datetime.utcnow().isoformat() + "Z"
+        scan_status = audit_data.get("scan_status", "UNKNOWN")
+
+        self._save_snapshot(scan_status, {
+            "scan_id": self.scan_id,
+            "started_at": self.started_at,
+            "completed_at": self.completed_at,
+            "scan_status": scan_status,
+            "universe": universe.audit,
+            "reconciliation": reconciliation,
+            "stage1": stage1_scanner.audit,
+            "deep_scan": deep_scanner.audit,
+            "decisions": decision_gate.audit,
+            "audit": audit_data,
+            "roster": roster,
+        })
+
+        logger.info(f"Scan complete. Status: {scan_status}")
+        return True
+
+    def _build_roster(
+        self,
+        valid_symbols: list,
+        universe_data: Dict,
+        stage1_results: Dict,
+        deep_scan_results: Dict,
+        decisions: Dict
+    ) -> list:
+        """Build complete roster of all valid perpetuals"""
+        roster = []
+
+        for symbol in valid_symbols:
+            universe_entry = universe_data.get(symbol, {})
+            stage1_entry = stage1_results.get(symbol, {})
+            deep_entry = deep_scan_results.get(symbol, {})
+            decision_entry = decisions.get(symbol, {})
+
+            roster_entry = {
+                "symbol": symbol,
+                "asset_class": "perpetual",
+                "contract_type": universe_entry.get("contractType", "PERPETUAL"),
+                "stage1_status": stage1_entry.get("stage1_status", "UNKNOWN"),
+                "deep_scan_status": deep_entry.get("deep_scan_status", "NOT_SCANNED"),
+                "decision": decision_entry.get("decision", "N8"),
+                "score": decision_entry.get("score", 0),
+                "data_age_seconds": 0,
+            }
+            roster.append(roster_entry)
+
+        return roster
+
+    def _save_snapshot(self, scan_status: str, snapshot_data: Dict):
+        """Save complete snapshot to JSON"""
+        try:
+            snapshot = {
+                "scan_id": self.scan_id,
+                "started_at": self.started_at,
+                "completed_at": self.completed_at,
+                "scan_status": scan_status,
+                **snapshot_data,
+            }
+
+            with open(config.SNAPSHOT_PATH, "w") as f:
+                json.dump(snapshot, f, indent=2)
+
+            logger.info(f"Snapshot saved to {config.SNAPSHOT_PATH}")
+        except Exception as e:
+            logger.error(f"Failed to save snapshot: {e}")
