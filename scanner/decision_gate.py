@@ -1,6 +1,7 @@
 import logging
 from typing import Dict, List, Optional
 from . import config
+from .trade_geometry import compute_trade_geometry
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,10 @@ class DecisionGate:
 
             # Simple decision logic (can be enhanced with ML)
             decision_result = self._make_decision(symbol, stage1_data, deep_data)
+
+            # Trade geometry hard gates (RR, ATR distance) - only applies to
+            # tentative LONG/SHORT candidates
+            decision_result = self._apply_trade_geometry_gate(symbol, decision_result, deep_data)
             self.decisions[symbol] = decision_result
 
             # Update audit
@@ -57,6 +62,8 @@ class DecisionGate:
                 self.audit["watch_count"] += 1
             elif decision == "NO_TRADE":
                 self.audit["no_trade_count"] += 1
+            elif decision == "VETO":
+                self.audit["veto_count"] += 1
             elif decision == "N8":
                 self.audit["n8_count"] += 1
 
@@ -165,6 +172,64 @@ class DecisionGate:
                 "decision": "N8",
                 "reason": "CALCULATION_ERROR",
             }
+
+    def _apply_trade_geometry_gate(self, symbol: str, decision_result: Dict, deep_data: Dict) -> Dict:
+        """Enforce RR (N7) and ATR-distance (N5) hard gates on LONG/SHORT candidates.
+
+        A candidate whose entry/stop/target geometry cannot be defensibly
+        determined from Deep Scan structure is downgraded to N8, never
+        allowed to remain a formal LONG/SHORT.
+        """
+        decision = decision_result.get("decision")
+        if decision not in ("LONG", "SHORT"):
+            return decision_result
+
+        indicators_1h = deep_data.get("indicators_1h", {})
+        geometry = compute_trade_geometry(decision, indicators_1h)
+
+        if geometry is None:
+            return {
+                "symbol": symbol,
+                "decision": "N8",
+                "reason": "GEOMETRY_UNDETERMINED",
+            }
+
+        if geometry["rr"] < config.MIN_RR:
+            return {
+                "symbol": symbol,
+                "decision": "VETO",
+                "veto_reason": "N7",
+                "geometry": geometry,
+            }
+
+        if geometry["price_distance_atr"] > config.MAX_PRICE_DISTANCE_ATR:
+            return {
+                "symbol": symbol,
+                "decision": "VETO",
+                "veto_reason": "N5",
+                "geometry": geometry,
+            }
+
+        decision_result["geometry"] = geometry
+        return decision_result
+
+    def downgrade_for_incomplete_scan(self):
+        """A formal LONG/SHORT is only trustworthy when the overall scan is
+        COMPLETE. Called by the runner when scan_status != COMPLETE; downgrades
+        any LONG/SHORT to WATCH and recomputes the affected audit counts.
+        """
+        for symbol, decision_result in self.decisions.items():
+            if decision_result.get("decision") in ("LONG", "SHORT"):
+                self.decisions[symbol] = {
+                    "symbol": symbol,
+                    "decision": "WATCH",
+                    "downgrade_reason": "SCAN_INCOMPLETE",
+                    "original_decision": decision_result.get("decision"),
+                }
+
+        self.audit["long_count"] = sum(1 for d in self.decisions.values() if d.get("decision") == "LONG")
+        self.audit["short_count"] = sum(1 for d in self.decisions.values() if d.get("decision") == "SHORT")
+        self.audit["watch_count"] = sum(1 for d in self.decisions.values() if d.get("decision") == "WATCH")
 
     def _check_ema_cross(self, indicators: Dict) -> str:
         """Check EMA crossover"""

@@ -90,6 +90,20 @@ class ScannerRunner:
         if not audit.verify_invariants():
             logger.error("Audit invariants failed")
 
+        # Formal LONG/SHORT signals require a COMPLETE scan. If the overall
+        # scan is not COMPLETE, downgrade any LONG/SHORT to WATCH and
+        # recompute the audit with the corrected counts.
+        if audit_data.get("scan_status") != "COMPLETE":
+            decision_gate.downgrade_for_incomplete_scan()
+            audit_data = audit.build(
+                universe.audit,
+                reconciliation,
+                stage1_scanner.audit,
+                deep_scanner.audit,
+                decision_gate.audit,
+                timestamps
+            )
+
         # Step 7: Build Full Roster
         logger.info("Step 7: Building complete roster...")
         roster = self._build_roster(

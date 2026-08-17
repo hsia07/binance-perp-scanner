@@ -33,3 +33,5 @@ build/
 .pytest_cache/
 .coverage
 htmlcov/
+artifacts/binance_usdm_snapshot.json
+!artifacts/binance_usdm_snapshot.json

@@ -24,6 +24,9 @@ class Audit:
         # Check completion gate
         scan_complete = (
             universe_audit.get("invariant_pass", False) and
+            reconciliation.get("ticker_missing_valid", 0) == 0 and
+            reconciliation.get("mark_missing_valid", 0) == 0 and
+            reconciliation.get("book_missing_valid", 0) == 0 and
             stage1_audit.get("stage1_fail", 0) == 0 and
             deep_scan_audit.get("deep_scan_fail", 0) == 0 and
             timestamps.get("all_fresh", False)
