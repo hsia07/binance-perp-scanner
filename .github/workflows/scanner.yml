@@ -2,10 +2,8 @@ name: Binance Perpetual Scanner
 
 on:
   workflow_dispatch:
-  # Hourly schedule intentionally disabled until a manual workflow_dispatch
-  # run has been validated end-to-end on the self-hosted runner.
-  # schedule:
-  #   - cron: '0 * * * *'  # Every hour
+  schedule:
+    - cron: '0 * * * *'  # Every hour
 
 jobs:
   scan:
