@@ -112,14 +112,25 @@ class BinanceClient:
             logger.error(f"Failed to get book ticker: {e}")
             return None
 
-    def get_klines(self, symbol: str, interval: str, limit: int = 100) -> Optional[List]:
-        """Get kline data"""
+    def get_klines(
+        self, symbol: str, interval: str, limit: int = 100,
+        start_time: Optional[int] = None, end_time: Optional[int] = None,
+    ) -> Optional[List]:
+        """Get kline data. start_time/end_time are optional millisecond
+        timestamps (Binance's startTime/endTime) for fetching a specific
+        historical window rather than just the latest `limit` candles -
+        used by scanner_v2.calibration's forward-outcome engine. Omitted
+        by default, so existing callers are unaffected."""
         try:
             params = {
                 "symbol": symbol,
                 "interval": interval,
                 "limit": limit
             }
+            if start_time is not None:
+                params["startTime"] = start_time
+            if end_time is not None:
+                params["endTime"] = end_time
             response = self.session.get(
                 f"{self.base_url}/fapi/v1/klines",
                 params=params,

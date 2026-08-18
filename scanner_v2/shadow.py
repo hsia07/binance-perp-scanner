@@ -111,6 +111,14 @@ def _build_feature_inputs(
         "data_quality": {
             "spread_bps": spread,
             "quote_volume": quote_volume,
+            # Reference price at signal time, for the outcome-calibration
+            # engine (scanner_v2/calibration/) to compute forward returns
+            # from. Not part of the score/candidate formula - purely an
+            # additional already-computed raw value being persisted,
+            # exactly like quote_volume/spread_bps already were.
+            "mark_price": mark_price,
+            "last_price": last_price,
+            "funding_rate": funding_rate,
             "turnover_proxy": features.turnover_proxy(quote_volume),
             "open_interest": features.NOT_INCLUDED_AT_STAGE1,
         },
@@ -187,7 +195,7 @@ def run_shadow(valid_symbols: List[str], stage1_results: Dict[str, Dict], client
         shadow_records.append(record)
 
     comparison = build_comparison(shadow_records, universe_count=len(valid_symbols))
-    return {"shadow_records": shadow_records, "comparison": comparison}
+    return {"shadow_records": shadow_records, "comparison": comparison, "btc_regime": btc_change_pct}
 
 
 def _percentile(sorted_values: List[float], pct: float) -> Optional[float]:

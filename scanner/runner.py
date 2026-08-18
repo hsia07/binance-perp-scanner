@@ -12,6 +12,7 @@ from .deep_scan import DeepScanner
 from .decision_gate import DecisionGate
 from .audit import Audit
 from scanner_v2 import shadow as v2_shadow
+from scanner_v2.calibration import event_log as v2_event_log
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +69,16 @@ class ScannerRunner:
                 f"Stage1 V2 shadow: {v2_result['comparison']['v2_candidate_count']} candidates "
                 f"(overlap={v2_result['comparison']['overlap_count']})"
             )
+            try:
+                events = [
+                    v2_event_log.build_event(self.scan_id, record, v2_result.get("btc_regime"))
+                    for record in v2_result["shadow_records"]
+                ]
+                events_path = os.path.join(config.ARTIFACTS_DIR, "stage1_v2_candidate_events.jsonl")
+                v2_event_log.append_events(events, events_path)
+                logger.info(f"Stage1 V2 candidate events appended: {len(events)} -> {events_path}")
+            except Exception as e:
+                logger.error(f"Stage1 V2 event logging failed (non-fatal): {e}")
         except Exception as e:
             logger.error(f"Stage1 V2 shadow failed (non-fatal, production unaffected): {e}")
 

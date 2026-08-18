@@ -84,7 +84,7 @@ class FakeBinanceClient:
             return self.book_by_symbol.get(symbol)
         return list(self.book_by_symbol.values())
 
-    def get_klines(self, symbol: str, interval: str, limit: int = 100):
+    def get_klines(self, symbol: str, interval: str, limit: int = 100, start_time=None, end_time=None):
         if symbol in self.fail_deep_scan_symbols:
             return None
         return self.klines_by_symbol.get(symbol)
