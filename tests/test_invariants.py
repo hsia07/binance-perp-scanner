@@ -17,6 +17,7 @@ from scanner.stage1 import Stage1Scanner
 from scanner.deep_scan import DeepScanner
 from scanner.decision_gate import DecisionGate
 from scanner.audit import Audit
+from scanner.runner import ScannerRunner
 from tests.conftest import FakeBinanceClient, make_symbol, make_klines
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -344,6 +345,51 @@ class TestDecisionGateInvariants:
         assert gate.audit["long_count"] == 0
         assert gate.audit["short_count"] == 0
         assert gate.audit["watch_count"] == 3
+
+
+class TestCandidatesExtension:
+    """M1A additive extension: runner._build_candidates persists already-
+    computed stage1/deep_scan/decision detail without touching any
+    scoring/trigger/veto logic. Only symbols that reached Deep Scan appear.
+    """
+
+    def test_build_candidates_covers_only_deep_scanned_symbols(self):
+        runner = ScannerRunner.__new__(ScannerRunner)  # skip __init__ (no client needed)
+        universe_data = {
+            "AUSDT": {"contractType": "PERPETUAL"},
+            "BUSDT": {"contractType": "PERPETUAL"},
+        }
+        stage1_results = {
+            "AUSDT": {"symbol": "AUSDT", "stage1_status": "STAGE1_TRIGGER"},
+            "BUSDT": {"symbol": "BUSDT", "stage1_status": "STAGE1_PASS_NO_TRIGGER"},
+        }
+        deep_scan_results = {
+            "AUSDT": {"symbol": "AUSDT", "deep_scan_status": "DEEP_SCAN_COMPLETE"},
+        }
+        decisions = {
+            "AUSDT": {"symbol": "AUSDT", "decision": "LONG", "score": 70},
+        }
+
+        candidates = runner._build_candidates(universe_data, stage1_results, deep_scan_results, decisions)
+
+        assert len(candidates) == 1
+        assert candidates[0]["symbol"] == "AUSDT"
+        assert candidates[0]["contract_type"] == "PERPETUAL"
+        assert candidates[0]["stage1"]["stage1_status"] == "STAGE1_TRIGGER"
+        assert candidates[0]["deep_scan"]["deep_scan_status"] == "DEEP_SCAN_COMPLETE"
+        assert candidates[0]["decision"]["decision"] == "LONG"
+
+    def test_build_candidates_does_not_mutate_inputs(self):
+        runner = ScannerRunner.__new__(ScannerRunner)
+        deep_scan_results = {"AUSDT": {"symbol": "AUSDT", "deep_scan_status": "DEEP_SCAN_COMPLETE"}}
+        stage1_results = {"AUSDT": {"symbol": "AUSDT"}}
+        decisions = {"AUSDT": {"symbol": "AUSDT", "decision": "WATCH"}}
+        import copy
+        before = copy.deepcopy(deep_scan_results)
+
+        runner._build_candidates({}, stage1_results, deep_scan_results, decisions)
+
+        assert deep_scan_results == before
 
 
 class TestSnapshotInvariants:

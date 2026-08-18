@@ -114,6 +114,19 @@ class ScannerRunner:
             decisions
         )
 
+        # Step 7b: Build rich candidate records. This is purely additive
+        # persistence of data the pipeline already computed above (stage1
+        # metrics, deep-scan indicators/OI/funding/book, decision detail
+        # including trade geometry) - no new fetching, no scoring/trigger/
+        # veto logic touched. Only symbols that reached Deep Scan are
+        # included, since only those have this detail available.
+        candidates = self._build_candidates(
+            universe.get_valid_perpetuals_data(),
+            stage1_scanner.results,
+            deep_scanner.results,
+            decisions
+        )
+
         # Step 8: Save Snapshot
         self.completed_at = datetime.utcnow().isoformat() + "Z"
         scan_status = audit_data.get("scan_status", "UNKNOWN")
@@ -130,6 +143,7 @@ class ScannerRunner:
             "decisions": decision_gate.audit,
             "audit": audit_data,
             "roster": roster,
+            "candidates": candidates,
         })
 
         logger.info(f"Scan complete. Status: {scan_status}")
@@ -165,6 +179,38 @@ class ScannerRunner:
             roster.append(roster_entry)
 
         return roster
+
+    def _build_candidates(
+        self,
+        universe_data: Dict,
+        stage1_results: Dict,
+        deep_scan_results: Dict,
+        decisions: Dict,
+    ) -> list:
+        """Persist the full stage1/deep-scan/decision detail already held in
+        memory for every symbol that reached Deep Scan. This is a read-only
+        serialization of existing pipeline output - it adds no new market
+        data fetches and changes no scoring/trigger/veto logic. Downstream
+        consumers (e.g. decision_snapshot) should treat this as the richest
+        available per-symbol data in the artifact; fields this scanner does
+        not compute are simply absent, never fabricated.
+        """
+        candidates = []
+
+        for symbol, deep_data in deep_scan_results.items():
+            universe_entry = universe_data.get(symbol, {})
+            stage1_data = stage1_results.get(symbol, {})
+            decision_data = decisions.get(symbol, {})
+
+            candidates.append({
+                "symbol": symbol,
+                "contract_type": universe_entry.get("contractType", "PERPETUAL"),
+                "stage1": stage1_data,
+                "deep_scan": deep_data,
+                "decision": decision_data,
+            })
+
+        return candidates
 
     def _save_snapshot(self, scan_status: str, snapshot_data: Dict):
         """Save complete snapshot to JSON"""
