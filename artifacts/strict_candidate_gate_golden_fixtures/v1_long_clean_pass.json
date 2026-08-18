@@ -1,0 +1,65 @@
+{
+  "candidate_id": "golden-scg-v1-long-cand",
+  "candidate_timestamp": "2026-08-18T11:59:00Z",
+  "diagnostics": {
+    "ask": 98.4984,
+    "atr_1h": 1.64223946,
+    "bid": 98.30160000000001,
+    "data_quality_family_status": {
+      "book": "FRESH",
+      "funding": "FRESH",
+      "kline_15m": "FRESH",
+      "kline_1d": "FRESH",
+      "kline_1h": "FRESH",
+      "kline_4h": "FRESH",
+      "kline_5m": "FRESH",
+      "oi": "FRESH",
+      "price": "FRESH"
+    },
+    "geometry": {
+      "atr": 1.64,
+      "ideal_entry": 98.0,
+      "price_distance_atr": 0.24390243902439374,
+      "reference_price": 98.4,
+      "reward_distance": 6.0,
+      "risk_distance": 1.6400000000000006,
+      "rr": 3.65,
+      "stop_price": 96.36,
+      "target_price": 104.0
+    },
+    "market_activity_check": "NOT_IMPLEMENTED",
+    "market_activity_min_quote_volume": null,
+    "non_fatal_diagnostics": [
+      "MARKET_ACTIVITY_CHECK_NOT_IMPLEMENTED",
+      "STRUCTURAL_CONTRADICTION_CHECK_NOT_IMPLEMENTED"
+    ],
+    "spread_bps": 19.999999999999602,
+    "structural_contradiction_check": "NOT_IMPLEMENTED"
+  },
+  "evaluated_at": "2026-08-18T12:00:00Z",
+  "final_status": "AI_READY",
+  "gate_hash": "995a724327db07f181c84cd1f3411db8635e1e845e8f9b73b740da443ac2471d",
+  "gate_id": "gate_e070751891a1561311bccf984d759176",
+  "hard_vetoes": [],
+  "post_context": {
+    "reason_codes": [
+      "PASS_POST_CONTEXT",
+      "MARKET_ACTIVITY_CHECK_NOT_IMPLEMENTED",
+      "STRUCTURAL_CONTRADICTION_CHECK_NOT_IMPLEMENTED"
+    ],
+    "status": "PASS"
+  },
+  "pre_context": {
+    "reason_codes": [
+      "PASS_PRE_CONTEXT"
+    ],
+    "status": "PASS"
+  },
+  "schema_version": "strict_candidate_gate_v1",
+  "source": {
+    "context_snapshot_hash": "126661a460aee781e07c76678790409eead93f4b6f5f9e3dad6425065f04b566",
+    "context_snapshot_id": "ctx_679b812e8ee224e04a194c1aefd23ee5",
+    "deep_scan_version": "scanner.deep_scan",
+    "stage1_version": "STAGE1_V1"
+  }
+}

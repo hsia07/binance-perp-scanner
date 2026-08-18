@@ -1,0 +1,65 @@
+{
+  "candidate_id": "golden-scg-long-evt",
+  "candidate_timestamp": "2026-08-18T11:58:00Z",
+  "diagnostics": {
+    "ask": 98.4984,
+    "atr_1h": 1.64223946,
+    "bid": 98.30160000000001,
+    "data_quality_family_status": {
+      "book": "FRESH",
+      "funding": "FRESH",
+      "kline_15m": "FRESH",
+      "kline_1d": "FRESH",
+      "kline_1h": "FRESH",
+      "kline_4h": "FRESH",
+      "kline_5m": "FRESH",
+      "oi": "FRESH",
+      "price": "FRESH"
+    },
+    "geometry": {
+      "atr": 1.64223946,
+      "ideal_entry": 98.0,
+      "price_distance_atr": 0.2436,
+      "reference_price": 98.4,
+      "reward_distance": 6.0,
+      "risk_distance": 1.642239459999999,
+      "rr": 3.6535,
+      "stop_price": 96.35776054,
+      "target_price": 104.0
+    },
+    "market_activity_check": "NOT_IMPLEMENTED",
+    "market_activity_min_quote_volume": null,
+    "non_fatal_diagnostics": [
+      "MARKET_ACTIVITY_CHECK_NOT_IMPLEMENTED",
+      "STRUCTURAL_CONTRADICTION_CHECK_NOT_IMPLEMENTED"
+    ],
+    "spread_bps": 19.999999999999602,
+    "structural_contradiction_check": "NOT_IMPLEMENTED"
+  },
+  "evaluated_at": "2026-08-18T12:00:00Z",
+  "final_status": "SHADOW_AI_READY",
+  "gate_hash": "015e7cd7ba63d158f2ccad4dc0751426e3b092d9c78a72c25d6695d126fcf3dc",
+  "gate_id": "gate_af6fe963e7a6b5643c9451de1dae0ff7",
+  "hard_vetoes": [],
+  "post_context": {
+    "reason_codes": [
+      "PASS_POST_CONTEXT",
+      "MARKET_ACTIVITY_CHECK_NOT_IMPLEMENTED",
+      "STRUCTURAL_CONTRADICTION_CHECK_NOT_IMPLEMENTED"
+    ],
+    "status": "PASS"
+  },
+  "pre_context": {
+    "reason_codes": [
+      "PASS_PRE_CONTEXT"
+    ],
+    "status": "PASS"
+  },
+  "schema_version": "strict_candidate_gate_v1",
+  "source": {
+    "context_snapshot_hash": "f3b21237bd6aa3f2c1ba69ddfe4352405bff8853d3044728d0957a5f377fe646",
+    "context_snapshot_id": "ctx_b1c5676d009e0e43e0ff4eefaf123a33",
+    "deep_scan_version": "NOT_APPLICABLE_SHADOW_NEVER_DEEP_SCANNED",
+    "stage1_version": "STAGE1_V2_SHADOW"
+  }
+}

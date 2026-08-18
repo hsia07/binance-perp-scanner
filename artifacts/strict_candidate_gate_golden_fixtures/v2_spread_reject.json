@@ -1,0 +1,46 @@
+{
+  "candidate_id": "golden-scg-reject-evt",
+  "candidate_timestamp": "2026-08-18T11:58:00Z",
+  "diagnostics": {
+    "ask": 100.86,
+    "bid": 95.94000000000001,
+    "data_quality_family_status": {
+      "book": "FRESH",
+      "funding": "FRESH",
+      "kline_15m": "FRESH",
+      "kline_1d": "FRESH",
+      "kline_1h": "FRESH",
+      "kline_4h": "FRESH",
+      "kline_5m": "FRESH",
+      "oi": "FRESH",
+      "price": "FRESH"
+    },
+    "spread_bps": 499.9999999999987
+  },
+  "evaluated_at": "2026-08-18T12:00:00Z",
+  "final_status": "REJECT",
+  "gate_hash": "6be3f2f6f058609e97bd580695aebc6d16405811ed73407959179e8680a8e3e7",
+  "gate_id": "gate_e9838bc9a86740aabec53a85d21320bb",
+  "hard_vetoes": [
+    "REJECT_SPREAD"
+  ],
+  "post_context": {
+    "reason_codes": [
+      "REJECT_SPREAD"
+    ],
+    "status": "REJECT"
+  },
+  "pre_context": {
+    "reason_codes": [
+      "PASS_PRE_CONTEXT"
+    ],
+    "status": "PASS"
+  },
+  "schema_version": "strict_candidate_gate_v1",
+  "source": {
+    "context_snapshot_hash": "c86f516c217501ee4a453d74d96cb98e0210f00625989f52f79872d574b19ce6",
+    "context_snapshot_id": "ctx_f0ee301832c7eecadd5121c5746e68bc",
+    "deep_scan_version": "NOT_APPLICABLE_SHADOW_NEVER_DEEP_SCANNED",
+    "stage1_version": "STAGE1_V2_SHADOW"
+  }
+}
