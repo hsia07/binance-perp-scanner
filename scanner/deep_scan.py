@@ -50,7 +50,17 @@ class DeepScanner:
             # Get klines (multiple timeframes)
             klines_5m = self.client.get_klines(symbol, "5m", limit=288)  # 24h of 5m
             klines_15m = self.client.get_klines(symbol, "15m", limit=96)  # 24h of 15m
-            klines_1h = self.client.get_klines(symbol, "1h", limit=24)  # 24h of 1h
+            # EMA-26 needs at least 26 data points; the old limit=24 (24h of
+            # 1h candles) made 1h ema_26 structurally always None, which in
+            # turn made _check_ema_cross() always return "UNKNOWN" for 1h.
+            # 100 gives ~74 warm-up bars beyond the 26 minimum - past the
+            # point (~26+39=65 bars, from (1-2/27)^n<5%) where the EMA's
+            # SMA-seeded warm-up has decayed to <5% influence - while
+            # staying inside Binance's weight=1 bracket for this endpoint
+            # (measured: limit<=100 costs weight 1, same as the old
+            # limit=24; limit=200 already costs weight 2).
+            klines_1h = self.client.get_klines(symbol, "1h", limit=100)
+
 
             if not (klines_5m and klines_15m and klines_1h):
                 logger.warning(f"Missing klines for {symbol}")

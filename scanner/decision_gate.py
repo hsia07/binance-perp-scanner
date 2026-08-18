@@ -98,7 +98,10 @@ class DecisionGate:
 
         try:
             price_change = stage1_data.get("price_change_24h", 0)
-            volume = stage1_data.get("volume_24h", 0)
+            # volume_24h can be None (missing quoteVolume upstream) - treat
+            # unknown the same as not-high-volume for this scoring bonus.
+            # The raw None is preserved wherever it is persisted for M1A.
+            volume = stage1_data.get("volume_24h") or 0
             funding = stage1_data.get("funding_rate", 0)
 
             indicators_1h = deep_data.get("indicators_1h", {})

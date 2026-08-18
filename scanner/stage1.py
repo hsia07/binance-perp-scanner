@@ -84,7 +84,13 @@ class Stage1Scanner:
             last_price = float(ticker.get("lastPrice", 0))
             mark_price = float(mark.get("markPrice", 0))
             index_price = float(mark.get("indexPrice", 0))
-            volume_24h = float(ticker.get("quoteAsset", 0))
+            # 24h quote-asset (USDT) volume. Binance's ticker/24hr response
+            # field is "quoteVolume" ("volume" is base-asset volume, a
+            # different unit). No fallback to 0: if the field is genuinely
+            # absent, volume_24h stays None so callers cannot mistake
+            # "unknown" for "zero volume".
+            quote_volume_raw = ticker.get("quoteVolume")
+            volume_24h = float(quote_volume_raw) if quote_volume_raw is not None else None
             price_change_24h = float(ticker.get("priceChangePercent", 0))
             bid = float(book.get("bidPrice", 0))
             ask = float(book.get("askPrice", 0))
@@ -95,7 +101,7 @@ class Stage1Scanner:
             # Simple trigger logic (can be enhanced)
             is_trigger = (
                 abs(price_change_24h) > 5 or  # Large price move
-                volume_24h > 1000000000 or  # High volume
+                (volume_24h is not None and volume_24h > 1000000000) or  # High volume
                 abs(funding_rate) > 0.05 or  # Extreme funding
                 spread_bps > 50  # Wide spread indicates opportunity
             )
