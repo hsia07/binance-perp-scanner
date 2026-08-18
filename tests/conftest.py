@@ -48,6 +48,7 @@ class FakeBinanceClient:
         funding_by_symbol: Optional[Dict[str, List]] = None,
         oi_by_symbol: Optional[Dict[str, Dict]] = None,
         orderbook_by_symbol: Optional[Dict[str, Dict]] = None,
+        oi_hist_by_symbol: Optional[Dict[str, List]] = None,
         fail_deep_scan_symbols: Optional[set] = None,
     ):
         self.exchange_info = exchange_info or {"symbols": []}
@@ -58,6 +59,7 @@ class FakeBinanceClient:
         self.funding_by_symbol = funding_by_symbol or {}
         self.oi_by_symbol = oi_by_symbol or {}
         self.orderbook_by_symbol = orderbook_by_symbol or {}
+        self.oi_hist_by_symbol = oi_hist_by_symbol or {}
         self.fail_deep_scan_symbols = fail_deep_scan_symbols or set()
 
     def ping(self) -> bool:
@@ -97,3 +99,6 @@ class FakeBinanceClient:
 
     def get_order_book(self, symbol: str, limit: int = 20):
         return self.orderbook_by_symbol.get(symbol, {"bids": [], "asks": []})
+
+    def get_open_interest_hist(self, symbol: str, period: str = "15m", limit: int = 30):
+        return self.oi_hist_by_symbol.get(symbol, [])

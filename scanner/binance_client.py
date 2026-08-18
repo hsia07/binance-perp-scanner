@@ -178,6 +178,26 @@ class BinanceClient:
             logger.error(f"Failed to get OI for {symbol}: {e}")
             return None
 
+    def get_open_interest_hist(self, symbol: str, period: str = "15m", limit: int = 30) -> Optional[List]:
+        """Get historical open interest (separate /futures/data/ endpoint
+        from get_open_interest's current-only /fapi/v1/openInterest).
+        period: one of 5m/15m/30m/1h/2h/4h/6h/12h/1d. Verified live
+        2026-08-18 for BTCUSDT - used by ai_market_context for
+        candidate-level OI-change context, never full-universe."""
+        try:
+            params = {"symbol": symbol, "period": period, "limit": limit}
+            response = self.session.get(
+                f"{self.base_url}/futures/data/openInterestHist",
+                params=params,
+                timeout=self.timeout
+            )
+            if response.status_code == 200:
+                return response.json()
+            return None
+        except Exception as e:
+            logger.error(f"Failed to get OI history for {symbol}: {e}")
+            return None
+
     def get_order_book(self, symbol: str, limit: int = 20) -> Optional[Dict]:
         """Get order book snapshot"""
         try:

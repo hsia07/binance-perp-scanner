@@ -1,0 +1,499 @@
+{
+  "candidate": {
+    "candidate_event_id": "golden-reject-evt",
+    "candidate_timestamp": "2026-08-18T11:58:00Z",
+    "contract_type": "PERPETUAL",
+    "direction": "LONG",
+    "quote_asset": "USDT",
+    "scan_id": "fixture-scan",
+    "source_decision_snapshot_hash": null,
+    "source_decision_snapshot_id": null,
+    "source_system": "STAGE1_V2_SHADOW",
+    "symbol": "GOLDREJECTUSDT"
+  },
+  "data_quality": {
+    "ai_eligible": false,
+    "family_status": {
+      "book": "MISSING",
+      "funding": "FRESH",
+      "kline_15m": "FRESH",
+      "kline_1d": "FRESH",
+      "kline_1h": "FRESH",
+      "kline_4h": "FRESH",
+      "kline_5m": "FRESH",
+      "oi": "FRESH",
+      "price": "FRESH"
+    },
+    "mandatory_families": [
+      "book",
+      "kline_1d",
+      "kline_1h",
+      "kline_4h",
+      "price"
+    ],
+    "mandatory_family_failures": [
+      "book"
+    ]
+  },
+  "deep_scan": {
+    "direction": "LONG",
+    "long_score": 15.0,
+    "short_score": 2.0,
+    "version": "scanner_v2"
+  },
+  "flow": {
+    "15m": {
+      "bars": 60,
+      "formula": "taker_sell_quote_volume = sum(quote_volume) - sum(taker_buy_quote_volume) over the window; ratio = buy/sell",
+      "taker_buy_quote_volume": 4048556.399999996,
+      "taker_buy_sell_ratio": 1.4999999999999991,
+      "taker_sell_quote_volume": 2699037.599999999,
+      "timeframe": "15m"
+    },
+    "1h": {
+      "bars": 60,
+      "formula": "taker_sell_quote_volume = sum(quote_volume) - sum(taker_buy_quote_volume) over the window; ratio = buy/sell",
+      "taker_buy_quote_volume": 4048556.399999996,
+      "taker_buy_sell_ratio": 1.4999999999999991,
+      "taker_sell_quote_volume": 2699037.599999999,
+      "timeframe": "1h"
+    },
+    "5m": {
+      "bars": 60,
+      "formula": "taker_sell_quote_volume = sum(quote_volume) - sum(taker_buy_quote_volume) over the window; ratio = buy/sell",
+      "taker_buy_quote_volume": 4048556.399999996,
+      "taker_buy_sell_ratio": 1.4999999999999991,
+      "taker_sell_quote_volume": 2699037.599999999,
+      "timeframe": "5m"
+    }
+  },
+  "generated_at": "2026-08-18T12:09:54.947979+00:00",
+  "instrument": {
+    "contract_type": "PERPETUAL",
+    "quote_asset": "USDT",
+    "symbol": "GOLDREJECTUSDT"
+  },
+  "liquidity": {
+    "execution_context": {
+      "ask": null,
+      "bid": null,
+      "depth_within_bps": {
+        "10bps": null,
+        "25bps": null,
+        "5bps": null
+      },
+      "mid": null,
+      "spread_abs": null,
+      "spread_bps": null
+    },
+    "provenance": {
+      "book_ticker": {
+        "data_age_ms": null,
+        "endpoint": "/fapi/v1/ticker/bookTicker",
+        "exchange_timestamp": null,
+        "fetch_timestamp": "2026-08-18T12:00:00Z",
+        "formula": null,
+        "raw_or_derived": "raw",
+        "source_exchange": "BINANCE",
+        "symbol": "GOLDREJECTUSDT",
+        "version": null
+      },
+      "depth": {
+        "data_age_ms": null,
+        "endpoint": "/fapi/v1/depth",
+        "exchange_timestamp": null,
+        "fetch_timestamp": "2026-08-18T12:00:00Z",
+        "formula": null,
+        "raw_or_derived": "raw",
+        "source_exchange": "BINANCE",
+        "symbol": "GOLDREJECTUSDT",
+        "version": null
+      }
+    }
+  },
+  "market_regime": {
+    "btc_atr_1h": 15.4,
+    "btc_return_1h_pct": 0.02463661000246366,
+    "btc_return_24h_pct": 0.5946481665014867,
+    "btc_return_4h_pct": 0.02463661000246366,
+    "market_breadth": null,
+    "reference_symbol": "BTCUSDT"
+  },
+  "parent_snapshot_id": null,
+  "positioning": {
+    "current_open_interest": 45000.0,
+    "funding": {
+      "current_funding_rate": 0.00015,
+      "next_funding_time": 1787058000000,
+      "provenance": {
+        "data_age_ms": null,
+        "endpoint": "/fapi/v1/premiumIndex",
+        "exchange_timestamp": null,
+        "fetch_timestamp": "2026-08-18T12:00:00Z",
+        "formula": null,
+        "raw_or_derived": "raw",
+        "source_exchange": "BINANCE",
+        "symbol": "GOLDREJECTUSDT",
+        "version": null
+      },
+      "recent_funding_history": [
+        {
+          "funding_rate": 0.0001,
+          "funding_time": 1787050800000
+        }
+      ]
+    },
+    "oi_change_pct": {
+      "15m": 2.2727,
+      "1h": 2.2727,
+      "4h": 2.2727
+    },
+    "oi_history_available": true,
+    "price_oi_quadrant_1h": {
+      "label": "LONG_BUILDUP",
+      "oi_change_pct": 2.2727,
+      "price_change_pct": 0.42480883602393477
+    },
+    "provenance": {
+      "open_interest": {
+        "data_age_ms": null,
+        "endpoint": "/fapi/v1/openInterest",
+        "exchange_timestamp": 1787054395000,
+        "fetch_timestamp": "2026-08-18T12:00:00Z",
+        "formula": null,
+        "raw_or_derived": "raw",
+        "source_exchange": "BINANCE",
+        "symbol": "GOLDREJECTUSDT",
+        "version": null
+      },
+      "open_interest_history": {
+        "data_age_ms": null,
+        "endpoint": "/futures/data/openInterestHist?period=15m",
+        "exchange_timestamp": null,
+        "fetch_timestamp": "2026-08-18T12:00:00Z",
+        "formula": null,
+        "raw_or_derived": "raw",
+        "source_exchange": "BINANCE",
+        "symbol": "GOLDREJECTUSDT",
+        "version": null
+      }
+    }
+  },
+  "price": {
+    "index_price": 118.1,
+    "mark_price": 118.2,
+    "reference_price": 118.2,
+    "timeframes": {
+      "15m": {
+        "closed_candle_count": 60,
+        "forming_candle": null,
+        "is_ai_decision_core": false,
+        "last_closed_candle": {
+          "close": 117.99999999999983,
+          "close_time": 1787054369999,
+          "high": 118.19999999999983,
+          "is_closed": true,
+          "low": 117.49999999999983,
+          "num_trades": 100,
+          "open": 117.69999999999983,
+          "open_time": 1787054310000,
+          "quote_volume": 124961.99999999983,
+          "taker_buy_base_volume": 635.4,
+          "taker_buy_quote_volume": 74977.1999999999,
+          "volume": 1059.0
+        },
+        "previous_closed_candles_summary": {
+          "count": 59,
+          "period_close": 117.69999999999983,
+          "period_high": 117.89999999999984,
+          "period_low": 99.8,
+          "period_open": 100.0,
+          "total_quote_volume": 6622631.999999995,
+          "total_volume": 60711.0
+        },
+        "timeframe": "15m"
+      },
+      "1d": {
+        "closed_candle_count": 60,
+        "forming_candle": null,
+        "is_ai_decision_core": true,
+        "last_closed_candle": {
+          "close": 117.99999999999983,
+          "close_time": 1787054369999,
+          "high": 118.19999999999983,
+          "is_closed": true,
+          "low": 117.49999999999983,
+          "num_trades": 100,
+          "open": 117.69999999999983,
+          "open_time": 1787054310000,
+          "quote_volume": 124961.99999999983,
+          "taker_buy_base_volume": 635.4,
+          "taker_buy_quote_volume": 74977.1999999999,
+          "volume": 1059.0
+        },
+        "previous_closed_candles_summary": {
+          "count": 59,
+          "period_close": 117.69999999999983,
+          "period_high": 117.89999999999984,
+          "period_low": 99.8,
+          "period_open": 100.0,
+          "total_quote_volume": 6622631.999999995,
+          "total_volume": 60711.0
+        },
+        "timeframe": "1d"
+      },
+      "1h": {
+        "closed_candle_count": 60,
+        "forming_candle": null,
+        "is_ai_decision_core": true,
+        "last_closed_candle": {
+          "close": 117.99999999999983,
+          "close_time": 1787054369999,
+          "high": 118.19999999999983,
+          "is_closed": true,
+          "low": 117.49999999999983,
+          "num_trades": 100,
+          "open": 117.69999999999983,
+          "open_time": 1787054310000,
+          "quote_volume": 124961.99999999983,
+          "taker_buy_base_volume": 635.4,
+          "taker_buy_quote_volume": 74977.1999999999,
+          "volume": 1059.0
+        },
+        "previous_closed_candles_summary": {
+          "count": 59,
+          "period_close": 117.69999999999983,
+          "period_high": 117.89999999999984,
+          "period_low": 99.8,
+          "period_open": 100.0,
+          "total_quote_volume": 6622631.999999995,
+          "total_volume": 60711.0
+        },
+        "timeframe": "1h"
+      },
+      "4h": {
+        "closed_candle_count": 60,
+        "forming_candle": null,
+        "is_ai_decision_core": true,
+        "last_closed_candle": {
+          "close": 117.99999999999983,
+          "close_time": 1787054369999,
+          "high": 118.19999999999983,
+          "is_closed": true,
+          "low": 117.49999999999983,
+          "num_trades": 100,
+          "open": 117.69999999999983,
+          "open_time": 1787054310000,
+          "quote_volume": 124961.99999999983,
+          "taker_buy_base_volume": 635.4,
+          "taker_buy_quote_volume": 74977.1999999999,
+          "volume": 1059.0
+        },
+        "previous_closed_candles_summary": {
+          "count": 59,
+          "period_close": 117.69999999999983,
+          "period_high": 117.89999999999984,
+          "period_low": 99.8,
+          "period_open": 100.0,
+          "total_quote_volume": 6622631.999999995,
+          "total_volume": 60711.0
+        },
+        "timeframe": "4h"
+      },
+      "5m": {
+        "closed_candle_count": 60,
+        "forming_candle": null,
+        "is_ai_decision_core": false,
+        "last_closed_candle": {
+          "close": 117.99999999999983,
+          "close_time": 1787054369999,
+          "high": 118.19999999999983,
+          "is_closed": true,
+          "low": 117.49999999999983,
+          "num_trades": 100,
+          "open": 117.69999999999983,
+          "open_time": 1787054310000,
+          "quote_volume": 124961.99999999983,
+          "taker_buy_base_volume": 635.4,
+          "taker_buy_quote_volume": 74977.1999999999,
+          "volume": 1059.0
+        },
+        "previous_closed_candles_summary": {
+          "count": 59,
+          "period_close": 117.69999999999983,
+          "period_high": 117.89999999999984,
+          "period_low": 99.8,
+          "period_open": 100.0,
+          "total_quote_volume": 6622631.999999995,
+          "total_volume": 60711.0
+        },
+        "timeframe": "5m"
+      }
+    }
+  },
+  "provenance": {
+    "candidate_source": "STAGE1_V2_SHADOW",
+    "fetch_count": 14
+  },
+  "schema_version": "ai_market_context_v1",
+  "snapshot_hash": "c1b85e38864e68815e7ec510ca31a12b1022c03806ca12398744783a604e8a65",
+  "snapshot_id": "ctx_657a97b07a3da415def9fdda033fdaef",
+  "snapshot_timestamp": "2026-08-18T12:00:00Z",
+  "stage1": {
+    "direction": "LONG",
+    "long_score": 15.0,
+    "short_score": 2.0,
+    "version": "scanner_v2"
+  },
+  "structure": {
+    "15m": {
+      "atr_normalized_extension": 0.0,
+      "breakout_status": "BREAKOUT_ABOVE_RECENT_HIGH",
+      "distance_to_recent_high_pct": 1.4427263670255862e-13,
+      "distance_to_recent_low_pct": 5.7245080500895575,
+      "lookback_bars": 20,
+      "recent_high": 118.19999999999983,
+      "recent_low": 111.79999999999988,
+      "swing_high": "NOT_IMPLEMENTED",
+      "swing_low": "NOT_IMPLEMENTED"
+    },
+    "1d": {
+      "atr_normalized_extension": 0.0,
+      "breakout_status": "BREAKOUT_ABOVE_RECENT_HIGH",
+      "distance_to_recent_high_pct": 1.4427263670255862e-13,
+      "distance_to_recent_low_pct": 5.7245080500895575,
+      "lookback_bars": 20,
+      "recent_high": 118.19999999999983,
+      "recent_low": 111.79999999999988,
+      "swing_high": "NOT_IMPLEMENTED",
+      "swing_low": "NOT_IMPLEMENTED"
+    },
+    "1h": {
+      "atr_normalized_extension": 0.0,
+      "breakout_status": "BREAKOUT_ABOVE_RECENT_HIGH",
+      "distance_to_recent_high_pct": 1.4427263670255862e-13,
+      "distance_to_recent_low_pct": 5.7245080500895575,
+      "lookback_bars": 20,
+      "recent_high": 118.19999999999983,
+      "recent_low": 111.79999999999988,
+      "swing_high": "NOT_IMPLEMENTED",
+      "swing_low": "NOT_IMPLEMENTED"
+    },
+    "4h": {
+      "atr_normalized_extension": 0.0,
+      "breakout_status": "BREAKOUT_ABOVE_RECENT_HIGH",
+      "distance_to_recent_high_pct": 1.4427263670255862e-13,
+      "distance_to_recent_low_pct": 5.7245080500895575,
+      "lookback_bars": 20,
+      "recent_high": 118.19999999999983,
+      "recent_low": 111.79999999999988,
+      "swing_high": "NOT_IMPLEMENTED",
+      "swing_low": "NOT_IMPLEMENTED"
+    },
+    "5m": {
+      "atr_normalized_extension": 0.0,
+      "breakout_status": "BREAKOUT_ABOVE_RECENT_HIGH",
+      "distance_to_recent_high_pct": 1.4427263670255862e-13,
+      "distance_to_recent_low_pct": 5.7245080500895575,
+      "lookback_bars": 20,
+      "recent_high": 118.19999999999983,
+      "recent_low": 111.79999999999988,
+      "swing_high": "NOT_IMPLEMENTED",
+      "swing_low": "NOT_IMPLEMENTED"
+    }
+  },
+  "volatility": {
+    "15m": {
+      "atr": 0.7,
+      "atr_pct": 0.5932203389830516,
+      "formula": "Wilder ATR(period) (scanner.indicators.TechnicalIndicators.atr); expansion = last_true_range / atr",
+      "lookback": 14,
+      "realized_range_pct": 3.8983050847457394,
+      "timeframe": "15m",
+      "volatility_expansion_ratio": 1.0
+    },
+    "1d": {
+      "atr": 0.7,
+      "atr_pct": 0.5932203389830516,
+      "formula": "Wilder ATR(period) (scanner.indicators.TechnicalIndicators.atr); expansion = last_true_range / atr",
+      "lookback": 14,
+      "realized_range_pct": 3.8983050847457394,
+      "timeframe": "1d",
+      "volatility_expansion_ratio": 1.0
+    },
+    "1h": {
+      "atr": 0.7,
+      "atr_pct": 0.5932203389830516,
+      "formula": "Wilder ATR(period) (scanner.indicators.TechnicalIndicators.atr); expansion = last_true_range / atr",
+      "lookback": 14,
+      "realized_range_pct": 3.8983050847457394,
+      "timeframe": "1h",
+      "volatility_expansion_ratio": 1.0
+    },
+    "4h": {
+      "atr": 0.7,
+      "atr_pct": 0.5932203389830516,
+      "formula": "Wilder ATR(period) (scanner.indicators.TechnicalIndicators.atr); expansion = last_true_range / atr",
+      "lookback": 14,
+      "realized_range_pct": 3.8983050847457394,
+      "timeframe": "4h",
+      "volatility_expansion_ratio": 1.0
+    },
+    "5m": {
+      "atr": 0.7,
+      "atr_pct": 0.5932203389830516,
+      "formula": "Wilder ATR(period) (scanner.indicators.TechnicalIndicators.atr); expansion = last_true_range / atr",
+      "lookback": 14,
+      "realized_range_pct": 3.8983050847457394,
+      "timeframe": "5m",
+      "volatility_expansion_ratio": 1.0
+    }
+  },
+  "volume": {
+    "15m": {
+      "current_closed_quote_volume": 124961.99999999983,
+      "current_closed_volume": 1059.0,
+      "formula": "rvol = current_volume / mean(volume[-lookback:]) (scanner.indicators.TechnicalIndicators.rvol)",
+      "lookback": 20,
+      "rolling_avg_volume": 1049.5,
+      "rvol": 1.01,
+      "timeframe": "15m"
+    },
+    "1d": {
+      "current_closed_quote_volume": 124961.99999999983,
+      "current_closed_volume": 1059.0,
+      "formula": "rvol = current_volume / mean(volume[-lookback:]) (scanner.indicators.TechnicalIndicators.rvol)",
+      "lookback": 20,
+      "rolling_avg_volume": 1049.5,
+      "rvol": 1.01,
+      "timeframe": "1d"
+    },
+    "1h": {
+      "current_closed_quote_volume": 124961.99999999983,
+      "current_closed_volume": 1059.0,
+      "formula": "rvol = current_volume / mean(volume[-lookback:]) (scanner.indicators.TechnicalIndicators.rvol)",
+      "lookback": 20,
+      "rolling_avg_volume": 1049.5,
+      "rvol": 1.01,
+      "timeframe": "1h"
+    },
+    "4h": {
+      "current_closed_quote_volume": 124961.99999999983,
+      "current_closed_volume": 1059.0,
+      "formula": "rvol = current_volume / mean(volume[-lookback:]) (scanner.indicators.TechnicalIndicators.rvol)",
+      "lookback": 20,
+      "rolling_avg_volume": 1049.5,
+      "rvol": 1.01,
+      "timeframe": "4h"
+    },
+    "5m": {
+      "current_closed_quote_volume": 124961.99999999983,
+      "current_closed_volume": 1059.0,
+      "formula": "rvol = current_volume / mean(volume[-lookback:]) (scanner.indicators.TechnicalIndicators.rvol)",
+      "lookback": 20,
+      "rolling_avg_volume": 1049.5,
+      "rvol": 1.01,
+      "timeframe": "5m"
+    }
+  }
+}
