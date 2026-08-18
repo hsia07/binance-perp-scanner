@@ -1,5 +1,6 @@
 import logging
 import json
+import os
 from datetime import datetime
 from typing import Dict
 from . import config
@@ -10,6 +11,7 @@ from .stage1 import Stage1Scanner
 from .deep_scan import DeepScanner
 from .decision_gate import DecisionGate
 from .audit import Audit
+from scanner_v2 import shadow as v2_shadow
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +54,22 @@ class ScannerRunner:
 
         triggers = stage1_scanner.get_triggers()
         logger.info(f"Stage1 triggers: {len(triggers)}")
+
+        # Step 3b: Stage1 V2 SHADOW MODE. Runs after production Stage1 has
+        # already produced `triggers` (read above, untouched below) - V2
+        # cannot influence what Deep Scan receives even in principle, by
+        # ordering, not just by convention. Any V2 failure is caught here
+        # and only logged: it must never fail the production scan.
+        logger.info("Step 3b: Running Stage1 V2 shadow (non-production)...")
+        try:
+            v2_result = v2_shadow.run_shadow(valid_symbols, stage1_scanner.results, self.client)
+            self._save_v2_artifacts(v2_result)
+            logger.info(
+                f"Stage1 V2 shadow: {v2_result['comparison']['v2_candidate_count']} candidates "
+                f"(overlap={v2_result['comparison']['overlap_count']})"
+            )
+        except Exception as e:
+            logger.error(f"Stage1 V2 shadow failed (non-fatal, production unaffected): {e}")
 
         # Step 4: Deep Scan
         logger.info("Step 4: Running deep scan on triggers...")
@@ -211,6 +229,29 @@ class ScannerRunner:
             })
 
         return candidates
+
+    def _save_v2_artifacts(self, v2_result: Dict):
+        """Writes stage1_v2_shadow.json and stage1_v1_v2_comparison.json.
+        Nothing else in the pipeline reads these files - scan_status,
+        roster, candidates, and the hourly workflow are unaffected whether
+        or not this succeeds."""
+        try:
+            shadow_path = os.path.join(config.ARTIFACTS_DIR, "stage1_v2_shadow.json")
+            comparison_path = os.path.join(config.ARTIFACTS_DIR, "stage1_v1_v2_comparison.json")
+
+            with open(shadow_path, "w", encoding="utf-8") as f:
+                json.dump([dict(r) for r in v2_result["shadow_records"]], f, indent=2, sort_keys=True)
+
+            with open(comparison_path, "w", encoding="utf-8") as f:
+                json.dump({
+                    "scan_id": self.scan_id,
+                    "generated_at": datetime.utcnow().isoformat() + "Z",
+                    **v2_result["comparison"],
+                }, f, indent=2, sort_keys=True)
+
+            logger.info(f"Stage1 V2 shadow artifacts saved to {shadow_path} and {comparison_path}")
+        except Exception as e:
+            logger.error(f"Failed to save Stage1 V2 shadow artifacts: {e}")
 
     def _save_snapshot(self, scan_status: str, snapshot_data: Dict):
         """Save complete snapshot to JSON"""
