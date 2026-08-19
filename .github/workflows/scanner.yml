@@ -9,7 +9,7 @@ jobs:
   scan:
     runs-on:
       - self-hosted
-      - Windows
+      - Linux
       - X64
       - binance-scanner
 
@@ -17,31 +17,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # actions/setup-python is intentionally NOT used here: on this
-      # self-hosted Windows runner its install/cleanup script tries to
-      # remove HKLM/HKCR registry entries and fails with "Requested
-      # registry access is not allowed" (actions/setup-python#1116) even
-      # though Python is already present. Python 3.10 is already installed
-      # on this machine, so we select it directly via the `py` launcher.
       - name: Verify Python 3.10 available
-        run: py -3.10 --version
+        run: python3.10 --version
 
       - name: Install dependencies
         run: |
-          py -3.10 -m pip install --upgrade pip
-          py -3.10 -m pip install -r requirements.txt
+          python3.10 -m pip install --upgrade pip
+          python3.10 -m pip install -r requirements.txt
 
       - name: Run tests
-        run: py -3.10 -m pytest -v
+        run: python3.10 -m pytest -v
 
       - name: Binance Preflight
-        run: py -3.10 scripts/binance_preflight.py
+        run: python3.10 scripts/binance_preflight.py
 
       - name: Run Scanner
-        run: py -3.10 scripts/run_scan.py
+        run: python3.10 scripts/run_scan.py
 
       - name: Validate Snapshot
-        run: py -3.10 scripts/validate_snapshot.py
+        run: python3.10 scripts/validate_snapshot.py
 
       - name: Upload Artifact
         if: always()
@@ -55,9 +49,9 @@ jobs:
       - name: Report Status
         if: always()
         run: |
-          if (Test-Path artifacts/binance_usdm_snapshot.json) {
-            Write-Output "Snapshot generated"
-          } else {
-            Write-Output "Snapshot not found"
+          if [ -f artifacts/binance_usdm_snapshot.json ]; then
+            echo "Snapshot generated"
+          else
+            echo "Snapshot not found"
             exit 1
-          }
+          fi
