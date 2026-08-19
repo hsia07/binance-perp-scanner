@@ -1,0 +1,18 @@
+{
+  "candidate_id": "golden-scg-short-evt",
+  "created_at": "2026-08-18T12:00:00Z",
+  "critic_hash": "77adffb005519840d2ba0ccc08bb7ad74cd0b7823d91fc7f4c255711762321cf",
+  "critic_id": "crit_8f9e9acef4dcea3cee737d1109df63a5",
+  "decision_hash": "206f5d588faa225f62b2cb5cd83d9ec677194bafb357b30d3392c391a0667f6d",
+  "decision_id": "dec_062f54e3fd4a812351b55b6088ba4a5b",
+  "final_status": "DECISION_WATCH",
+  "gate_hash": "58e100988dfbd005922a0fe591c8ab7333fe74cc17dbff1641072106e48a7a3b",
+  "gate_id": "gate_38f274932bbc4ecef507a0e7a686c75c",
+  "proposal_hash": "be0f93cb250931e62ce5564717cc186b4de789ee50df82e7ffb90a08fa95c08b",
+  "proposal_id": "prop_71e8a3b354edfc744a8a67038430bf5f",
+  "reason_codes": [],
+  "schema_version": "multi_agent_decision_v1",
+  "snapshot_hash": "38dc32e38af144a9cc129661cfd8d2b5f3fbb89521aeaa2463483cbbf3255fa0",
+  "snapshot_id": "ctx_382fd46eccdb7c428c2a62dc8f7dc69c",
+  "source_mode": "SHADOW"
+}

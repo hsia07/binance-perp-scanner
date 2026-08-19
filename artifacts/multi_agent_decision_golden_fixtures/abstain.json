@@ -1,0 +1,18 @@
+{
+  "candidate_id": "golden-scg-long-evt",
+  "created_at": "2026-08-18T12:00:00Z",
+  "critic_hash": null,
+  "critic_id": null,
+  "decision_hash": "91fb56a2ce42e01182b261c936a274e67757a62b7d3a295ad70dc96f00fcb357",
+  "decision_id": "dec_53a0a096fc7ab21ebbecc50b00554b60",
+  "final_status": "DECISION_ABSTAIN",
+  "gate_hash": "015e7cd7ba63d158f2ccad4dc0751426e3b092d9c78a72c25d6695d126fcf3dc",
+  "gate_id": "gate_af6fe963e7a6b5643c9451de1dae0ff7",
+  "proposal_hash": "c9ca9c2845a57b269224a92a26e3ef54f91de2a51dc8548df9e092c3d3dde1fe",
+  "proposal_id": "prop_ea77b55f817c82b3392ed854549d7961",
+  "reason_codes": [],
+  "schema_version": "multi_agent_decision_v1",
+  "snapshot_hash": "8a74f0894826e90b9840d47800705cf4d2cd66e764722dc0594bf753f01a6f25",
+  "snapshot_id": "ctx_b1c5676d009e0e43e0ff4eefaf123a33",
+  "source_mode": "SHADOW"
+}
