@@ -23,6 +23,26 @@ jobs:
           # checkout; only git-tracked content should ever be touched here.
           clean: false
 
+      - name: Ensure persistent artifacts symlink
+        # actions/checkout can, on certain internal failures (e.g. a
+        # submodule/ref-conflict check), silently wipe the ENTIRE checkout
+        # directory and re-clone from scratch, regardless of `clean`. So
+        # the append-only research data lives outside the checkout tree
+        # entirely, at ~/persistent-artifacts, with artifacts/ symlinked
+        # to it. This step re-creates that symlink if a wipe ever removes
+        # it, so a scan never silently starts writing into a fresh,
+        # empty, checkout-local directory instead.
+        run: |
+          mkdir -p "$HOME/persistent-artifacts/decision_snapshots"
+          if [ -L artifacts ] && [ "$(readlink -f artifacts)" = "$(readlink -f "$HOME/persistent-artifacts")" ]; then
+            echo "Symlink already correct"
+          else
+            rm -rf artifacts
+            ln -s "$HOME/persistent-artifacts" artifacts
+            echo "Symlink (re)created"
+          fi
+          ls -la artifacts | head -3
+
       - name: Verify Python 3.10 available
         run: python3.10 --version
 
