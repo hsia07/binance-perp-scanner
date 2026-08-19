@@ -62,6 +62,13 @@ class ScannerRunner:
         # ordering, not just by convention. Any V2 failure is caught here
         # and only logged: it must never fail the production scan.
         logger.info("Step 3b: Running Stage1 V2 shadow (non-production)...")
+        # Defensive default (not a behavior change to Step 3b's own logic)
+        # so v2_result is always bound even if run_shadow itself raises
+        # before assigning it below - lets Step 8b degrade to "0
+        # candidates available" instead of a NameError if V2 shadow fails
+        # upstream (Step 8b's own try/except already prevents a crash
+        # either way; this just gives it something sane to work with).
+        v2_result = {}
         try:
             v2_result = v2_shadow.run_shadow(valid_symbols, stage1_scanner.results, self.client)
             self._save_v2_artifacts(v2_result)
@@ -174,6 +181,24 @@ class ScannerRunner:
             "roster": roster,
             "candidates": candidates,
         })
+
+        # Step 8b: REAL_PROPOSER_SHADOW real-AI shadow decision pipeline.
+        # Isolated exactly like Step 3b's V2 shadow block: any failure
+        # here is caught and only logged, and this step runs strictly
+        # after the production snapshot has already been saved above, so
+        # it cannot affect scan_status, the snapshot content, or this
+        # function's return value under any circumstance. Disabled by
+        # default (RPS_ENABLED env var) - inert (zero API calls) unless
+        # deliberately opted in.
+        logger.info("Step 8b: Running real-AI proposer/critic shadow pipeline...")
+        try:
+            from real_proposer_shadow.pipeline import run_shadow_step
+            shadow_summary = run_shadow_step(
+                self.scan_id, v2_result.get("shadow_records", []), v2_result.get("btc_regime"), self.client,
+            )
+            logger.info(f"Shadow AI decision pipeline: {shadow_summary}")
+        except Exception as e:
+            logger.error(f"Real-AI proposer/critic shadow pipeline failed (non-fatal): {e}")
 
         logger.info(f"Scan complete. Status: {scan_status}")
         return True

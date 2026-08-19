@@ -12,6 +12,10 @@ PROPOSER_MALFORMED = "PROPOSER_MALFORMED"
 PROPOSER_TIMEOUT = "PROPOSER_TIMEOUT"
 PROPOSER_EXCEPTION = "PROPOSER_EXCEPTION"
 PROPOSER_SNAPSHOT_MISMATCH = "PROPOSER_SNAPSHOT_MISMATCH"
+# Added for REAL_PROPOSER_SHADOW_M1's real OpenAIProposerProvider (additive
+# only - mirrors the equivalent CRITIC_* codes already below).
+PROPOSER_RATE_LIMIT = "PROPOSER_RATE_LIMIT"
+PROPOSER_HTTP_ERROR = "PROPOSER_HTTP_ERROR"
 
 # --- Critic ---
 CRITIC_FAIL_CLOSED = "CRITIC_FAIL_CLOSED"
@@ -35,6 +39,8 @@ DESCRIPTIONS = {
     PROPOSER_TIMEOUT: "Proposer call did not complete within the configured timeout.",
     PROPOSER_EXCEPTION: "Proposer provider raised an unexpected exception.",
     PROPOSER_SNAPSHOT_MISMATCH: "Proposer output references a snapshot_id/hash that does not match the bundle's own context snapshot.",
+    PROPOSER_RATE_LIMIT: "Proposer provider returned a rate-limit error.",
+    PROPOSER_HTTP_ERROR: "Proposer provider returned an HTTP error.",
     CRITIC_FAIL_CLOSED: "Critic call failed in some way (timeout/HTTP/rate-limit/malformed/schema-invalid) - treated as a hard stop, never as PASS.",
     CRITIC_MALFORMED_JSON: "Critic response was not valid JSON.",
     CRITIC_TIMEOUT: "Critic call did not complete within the configured timeout.",

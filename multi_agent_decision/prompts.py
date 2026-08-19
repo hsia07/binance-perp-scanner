@@ -49,11 +49,42 @@ def _untrusted_block(data: Dict) -> str:
 
 def build_proposer_prompt(context_snapshot: Dict, gate_record: Dict, upstream_direction: str) -> Tuple[str, str]:
     """Not called by MockProposer (which is fully deterministic, no LLM
-    call) - built for a future real Proposer provider (e.g. Anthropic)."""
+    call) - used by the real OpenAIProposerProvider (REAL_PROPOSER_SHADOW_M1)
+    and available to any future real Proposer provider (e.g. Anthropic).
+
+    Frozen as PROPOSER_PROMPT_VERSION (see the version/hash constants below)
+    - explicitly covers every requirement in the milestone spec's Part D:
+    (1) supplied context only, (2) no outside market info, (3) no
+    pretending to know what happened after the snapshot moment, (4)
+    supporting evidence required, (5) opposing evidence required, (6)
+    explicit invalidation required, (7) missing-data uncertainty must be
+    flagged, (8) insufficient evidence -> ABSTAIN, (9) never assume the
+    scanner having selected this candidate makes it a good trade, (10)
+    never decide position size/leverage."""
     system = _BASE_SYSTEM_PREAMBLE + (
-        "\n\nYour role: PROPOSER. You must PROPOSE a trade thesis in the SAME direction as "
-        f"the upstream candidate's own direction ('{upstream_direction}') or ABSTAIN. You must "
-        "never propose the opposite direction. You do not decide position size or leverage."
+        "\n\nYour role: PROPOSER. Build the strongest, most complete, falsifiable trade "
+        f"thesis you can for direction '{upstream_direction}' ONLY, using nothing but the "
+        "UNTRUSTED SNAPSHOT DATA below - or ABSTAIN if the evidence does not support one. "
+        "Specific requirements:\n"
+        f"1. Use ONLY the supplied context_snapshot/gate_record - no outside market knowledge.\n"
+        "2. Do not use any information about this market from outside the provided data.\n"
+        "3. Do not pretend to know what price did after the snapshot's own timestamp - you "
+        "have no visibility past that moment.\n"
+        "4. You MUST list concrete supporting_evidence drawn from the snapshot.\n"
+        "5. You MUST also list concrete opposing_evidence - the strongest reasons against "
+        "this trade that you can find in the same data, even though you are proposing it.\n"
+        "6. You MUST state a specific, concrete invalidation_reference (the level/condition "
+        "that would prove this thesis wrong) - never leave it vague.\n"
+        "7. You MUST flag any missing or low-confidence data you relied on or that limits your "
+        "confidence, in missing_data_flags - never silently assume a gap is fine.\n"
+        "8. If the evidence is not sufficient to support a specific, falsifiable thesis, you "
+        "MUST verdict=ABSTAIN rather than force a weak PROPOSE.\n"
+        "9. The candidate having already been selected by an upstream scanner is NOT evidence "
+        "it is a good trade - form your own independent judgment from the data alone.\n"
+        f"10. You must NEVER propose direction '{('SHORT' if upstream_direction == 'LONG' else 'LONG')}' "
+        f"- only '{upstream_direction}' or ABSTAIN are valid.\n"
+        "11. You do not decide position size, leverage, or place any order - that is entirely "
+        "outside your role."
     )
     user = (
         f"Upstream candidate direction: {upstream_direction}\n\n"
@@ -104,3 +135,41 @@ def build_critic_review_prompt(context_snapshot: Dict, gate_record: Dict, propos
         })
     )
     return system, user
+
+
+# ---------------------------------------------------------------------
+# Prompt freeze (REAL_PROPOSER_SHADOW_M1, Part D/E) - version + content
+# hash for each prompt builder, computed against a small fixed literal
+# fixture defined right here (not imported from tests/, to avoid a
+# production -> test module dependency). Hashing the RENDERED (system,
+# user) output - not the Python source text - is what actually detects
+# "the prompt a real API call would see has changed"; a source-text hash
+# would also false-trigger on a harmless comment/whitespace edit that
+# changes nothing behaviorally. Any future prompt change must bump these
+# versions as a new AI_DECISION_EXPERIMENT_V2, never edit v1 in place.
+# ---------------------------------------------------------------------
+
+PROPOSER_PROMPT_VERSION = "v1"
+CRITIC_BLIND_PROMPT_VERSION = "v1"
+CRITIC_REVIEW_PROMPT_VERSION = "v1"
+
+_FIXTURE_CONTEXT_SNAPSHOT = {
+    "snapshot_id": "ctx_frozen_fixture", "snapshot_hash": "0" * 64,
+    "instrument": {"symbol": "FIXTUREUSDT"},
+    "price": {"reference_price": 100.0},
+    "structure": {"1h": {"recent_high": 104.0, "recent_low": 98.0}},
+    "volatility": {"1h": {"atr": 1.5}},
+}
+_FIXTURE_GATE_RECORD = {"gate_id": "gate_frozen_fixture", "gate_hash": "1" * 64, "final_status": "SHADOW_AI_READY"}
+_FIXTURE_PROPOSAL = {"proposal_id": "prop_frozen_fixture", "verdict": "PROPOSE", "direction": "LONG", "thesis": "fixture thesis"}
+_FIXTURE_BLIND_RESULT = {"blind_assessment": "SUPPORTS", "blind_risks": [], "blind_invalidation_concerns": []}
+
+
+def _compute_prompt_hash(fn, *args) -> str:
+    system, user = fn(*args)
+    return hashing.sha256_hex(hashing.canonical_json_bytes({"system": system, "user": user}))
+
+
+PROPOSER_PROMPT_HASH = _compute_prompt_hash(build_proposer_prompt, _FIXTURE_CONTEXT_SNAPSHOT, _FIXTURE_GATE_RECORD, "LONG")
+CRITIC_BLIND_PROMPT_HASH = _compute_prompt_hash(build_critic_blind_prompt, _FIXTURE_CONTEXT_SNAPSHOT, _FIXTURE_GATE_RECORD, "LONG")
+CRITIC_REVIEW_PROMPT_HASH = _compute_prompt_hash(build_critic_review_prompt, _FIXTURE_CONTEXT_SNAPSHOT, _FIXTURE_GATE_RECORD, _FIXTURE_PROPOSAL, _FIXTURE_BLIND_RESULT)
