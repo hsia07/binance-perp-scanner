@@ -16,8 +16,14 @@ __pycache__/
 logs/
 *.log
 
-# Artifacts (local cache, but not snapshot)
+# Artifacts (local cache, but not snapshot) - these are live, append-only
+# research data that must persist locally on the runner and must NEVER be
+# git-tracked: a tracked copy gets force-reset to its committed snapshot by
+# every `actions/checkout` run, silently discarding everything accumulated
+# since the last commit.
 artifacts/*.json
+artifacts/*.jsonl
+artifacts/decision_snapshots/
 !artifacts/binance_usdm_snapshot.json
 
 # OS
