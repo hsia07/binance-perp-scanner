@@ -137,16 +137,20 @@ def test_shadow_day_cap_enforced(monkeypatch, tmp_path):
     _enable(monkeypatch, tmp_path)
     path = str(tmp_path / "events.jsonl")
     monkeypatch.setattr(rps_config, "MAX_SHADOW_CANDIDATES_PER_DAY", 2)
+    from datetime import datetime, timezone
+    # check_shadow_budget only counts events within the last 24h of the
+    # real clock at call time - a hardcoded FIXED_TS eventually ages out
+    # of that window and the test starts failing regardless of platform.
+    recent_ts = datetime.now(timezone.utc).isoformat()
     for i in range(3):
         event_log.append_shadow_event({
             "schema_version": "real_proposer_shadow_v1", "event_id": f"e{i}", "scan_id": "s", "candidate_id": f"c{i}",
-            "candidate_timestamp": FIXED_TS, "source_mode": "SHADOW", "gate_id": "g", "gate_hash": "h",
-            "snapshot_id": "sn", "snapshot_hash": "sh", "evaluated_at": FIXED_TS, "ai_decision_mode": "SHADOW_ONLY",
+            "candidate_timestamp": recent_ts, "source_mode": "SHADOW", "gate_id": "g", "gate_hash": "h",
+            "snapshot_id": "sn", "snapshot_hash": "sh", "evaluated_at": recent_ts, "ai_decision_mode": "SHADOW_ONLY",
             "is_execution_eligible": False, "shadow_capped_status": "DECISION_VETO", "raw_decision": {},
             "model_manifest_id": "m", "proposer_telemetry": {}, "critic_blind_telemetry": {}, "critic_review_telemetry": {},
             "total_estimated_cost_usd": 0.01, "reason_codes": [], "event_hash": "eh",
         }, path=path)
-    from datetime import datetime, timezone
     status = check_shadow_budget(datetime.now(timezone.utc), path=path)
     assert status.allowed is False
     assert status.reason_code == "SHADOW_DAILY_CAP"
@@ -155,16 +159,17 @@ def test_shadow_day_cap_enforced(monkeypatch, tmp_path):
 def test_shadow_dollar_budget_enforced(monkeypatch, tmp_path):
     path = str(tmp_path / "events.jsonl")
     monkeypatch.setattr(rps_config, "SHADOW_DAILY_OPENAI_BUDGET_USD", 0.02)
+    from datetime import datetime, timezone
+    recent_ts = datetime.now(timezone.utc).isoformat()
     for i in range(2):
         event_log.append_shadow_event({
             "schema_version": "real_proposer_shadow_v1", "event_id": f"e{i}", "scan_id": "s", "candidate_id": f"c{i}",
-            "candidate_timestamp": FIXED_TS, "source_mode": "SHADOW", "gate_id": "g", "gate_hash": "h",
-            "snapshot_id": "sn", "snapshot_hash": "sh", "evaluated_at": FIXED_TS, "ai_decision_mode": "SHADOW_ONLY",
+            "candidate_timestamp": recent_ts, "source_mode": "SHADOW", "gate_id": "g", "gate_hash": "h",
+            "snapshot_id": "sn", "snapshot_hash": "sh", "evaluated_at": recent_ts, "ai_decision_mode": "SHADOW_ONLY",
             "is_execution_eligible": False, "shadow_capped_status": "DECISION_VETO", "raw_decision": {},
             "model_manifest_id": "m", "proposer_telemetry": {}, "critic_blind_telemetry": {}, "critic_review_telemetry": {},
             "total_estimated_cost_usd": 0.015, "reason_codes": [], "event_hash": "eh",
         }, path=path)
-    from datetime import datetime, timezone
     status = check_shadow_budget(datetime.now(timezone.utc), path=path)
     assert status.allowed is False
     assert status.reason_code == "SHADOW_DAILY_USD_BUDGET"
