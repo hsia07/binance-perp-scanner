@@ -23,25 +23,34 @@ jobs:
           # checkout; only git-tracked content should ever be touched here.
           clean: false
 
-      - name: Ensure persistent artifacts symlink
+      - name: Ensure persistent artifacts symlinks
         # actions/checkout can, on certain internal failures (e.g. a
         # submodule/ref-conflict check), silently wipe the ENTIRE checkout
         # directory and re-clone from scratch, regardless of `clean`. So
         # the append-only research data lives outside the checkout tree
-        # entirely, at ~/persistent-artifacts, with artifacts/ symlinked
-        # to it. This step re-creates that symlink if a wipe ever removes
-        # it, so a scan never silently starts writing into a fresh,
-        # empty, checkout-local directory instead.
+        # entirely, at ~/persistent-artifacts, with each of these specific
+        # files/dirs symlinked to it individually - artifacts/ itself stays
+        # a real, git-managed directory (it also holds tracked contract
+        # docs and golden fixtures, which must check out normally). This
+        # step re-creates any symlink a wipe ever removes.
         run: |
           mkdir -p "$HOME/persistent-artifacts/decision_snapshots"
-          if [ -L artifacts ] && [ "$(readlink -f artifacts)" = "$(readlink -f "$HOME/persistent-artifacts")" ]; then
-            echo "Symlink already correct"
-          else
-            rm -rf artifacts
-            ln -s "$HOME/persistent-artifacts" artifacts
-            echo "Symlink (re)created"
-          fi
-          ls -la artifacts | head -3
+          mkdir -p artifacts
+          for f in stage1_v2_candidate_events.jsonl stage1_v2_forward_outcomes.jsonl \
+                   stage1_v2_baseline_outcomes.jsonl multi_agent_decisions.jsonl \
+                   strict_candidate_gate_seen_ids.jsonl ai_shadow_decision_events.jsonl \
+                   stage1_v2_counterfactual_outcomes.jsonl stage1_v2_freeze_manifest.json \
+                   ai_decision_experiment_manifest_v1.json decision_snapshots; do
+            target="$HOME/persistent-artifacts/$f"
+            link="artifacts/$f"
+            if [ "$f" = "decision_snapshots" ]; then mkdir -p "$target"; else touch "$target" 2>/dev/null || true; fi
+            if [ -L "$link" ] && [ "$(readlink -f "$link")" = "$(readlink -f "$target")" ]; then
+              continue
+            fi
+            rm -rf "$link"
+            ln -s "$target" "$link"
+          done
+          ls -la artifacts | grep '^l'
 
       - name: Verify Python 3.10 available
         run: python3.10 --version

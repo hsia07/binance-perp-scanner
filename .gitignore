@@ -23,7 +23,7 @@ logs/
 # since the last commit.
 artifacts/*.json
 artifacts/*.jsonl
-artifacts/decision_snapshots/
+artifacts/decision_snapshots
 !artifacts/binance_usdm_snapshot.json
 
 # OS
