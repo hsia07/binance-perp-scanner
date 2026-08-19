@@ -16,6 +16,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Default clean:true runs `git clean -ffdx`, which also removes
+          # gitignored files - including the persistent, append-only
+          # research artifacts under artifacts/. Those must survive every
+          # checkout; only git-tracked content should ever be touched here.
+          clean: false
 
       - name: Verify Python 3.10 available
         run: python3.10 --version
