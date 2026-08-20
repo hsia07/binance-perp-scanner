@@ -1,0 +1,564 @@
+{
+  "final_verdict": {
+    "non_authorization": "This verdict, and even a future AI_EDGE_CONFIRMED verdict, does NOT authorize a Risk Engine, BingX integration, order placement, or clearing is_execution_eligible=false. It only means the research question can proceed to the next research/engineering gate.",
+    "reason": "The milestone's core question - does the AI decision layer (Proposer/Critic/Reconciliation) add incremental predictive/trading value - cannot be answered: there are 0 real, market-originated AI decisions in the entire dataset (all logged records are golden-fixture tests or a one-time manual live-verify script run). This is not a borderline small-N case; it is exactly zero. RPS_ENABLED=false is the correct, deliberate standing default (REAL_PROPOSER_SHADOW_ACTIVATION / LINUX_CLOUD_RUNNER_CUTOVER_M1 both left it off), so this is expected, not an error - but it means AI_EDGE_CONFIRMED, AI_EDGE_NOT_CONFIRMED, and AI_EDGE_REJECTED are all unsupported by evidence at this time. The Stage1 V2 candidate -> forward-outcome leg (540 real completed 15m outcomes) IS analyzable and is reported in full above/below for reference, but it answers a different, narrower question (does Stage1 V2 itself show a raw edge before any AI filtering) than what this milestone was chartered to assess.",
+    "verdict": "INSUFFICIENT_MATURE_DATA",
+    "what_would_unblock_this": "Set RPS_ENABLED=true on the standing hourly cron (a separate, deliberate decision this analysis does not make) and let real candidates accumulate through the AI layer for long enough to reach the pre-registered min sample requirement (N>=30, ideally >=100 per cohort) before re-running this analysis."
+  },
+  "generated_at": "2026-08-20T04:41:07.008882+00:00",
+  "phase0_freeze": {
+    "experiment_manifest": {
+      "ai_market_context_schema_version": "ai_market_context_v1",
+      "critic_blind_prompt_hash": "c5ebc8db00b99e98216917359a3a33638751a1b3d3579f032ce7f70b73f1086f",
+      "critic_blind_prompt_version": "v1",
+      "critic_model": "gpt-4o-mini",
+      "critic_provider": "OPENAI",
+      "critic_review_prompt_hash": "b90805af5b4f487db3982dfc5bd53d0bd15f9108a8b5db7fa9cd4707651ffc7a",
+      "critic_review_prompt_version": "v1",
+      "critic_temperature": 0.0,
+      "experiment_id": "mad_shadow_openai_openai_v1",
+      "manifest_id": "rps_manifest_fe81529fdb378c4bdfc6924b42fd95bc",
+      "manifest_version": "v1",
+      "model_family_diversity": "SAME_PROVIDER",
+      "multi_agent_decision_schema_version": "multi_agent_decision_v1",
+      "pricing_config_version": "v1",
+      "proposer_model": "gpt-4o-mini",
+      "proposer_prompt_hash": "599b9b27c245416b8e3defffc7e7ce3d0e4e769d28829326ae4403ffda7744e4",
+      "proposer_prompt_version": "v1",
+      "proposer_provider": "OPENAI",
+      "proposer_temperature": 0.0,
+      "real_proposer_shadow_schema_version": "real_proposer_shadow_v1",
+      "started_at": "2026-08-19T00:00:00Z",
+      "strict_candidate_gate_schema_version": "strict_candidate_gate_v1"
+    },
+    "generated_at_utc": "2026-08-20T04:41:07.015005+00:00",
+    "source_commit": "208630504f826f5adb876cd70a8626a263134ecc",
+    "stage1_v2_freeze_manifest_sha256": "1f3ea04b1c8ce37655cf938c78a31c18246c74031c06990e9c5e77713c88cb49"
+  },
+  "phase10_setup_family": {
+    "BREAKDOWN_SHORT": {
+      "ci_note": null,
+      "expectancy": -0.0010661225796769658,
+      "loss_rate": 0.697560975609756,
+      "low_n_flag": false,
+      "mean": -0.0010661225796769658,
+      "median": -0.00104300975017973,
+      "n": 205,
+      "n_symbol_clusters": 120,
+      "p25": -0.0023981177557953984,
+      "p50": -0.00104300975017973,
+      "p75": 0.00033571483415223945,
+      "profit_factor": 0.30493383398158896,
+      "sem": 0.000166928571952062,
+      "std": 0.0023842168985490323,
+      "symbol_cluster_bootstrap_ci_95": [
+        -0.0014686277695144137,
+        -0.000661166470057383
+      ],
+      "win_rate": 0.3024390243902439
+    },
+    "BREAKOUT_LONG": {
+      "ci_note": null,
+      "expectancy": -0.0019167937986179473,
+      "loss_rate": 0.7777777777777778,
+      "low_n_flag": false,
+      "mean": -0.0019167937986179473,
+      "median": -0.0022747509529543798,
+      "n": 45,
+      "n_symbol_clusters": 27,
+      "p25": -0.0030526446584572837,
+      "p50": -0.0022747509529543798,
+      "p75": -0.0005127684777361183,
+      "profit_factor": 0.1708855941676051,
+      "sem": 0.00044671937445518804,
+      "std": 0.0029632011033002667,
+      "symbol_cluster_bootstrap_ci_95": [
+        -0.0030844888714114714,
+        -0.0008575982929672953
+      ],
+      "win_rate": 0.2222222222222222
+    },
+    "RELATIVE_STRENGTH_LONG": {
+      "ci_note": null,
+      "expectancy": -0.00190793855343126,
+      "loss_rate": 0.7301587301587301,
+      "low_n_flag": false,
+      "mean": -0.00190793855343126,
+      "median": -0.00239951704324545,
+      "n": 126,
+      "n_symbol_clusters": 80,
+      "p25": -0.003925167742646163,
+      "p50": -0.00239951704324545,
+      "p75": 0.00013542618084584352,
+      "profit_factor": 0.3914513988342902,
+      "sem": 0.0005655758937423115,
+      "std": 0.006323330724215033,
+      "symbol_cluster_bootstrap_ci_95": [
+        -0.0031423188760793127,
+        -0.0005442347203845572
+      ],
+      "win_rate": 0.2698412698412698
+    },
+    "RELATIVE_WEAKNESS_SHORT": {
+      "ci_note": null,
+      "expectancy": -0.0015862370100792193,
+      "loss_rate": 0.7522123893805309,
+      "low_n_flag": false,
+      "mean": -0.0015862370100792193,
+      "median": -0.0017930644281295674,
+      "n": 113,
+      "n_symbol_clusters": 67,
+      "p25": -0.003044625387864088,
+      "p50": -0.0017930644281295674,
+      "p75": -0.00010628991248800602,
+      "profit_factor": 0.38955638276317606,
+      "sem": 0.0007739685275284967,
+      "std": 0.008190912985725003,
+      "symbol_cluster_bootstrap_ci_95": [
+        -0.002277992100152409,
+        -0.0009242526486749802
+      ],
+      "win_rate": 0.24778761061946902
+    },
+    "TREND_CONTINUATION_LONG": {
+      "ci_note": null,
+      "expectancy": 0.008621655931126623,
+      "loss_rate": 0.35,
+      "low_n_flag": true,
+      "mean": 0.008621655931126623,
+      "median": 0.006862980978325696,
+      "n": 20,
+      "n_symbol_clusters": 13,
+      "p25": -0.003426193567190091,
+      "p50": 0.006862980978325696,
+      "p75": 0.02093582296378899,
+      "profit_factor": 4.189930691136352,
+      "sem": 0.0035173581055665103,
+      "std": 0.015331808530408086,
+      "symbol_cluster_bootstrap_ci_95": [
+        0.00036711445691891875,
+        0.016092200495877035
+      ],
+      "win_rate": 0.65
+    },
+    "TREND_CONTINUATION_SHORT": {
+      "ci_note": null,
+      "expectancy": -0.0012564005705820234,
+      "loss_rate": 0.6451612903225806,
+      "low_n_flag": false,
+      "mean": -0.0012564005705820234,
+      "median": -0.0029470096339616852,
+      "n": 31,
+      "n_symbol_clusters": 20,
+      "p25": -0.006297209754918808,
+      "p50": -0.0029470096339616852,
+      "p75": 0.003073113633364874,
+      "profit_factor": 0.7804098122523775,
+      "sem": 0.002529421106197589,
+      "std": 0.013854209972940897,
+      "symbol_cluster_bootstrap_ci_95": [
+        -0.00684950779699898,
+        0.004723879683022195
+      ],
+      "win_rate": 0.3548387096774194
+    }
+  },
+  "phase11_market_regime": {
+    "reason": "candidate_events carries 'btc_regime' as a raw numeric momentum value, not a pre-defined categorical regime label (bullish/bearish/neutral, high/low vol). Binning it into categories now would be defining a new taxonomy post-hoc, which the milestone spec explicitly forbids (Phase 11: '\u7981\u6b62\u4e8b\u5f8c\u6839\u64da outcome \u91cd\u65b0\u5b9a\u7fa9 regime').",
+    "status": "NOT_ATTEMPTED"
+  },
+  "phase12_time_dependence": {
+    "max_share_single_symbol": 0.003703703703703704,
+    "note": "symbol-cluster bootstrap CIs above already account for this; episode-level (same symbol, same volatility burst) clustering beyond symbol-level was not attempted - insufficient metadata to define episode boundaries without risk of post-hoc construction.",
+    "rows_per_symbol_top10": [
+      [
+        "BTCUSDT",
+        2
+      ],
+      [
+        "LTCUSDT",
+        2
+      ],
+      [
+        "TRXUSDT",
+        2
+      ],
+      [
+        "XLMUSDT",
+        2
+      ],
+      [
+        "XMRUSDT",
+        2
+      ],
+      [
+        "XTZUSDT",
+        2
+      ],
+      [
+        "ATOMUSDT",
+        2
+      ],
+      [
+        "ONTUSDT",
+        2
+      ],
+      [
+        "NEOUSDT",
+        2
+      ],
+      [
+        "QTUMUSDT",
+        2
+      ]
+    ],
+    "total_completed_rows": 540,
+    "unique_symbols_in_completed_outcomes": 314
+  },
+  "phase14_multiple_comparisons": {
+    "note": "Given the AI-layer cohorts (C-J) are all zero-sample, the only real multiple-comparison surface is direction (2) x setup_family (several) x horizon (1, forced) on the Stage1 outcome data. All of those cuts are explicitly labeled EXPLORATORY above, not used to pick a headline metric; only the single pooled 'ALL COMPLETED 15m outcomes' figure is treated as primary."
+  },
+  "phase15_same_provider_limitation": {
+    "manifest_fact": {
+      "critic_model": "gpt-4o-mini",
+      "implication": "Proposer and Critic are the SAME provider AND SAME model (gpt-4o-mini/gpt-4o-mini). Even once real samples accumulate, any observed 'Critic agrees with Proposer' rate must be interpreted knowing the Critic is not an independent model family - this is a standing limitation regardless of sample size.",
+      "model_family_diversity": "SAME_PROVIDER",
+      "proposer_model": "gpt-4o-mini"
+    },
+    "real_sample_n": 0,
+    "reason": "Cannot compute any AI-decision-conditioned cohort, agreement rate, or counterfactual comparison with 0 real market-originated Proposer/Critic/Reconciliation records. Fabricating statistics on golden-fixture test data (10 synthetic candidate_ids + 2 live-verify-script rows) would misrepresent them as real trading evidence.",
+    "status": "BLOCKED_ZERO_REAL_SAMPLES",
+    "title": "Same-provider agreement/disagreement analysis"
+  },
+  "phase16_temporal_split": {
+    "reason": "Dataset spans under 24h of real accumulation (the hourly scanner was down for weeks before this cutover) and/or fewer than 60 completed outcomes - splitting further would produce two noise estimates, not a real trend check.",
+    "span_hours": 0.047957505,
+    "status": "TEMPORAL_VALIDATION_INSUFFICIENT"
+  },
+  "phase17_baseline_comparison": {
+    "gate_to_ai_increment": "BLOCKED - AI decision layer has 0 real production rows",
+    "note": "Only the Stage1 V2 -> forward-outcome leg has real data. The Gate and AI legs of this comparison are structurally blocked by zero real throughput, not by a computation failure.",
+    "stage1_to_gate_increment": "BLOCKED - strict_candidate_gate has 0 real production rows (0 = fully blocked)",
+    "stage1_v2_level_only": {
+      "ci_note": null,
+      "expectancy": -0.0010943910902007157,
+      "loss_rate": 0.7074074074074074,
+      "mean": -0.0010943910902007157,
+      "median": -0.0015292805515792764,
+      "n": 540,
+      "n_symbol_clusters": 314,
+      "p25": -0.0032500801553020106,
+      "p50": -0.0015292805515792764,
+      "p75": 0.00044662171801053397,
+      "profit_factor": 0.5585038029182046,
+      "sem": 0.0003037894755182844,
+      "std": 0.007052889938871048,
+      "symbol_cluster_bootstrap_ci_95": [
+        -0.00171317703819227,
+        -0.0004038404330813978
+      ],
+      "win_rate": 0.29259259259259257
+    }
+  },
+  "phase18_counterfactual_analysis": {
+    "real_sample_n": 0,
+    "reason": "Cannot compute any AI-decision-conditioned cohort, agreement rate, or counterfactual comparison with 0 real market-originated Proposer/Critic/Reconciliation records. Fabricating statistics on golden-fixture test data (10 synthetic candidate_ids + 2 live-verify-script rows) would misrepresent them as real trading evidence.",
+    "status": "BLOCKED_ZERO_REAL_SAMPLES",
+    "title": "Counterfactual analysis (FINAL_PASS vs FINAL_REJECT, CRITIC_PASS vs CRITIC_VETO)"
+  },
+  "phase19_failure_survivorship_audit": {
+    "ai_layer_survivorship": "Not assessable - see phase1_critical_finding. With 0 real AI decisions, there is no 'only successful AI calls left data' bias to check yet, but this must be re-audited once RPS_ENABLED is ever turned on for real traffic, since failed/errored/timed-out AI calls could plausibly correlate with candidate characteristics.",
+    "candidate_status_CANDIDATE_rows": 10048,
+    "eligible_but_missing_outcome_rows": 166,
+    "forward_outcome_rows_vs_CANDIDATE_rows": 706,
+    "missing_rate_within_forward_outcomes": 0.23512747875354106,
+    "missing_top_symbols": [
+      [
+        "TURTLEUSDT",
+        1
+      ],
+      [
+        "ONUSDT",
+        1
+      ],
+      [
+        "CCUSDT",
+        1
+      ],
+      [
+        "MMTUSDT",
+        1
+      ],
+      [
+        "STABLEUSDT",
+        1
+      ],
+      [
+        "JCTUSDT",
+        1
+      ],
+      [
+        "ALLOUSDT",
+        1
+      ],
+      [
+        "CLANKERUSDT",
+        1
+      ],
+      [
+        "BEATUSDT",
+        1
+      ],
+      [
+        "SENTUSDT",
+        1
+      ]
+    ],
+    "outcome_fill_coverage": 0.07026273885350319,
+    "survivorship_risk": "Only 7.0% of CANDIDATE-status rows have ANY forward outcome row (filled or missing) at all - the other 93.0% have never been processed by outcome_filler yet. This is a backlog/coverage gap, not a selection-on-success bias in itself (unfilled != failed), but it means the 706-row sample analyzed here is an early, non-random-in-time slice of the full 10,048-candidate backlog, concentrated in whichever scan runs outcome_filler actually reached first. Do not generalize these figures to the full backlog without re-running once fill coverage is much higher."
+  },
+  "phase1_critical_finding": "AI decision layer (strict_candidate_gate -> Proposer -> Critic -> Reconciliation) has 0 real, production, market-originated samples across the entire dataset lifetime. All 12 multi_agent_decisions.jsonl rows and all 2 ai_shadow_decision_events.jsonl rows are golden-fixture tests or the one-time manual live_verify_real_proposer_shadow.py script run (scan_id prefix 'rps-live-'), not real scan-originated candidates. Root cause: RPS_ENABLED=false has been the correct standing default for the hourly production scanner throughout this dataset's history, so Step 8b has executed as DISABLED on every real hourly run.",
+  "phase1_inventory": {
+    "ai_shadow_decision_events": {
+      "raw_rows": 2,
+      "real_production_rows": 0,
+      "test_or_golden_fixture_rows": 2,
+      "test_row_scan_ids": [
+        "rps-live-1",
+        "rps-live-2"
+      ]
+    },
+    "baseline_outcomes": {
+      "raw_rows": 706
+    },
+    "candidate_events": {
+      "candidate_status_distribution": {
+        "CANDIDATE": 10048,
+        "NO_CANDIDATE": 5485,
+        "VETO": 4
+      },
+      "duplicate_ids": {},
+      "earliest_timestamp": "2026-08-18T08:55:14.735193+00:00",
+      "latest_timestamp": "2026-08-20T04:33:28.457834+00:00",
+      "raw_rows": 15537,
+      "unique_event_ids": 15537
+    },
+    "counterfactual_outcomes": {
+      "raw_rows": 2
+    },
+    "decision_snapshots_files": 32,
+    "forward_outcomes": {
+      "eligible_but_missing": 166,
+      "horizon_distribution": {
+        "15m": 706
+      },
+      "horizons_defined_in_code": [
+        "15m",
+        "1h",
+        "4h",
+        "12h",
+        "24h"
+      ],
+      "horizons_with_any_data": [
+        "15m"
+      ],
+      "mature_completed": 540,
+      "orphan_rows_no_matching_candidate": 0,
+      "outcome_status_distribution": {
+        "COMPLETED": 540,
+        "MISSING": 166
+      },
+      "raw_rows": 706,
+      "unique_event_ids": 706
+    },
+    "multi_agent_decisions": {
+      "raw_rows": 12,
+      "real_production_rows": 0,
+      "test_or_golden_fixture_rows": 12,
+      "test_row_candidate_ids": [
+        "golden-scg-long-evt",
+        "golden-scg-long-evt",
+        "golden-scg-long-evt",
+        "golden-scg-short-evt",
+        "golden-scg-v1-long-cand",
+        "golden-scg-long-evt",
+        "golden-scg-short-evt",
+        "golden-scg-long-evt",
+        "golden-scg-long-evt",
+        "golden-scg-reject-evt",
+        "7c78059c406465c1e71c8985",
+        "345adb194983763b226a2b58"
+      ],
+      "test_row_providers": {
+        "NONE": 2,
+        "OPENAI": 5,
+        "REPLAY": 5
+      }
+    },
+    "strict_candidate_gate_seen_ids": {
+      "raw_rows": 5,
+      "real_production_rows": 0,
+      "test_or_golden_fixture_rows": 5
+    }
+  },
+  "phase2_unit_of_analysis": {
+    "forward_outcomes_unit": "event_id, also already unique (1 row per candidate per horizon)",
+    "note": "AI-layer units (candidate_id in multi_agent_decisions / ai_shadow_decision_events) cannot be defined for real data - see phase1_critical_finding.",
+    "primary_unit": "event_id (unique candidate, already 1 row per candidate - no repeated hourly sightings or dedup needed at the candidate_events level: raw_rows == unique_event_ids)"
+  },
+  "phase3_preregistration": {
+    "cost_model": "Frozen per-record in stage1_v2_forward_outcomes.jsonl's own 'cost' field (entry_fee_rate=0.0005, exit_fee_rate=0.0005, entry/exit slippage 0.0005 each, plus funding_cost_fraction) - not chosen or tuned by this analysis.",
+    "decision_criteria": "See HARD_VERDICT_RULES in the milestone spec, reproduced in the final report.",
+    "min_sample_requirement": "N>=30 per cohort for point estimates to be reported as anything other than LOW_N; N>=5 minimum to report at all.",
+    "multiple_comparison_policy": "Primary analysis = ALL COMPLETED 15m outcomes, pooled. Every other cut (direction, setup_family, symbol) is reported as EXPLORATORY, not used to select a headline number.",
+    "primary_horizon": "15m",
+    "primary_horizon_reason": "The system defines 5 horizons (15m/1h/4h/12h/24h) but only 15m has ANY rows in stage1_v2_forward_outcomes.jsonl (706/706). 1h/4h/12h/24h have zero rows - not fewer, zero. This is not a post-hoc choice of the best-looking horizon; it is the only horizon with data to analyze at all. No experiment manifest pre-registers a primary horizon, so this is documented here, before any outcome numbers were computed, as EXPLORATORY_ONLY per the milestone's own rule for an undefined primary horizon.",
+    "primary_horizon_status": "FORCED_NOT_CHOSEN",
+    "primary_metric": "net_return (cost-adjusted; gross_return reported alongside)",
+    "secondary_horizons": "NONE_AVAILABLE (1h/4h/12h/24h: 0 rows each)",
+    "statistical_test": "Symbol-cluster bootstrap 95% CI (2000 resamples, whole symbols resampled together, not individual rows) - a naive row-level bootstrap would overstate precision given repeated symbols."
+  },
+  "phase4_cohorts": {
+    "A_ALL_ELIGIBLE_CANDIDATES": {
+      "mapped_to": "candidate_status == 'CANDIDATE'",
+      "n": 10048
+    },
+    "B_STRICT_GATE_PASS": {
+      "n": 0,
+      "status": "ZERO_REAL_SAMPLES"
+    },
+    "C_PROPOSER_PROPOSE": {
+      "n": 0,
+      "status": "ZERO_REAL_SAMPLES"
+    },
+    "D_PROPOSER_ABSTAIN": {
+      "n": 0,
+      "status": "ZERO_REAL_SAMPLES"
+    },
+    "E_CRITIC_PASS": {
+      "n": 0,
+      "status": "ZERO_REAL_SAMPLES"
+    },
+    "F_CRITIC_WATCH": {
+      "n": 0,
+      "status": "ZERO_REAL_SAMPLES"
+    },
+    "G_CRITIC_VETO": {
+      "n": 0,
+      "status": "ZERO_REAL_SAMPLES"
+    },
+    "H_FINAL_DECISION_PASS": {
+      "n": 0,
+      "status": "ZERO_REAL_SAMPLES"
+    },
+    "I_FINAL_DECISION_REJECT": {
+      "n": 0,
+      "status": "ZERO_REAL_SAMPLES"
+    },
+    "J_COUNTERFACTUAL_REJECTED": {
+      "n": 2,
+      "status": "ZERO_REAL_SAMPLES (2 rows, both from live-verify script)"
+    }
+  },
+  "phase5_6_stage1_outcome_metrics": {
+    "gross_before_cost": {
+      "ci_note": null,
+      "expectancy": 0.0009051644161650252,
+      "loss_rate": 0.4388888888888889,
+      "mean": 0.0009051644161650252,
+      "median": 0.0004887792810441827,
+      "n": 540,
+      "n_symbol_clusters": 314,
+      "p25": -0.0012445206368270623,
+      "p50": 0.0004887792810441827,
+      "p75": 0.002444739296135534,
+      "profit_factor": 1.682719772314248,
+      "sem": 0.0003037712574542682,
+      "std": 0.007052466981491809,
+      "symbol_cluster_bootstrap_ci_95": [
+        0.0002658784366456245,
+        0.0016190881276880633
+      ],
+      "win_rate": 0.5611111111111111
+    },
+    "mae_mean": -0.0032019642790914213,
+    "mfe_mean": 0.004281367561005444,
+    "net_cost_adjusted": {
+      "ci_note": null,
+      "expectancy": -0.0010943910902007157,
+      "loss_rate": 0.7074074074074074,
+      "mean": -0.0010943910902007157,
+      "median": -0.0015292805515792764,
+      "n": 540,
+      "n_symbol_clusters": 314,
+      "p25": -0.0032500801553020106,
+      "p50": -0.0015292805515792764,
+      "p75": 0.00044662171801053397,
+      "profit_factor": 0.5585038029182046,
+      "sem": 0.0003037894755182844,
+      "std": 0.007052889938871048,
+      "symbol_cluster_bootstrap_ci_95": [
+        -0.00171317703819227,
+        -0.0004038404330813978
+      ],
+      "win_rate": 0.29259259259259257
+    },
+    "population": "ALL Stage1 V2 candidates with a COMPLETED 15m forward outcome (this is Stage1/V2 level - NOT filtered by strict_candidate_gate or any AI decision, since the AI layer never evaluated real candidates)"
+  },
+  "phase7_incremental_value_test": {
+    "real_sample_n": 0,
+    "reason": "Cannot compute any AI-decision-conditioned cohort, agreement rate, or counterfactual comparison with 0 real market-originated Proposer/Critic/Reconciliation records. Fabricating statistics on golden-fixture test data (10 synthetic candidate_ids + 2 live-verify-script rows) would misrepresent them as real trading evidence.",
+    "status": "BLOCKED_ZERO_REAL_SAMPLES",
+    "title": "Incremental value test (Proposer/Critic/Reconciliation vs upstream)"
+  },
+  "phase8_critic_value_test": {
+    "real_sample_n": 0,
+    "reason": "Cannot compute any AI-decision-conditioned cohort, agreement rate, or counterfactual comparison with 0 real market-originated Proposer/Critic/Reconciliation records. Fabricating statistics on golden-fixture test data (10 synthetic candidate_ids + 2 live-verify-script rows) would misrepresent them as real trading evidence.",
+    "status": "BLOCKED_ZERO_REAL_SAMPLES",
+    "title": "Critic-specific value test"
+  },
+  "phase9_long_short": {
+    "LONG": {
+      "ci_note": null,
+      "expectancy": -0.0008074495290450993,
+      "loss_rate": 0.7015706806282722,
+      "low_n_flag": false,
+      "mean": -0.0008074495290450993,
+      "median": -0.002191563835356573,
+      "n": 191,
+      "n_symbol_clusters": 114,
+      "p25": -0.0037157828849639207,
+      "p50": -0.002191563835356573,
+      "p75": 0.0006660139738666592,
+      "profit_factor": 0.7211803793180196,
+      "sem": 0.0005779210355305858,
+      "std": 0.00796609172861206,
+      "symbol_cluster_bootstrap_ci_95": [
+        -0.0021156405576282385,
+        0.0006806217687379254
+      ],
+      "win_rate": 0.29842931937172773
+    },
+    "SHORT": {
+      "ci_note": null,
+      "expectancy": -0.0012514278758188324,
+      "loss_rate": 0.7106017191977078,
+      "low_n_flag": false,
+      "mean": -0.0012514278758188324,
+      "median": -0.0013372443931399711,
+      "n": 349,
+      "n_symbol_clusters": 200,
+      "p25": -0.002928363511458613,
+      "p50": -0.0013372443931399711,
+      "p75": 0.0004212786074474597,
+      "profit_factor": 0.443942183870665,
+      "sem": 0.00034809589244813214,
+      "std": 0.00649364467137393,
+      "symbol_cluster_bootstrap_ci_95": [
+        -0.0018870504923225292,
+        -0.0006372853262665133
+      ],
+      "win_rate": 0.28939828080229224
+    }
+  }
+}
