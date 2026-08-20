@@ -668,11 +668,17 @@ def test_multi_agent_contract_regression():
 # ---------------------------------------------------------------------
 # Runner isolation (Step 8b)
 # ---------------------------------------------------------------------
-def test_runner_step8b_disabled_does_not_affect_scan(monkeypatch):
-    """SHADOW_PIPELINE_ENABLED=False (the real default) must never touch
-    the production scan's own return value or artifacts."""
+def test_runner_step8b_safety_default_is_off(monkeypatch):
+    """The RPS_ENABLED fallback baked into the source must be "false", so a
+    deployment that never sets RPS_ENABLED at all defaults to OFF - checked
+    at the source level (like the sibling test below), not by reading the
+    live-resolved SHADOW_PIPELINE_ENABLED, which legitimately reflects
+    whatever RPS_ENABLED is actually configured to right now and is no
+    longer always False once a deployment deliberately turns it on."""
+    import inspect
     import real_proposer_shadow.config as rps_cfg
-    assert rps_cfg.SHADOW_PIPELINE_ENABLED is False  # confirms the real default is OFF
+    src = inspect.getsource(rps_cfg)
+    assert 'os.getenv("RPS_ENABLED", "false")' in src or "os.getenv('RPS_ENABLED', 'false')" in src
 
 
 def test_runner_step8b_raising_pipeline_cannot_crash_scanner(monkeypatch):
