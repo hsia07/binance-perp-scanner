@@ -90,8 +90,19 @@ def fill_outcomes_for_events(
     new_outcomes = []
     checked = filled_count = pending_count = missing_count = fetches_used = 0
 
-    for event in candidate_events:
-        for horizon in outcome_engine.HORIZONS_SECONDS:
+    # Horizon-outer, event-inner: fills the shortest horizon across every
+    # eligible candidate (oldest to newest) before starting the next
+    # horizon, rather than exhausting all 5 horizons for the oldest
+    # candidates first. With a bounded MAX_FETCHES_PER_RUN and a backlog
+    # far bigger than that per-run budget, the previous event-outer
+    # nesting meant the oldest candidates' 1h/4h/12h/24h horizons
+    # permanently outcompeted every newer candidate's 15m horizon for the
+    # same budget - the forward-outcome log never advanced past whichever
+    # single batch was current when this was first run manually. This
+    # only changes iteration order; every (event, horizon) pair still
+    # computes exactly the same result whenever it is eventually reached.
+    for horizon in outcome_engine.HORIZONS_SECONDS:
+        for event in candidate_events:
             key = (event["event_id"], horizon)
             if key in already_filled:
                 continue

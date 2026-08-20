@@ -13,6 +13,7 @@ from .decision_gate import DecisionGate
 from .audit import Audit
 from scanner_v2 import shadow as v2_shadow
 from scanner_v2.calibration import event_log as v2_event_log
+from scanner_v2.calibration import outcome_filler as v2_outcome_filler
 
 logger = logging.getLogger(__name__)
 
@@ -199,6 +200,24 @@ class ScannerRunner:
             logger.info(f"Shadow AI decision pipeline: {shadow_summary}")
         except Exception as e:
             logger.error(f"Real-AI proposer/critic shadow pipeline failed (non-fatal): {e}")
+
+        # Step 8c: fill matured forward outcomes for Stage1 V2 candidate
+        # events (Part C). Was previously never wired into the automatic
+        # hourly pipeline - the existing forward-outcomes log was
+        # populated by a single manual script run and never advanced past
+        # that batch. Isolated exactly like Step 8b: runs after the
+        # snapshot is saved, any failure is caught and only logged, and it
+        # cannot affect scan_status, the snapshot, or this function's
+        # return value. Bounded by outcome_filler's own MAX_FETCHES_PER_RUN
+        # / REQUEST_THROTTLE_SECONDS - unchanged here.
+        logger.info("Step 8c: Filling matured Stage1 V2 forward outcomes...")
+        try:
+            events_path = os.path.join(config.ARTIFACTS_DIR, "stage1_v2_candidate_events.jsonl")
+            outcomes_path = os.path.join(config.ARTIFACTS_DIR, "stage1_v2_forward_outcomes.jsonl")
+            fill_summary = v2_outcome_filler.fill_pending_outcomes(events_path, outcomes_path, client=self.client)
+            logger.info(f"Stage1 V2 outcome fill: {fill_summary}")
+        except Exception as e:
+            logger.error(f"Stage1 V2 outcome fill failed (non-fatal): {e}")
 
         logger.info(f"Scan complete. Status: {scan_status}")
         return True

@@ -417,3 +417,58 @@ def test_fetch_cap_prevents_unbounded_request_bursts(tmp_path, monkeypatch):
     summary = outcome_filler.fill_pending_outcomes(events_path, outcomes_path, client=CountingClient())
     assert summary["fetches_used"] == 3
     assert len(calls) == 3  # never exceeded the cap regardless of how many were eligible
+
+
+def test_short_horizon_fills_fairly_across_events_before_long_horizons(tmp_path, monkeypatch):
+    """Horizon-outer, event-inner ordering: with a fetch budget too small
+    to finish even one event's full 5-horizon set, every eligible event's
+    shortest (15m) horizon must be attempted before any event's longer
+    horizons are touched - otherwise the oldest events' long horizons
+    would permanently starve every other event's short horizon out of the
+    per-run budget (this was a real production bug: the forward-outcome
+    log never advanced past its first-ever batch)."""
+    monkeypatch.setattr(outcome_filler, "MAX_FETCHES_PER_RUN", 2)
+    monkeypatch.setattr(outcome_filler, "REQUEST_THROTTLE_SECONDS", 0.0)
+
+    old_ts = (datetime.now(timezone.utc) - timedelta(hours=25)).isoformat()  # all 5 horizons eligible
+    events = [{
+        "event_id": f"e{i}", "scan_id": "s1", "symbol": f"SYM{i}USDT",
+        "candidate_timestamp": old_ts, "entry_price": 100.0,
+        "v2_direction": "LONG", "candidate_status": "CANDIDATE", "funding_rate": 0.0001,
+    } for i in range(2)]  # 2 events x 5 horizons = 10 possible fetches, capped to 2
+
+    events_path = str(tmp_path / "events.jsonl")
+    event_log.append_events(events, events_path)
+    outcomes_path = str(tmp_path / "outcomes.jsonl")
+
+    summary = outcome_filler.fill_pending_outcomes(events_path, outcomes_path, client=FakeBinanceClient())
+    assert summary["fetches_used"] == 2
+
+    outcomes = event_log.read_events(outcomes_path)
+    horizons_seen = {(o["event_id"], o["horizon"]) for o in outcomes}
+    # Both events' shortest horizon (15m, dict-insertion-order first) must
+    # have been reached - not just the first event's first two horizons.
+    assert ("e0", "15m") in horizons_seen
+    assert ("e1", "15m") in horizons_seen
+    # No event should have reached its second horizon (1h) yet - the
+    # budget was spent breadth-first on 15m, not exhausted depth-first on e0.
+    assert ("e0", "1h") not in horizons_seen
+    assert ("e1", "1h") not in horizons_seen
+
+
+def test_runner_step8c_wired_and_isolated():
+    """Step 8c (outcome filling) must be present in ScannerRunner.run() -
+    previously it was never called by the automatic hourly pipeline at
+    all, which is why the forward-outcome log stopped advancing - and its
+    call site must be wrapped in its own try/except so a raising filler
+    can never crash the production scan, matching Step 3b/8b's pattern."""
+    import inspect
+    from scanner import runner as runner_module
+    src = inspect.getsource(runner_module.ScannerRunner.run)
+    assert "Step 8c" in src
+    assert "fill_pending_outcomes" in src
+    step8c_start = src.index("Step 8c")
+    step8c_end = src.index("return True", step8c_start)
+    step8c_section = src[step8c_start:step8c_end]
+    assert "try:" in step8c_section
+    assert "except Exception" in step8c_section
