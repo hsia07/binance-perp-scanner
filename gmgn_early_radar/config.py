@@ -21,6 +21,10 @@ class RadarConfig:
     chains: Tuple[str, ...] = _csv("GMGN_RADAR_CHAINS", "base,sol")
     poll_seconds: int = int(os.getenv("GMGN_RADAR_POLL_SECONDS", "60"))
     trending_limit: int = int(os.getenv("GMGN_RADAR_TRENDING_LIMIT", "100"))
+    max_enrichment_candidates: int = int(os.getenv("GMGN_RADAR_MAX_ENRICH", "15"))
+    smartmoney_limit: int = int(os.getenv("GMGN_RADAR_SMARTMONEY_LIMIT", "200"))
+    smartmoney_window_seconds: int = int(os.getenv("GMGN_RADAR_SMARTMONEY_WINDOW_SECONDS", "900"))
+    state_retention_seconds: int = int(os.getenv("GMGN_RADAR_STATE_RETENTION_SECONDS", "7200"))
     cli_timeout_seconds: int = int(os.getenv("GMGN_RADAR_CLI_TIMEOUT_SECONDS", "30"))
     cli_command: str = os.getenv("GMGN_CLI_COMMAND", "gmgn-cli")
 
