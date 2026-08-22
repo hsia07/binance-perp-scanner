@@ -1,5 +1,5 @@
 import time
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional
 
 from .config import RadarConfig
 from .features import (
@@ -9,8 +9,9 @@ from .features import (
     merge_trending_rows,
     preliminary_rank_score,
 )
-from .gmgn_cli import GMGNCliClient, GMGNCliError
+from .gmgn_cli import GMGNCliClient
 from .scoring import evaluate_candidate
+from .security import final_security_check
 from .state import (
     append_jsonl,
     load_state,
@@ -67,6 +68,7 @@ class EarlyRadar:
             "basecat_like": verdict.get("basecat_like"),
             "reasons": list(verdict.get("reasons", [])),
             "reject_reasons": list(verdict.get("reject_reasons", [])),
+            "security": verdict.get("security"),
             "price": row.get("price"),
             "market_cap": row.get("market_cap"),
             "liquidity": row.get("liquidity"),
@@ -91,6 +93,42 @@ class EarlyRadar:
             "insider_rate": row.get("insider_rate"),
             "features": dict(verdict.get("features", {})),
         }
+
+    def _confirm_a_security(
+        self,
+        chain: str,
+        address: str,
+        verdict: Dict[str, Any],
+        summary: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        if verdict.get("grade") != "A":
+            return verdict
+        try:
+            security = self.client.token_security(chain, address)
+        except Exception as exc:
+            # A must be security-confirmed. A transient security endpoint
+            # failure is not proof of danger, so downgrade to B rather than
+            # inventing a hard rejection; the token remains recorded for the
+            # next cycle and can re-qualify when confirmation is available.
+            verdict = dict(verdict)
+            verdict["grade"] = "B"
+            verdict["reasons"] = list(verdict.get("reasons", [])) + ["security_confirmation_unavailable"]
+            verdict["security"] = {"passed": False, "unavailable": True}
+            summary["errors"].append({
+                "chain": chain,
+                "address": address,
+                "stage": "token_security",
+                "error": str(exc)[:500],
+            })
+            return verdict
+
+        result = final_security_check(chain, security, self.cfg)
+        verdict = dict(verdict)
+        verdict["security"] = result
+        if not result["passed"]:
+            verdict["grade"] = "REJECT"
+            verdict["reject_reasons"] = list(verdict.get("reject_reasons", [])) + list(result["reject_reasons"])
+        return verdict
 
     def run_once(self, now_ts: Optional[int] = None) -> Dict[str, Any]:
         now_ts = int(now_ts if now_ts is not None else time.time())
@@ -170,6 +208,7 @@ class EarlyRadar:
                 key = token_key(chain, address)
                 previous = state["tokens"].get(key)
                 verdict = evaluate_candidate(enriched, previous, self.cfg)
+                verdict = self._confirm_a_security(chain, address, verdict, summary)
                 chain_summary["enriched"] += 1
 
                 if verdict["grade"] in ("A", "B"):
