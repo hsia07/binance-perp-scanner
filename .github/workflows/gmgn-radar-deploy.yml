@@ -1,0 +1,122 @@
+name: GMGN Early Radar Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gmgn-radar-deploy.yml'
+      - 'gmgn_early_radar/**'
+      - 'scripts/run_gmgn_early_radar.py'
+      - 'scripts/install_gmgn_early_radar.sh'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - binance-scanner
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          clean: false
+
+      - name: Preserve production research symlinks
+        run: |
+          mkdir -p "$HOME/persistent-artifacts/decision_snapshots"
+          mkdir -p artifacts
+          for f in stage1_v2_candidate_events.jsonl stage1_v2_forward_outcomes.jsonl \
+                   stage1_v2_baseline_outcomes.jsonl multi_agent_decisions.jsonl \
+                   strict_candidate_gate_seen_ids.jsonl ai_shadow_decision_events.jsonl \
+                   stage1_v2_counterfactual_outcomes.jsonl stage1_v2_freeze_manifest.json \
+                   ai_decision_experiment_manifest_v1.json decision_snapshots; do
+            target="$HOME/persistent-artifacts/$f"
+            link="artifacts/$f"
+            if [ "$f" = "decision_snapshots" ]; then mkdir -p "$target"; else touch "$target" 2>/dev/null || true; fi
+            if [ -L "$link" ] && [ "$(readlink -f "$link")" = "$(readlink -f "$target")" ]; then
+              continue
+            fi
+            rm -rf "$link"
+            ln -s "$target" "$link"
+          done
+
+      - name: Install official GMGN CLI
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          npm install -g gmgn-cli --prefix "$HOME/.local"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/gmgn-cli" --version
+
+      - name: Live Base schema smoke with official public read-only key
+        env:
+          GMGN_API_KEY: gmgn_solbscbaseethmonadtron
+        run: |
+          set -euo pipefail
+          CLI="$HOME/.local/bin/gmgn-cli"
+          "$CLI" market trending --chain base --interval 1m --order-by volume --limit 3 --raw > /tmp/gmgn-trending.json
+          python3.10 - <<'PY'
+          import json
+          from pathlib import Path
+          lines = [x.strip() for x in Path('/tmp/gmgn-trending.json').read_text().splitlines() if x.strip()]
+          payload = json.loads(lines[-1])
+          assert payload.get('code') == 0, payload.get('code')
+          rank = payload.get('data', {}).get('rank', [])
+          assert isinstance(rank, list) and rank, 'Base 1m trending returned no rows'
+          row = rank[0]
+          for field in ('address', 'market_cap', 'liquidity', 'buys', 'sells', 'volume'):
+              assert field in row, f'missing trending field: {field}'
+          Path('/tmp/gmgn-first-address').write_text(str(row['address']))
+          print('LIVE_TRENDING_SCHEMA_PASS rows=', len(rank))
+          PY
+          ADDRESS="$(cat /tmp/gmgn-first-address)"
+          "$CLI" token info --chain base --address "$ADDRESS" --raw > /tmp/gmgn-token-info.json
+          python3.10 - <<'PY'
+          import json
+          from pathlib import Path
+          lines = [x.strip() for x in Path('/tmp/gmgn-token-info.json').read_text().splitlines() if x.strip()]
+          payload = json.loads(lines[-1])
+          assert payload.get('code') == 0, payload.get('code')
+          data = payload.get('data', {})
+          assert isinstance(data.get('price'), dict), 'token info price is not an object'
+          for field in ('price', 'buys_1m', 'sells_1m', 'volume_1m', 'buy_volume_1m', 'buys_5m', 'volume_5m', 'buy_volume_5m'):
+              assert field in data['price'], f'missing token-info price field: {field}'
+          assert 'liquidity' in data and 'holder_count' in data
+          print('LIVE_TOKEN_INFO_SCHEMA_PASS')
+          PY
+          rm -f /tmp/gmgn-trending.json /tmp/gmgn-token-info.json /tmp/gmgn-first-address
+
+      - name: Check personal read-only configuration
+        id: personal
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/persistent-artifacts/gmgn-early-radar"
+          if "$HOME/.local/bin/gmgn-cli" config --check >/dev/null 2>&1; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "PERSONAL_KEY_CONFIGURED" > "$HOME/persistent-artifacts/gmgn-early-radar/deploy_status.txt"
+            echo "Personal GMGN config is present; deployment may proceed."
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "NEEDS_PERSONAL_KEY" > "$HOME/persistent-artifacts/gmgn-early-radar/deploy_status.txt"
+            echo "No personal GMGN API key is configured on this VM. Long-running radar will NOT be enabled."
+          fi
+
+      - name: Install and enable one-minute radar
+        if: steps.personal.outputs.configured == 'true'
+        run: |
+          bash scripts/install_gmgn_early_radar.sh
+          echo "ACTIVE" > "$HOME/persistent-artifacts/gmgn-early-radar/deploy_status.txt"
+          crontab -l | grep 'GMGN_EARLY_RADAR_M1'
+
+      - name: Final status
+        if: always()
+        run: |
+          STATUS_FILE="$HOME/persistent-artifacts/gmgn-early-radar/deploy_status.txt"
+          if [ -f "$STATUS_FILE" ]; then
+            echo "GMGN_RADAR_DEPLOY_STATUS=$(cat "$STATUS_FILE")"
+          else
+            echo "GMGN_RADAR_DEPLOY_STATUS=FAILED_BEFORE_STATUS"
+          fi
