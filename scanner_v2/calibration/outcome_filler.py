@@ -28,9 +28,30 @@ logger = logging.getLogger(__name__)
 # of per-symbol requests - see _fetch_window_klines. MAX_FETCHES_PER_RUN
 # bounds worst-case weight usage even as the event log grows across many
 # hourly runs; anything not reached this run is simply picked up next run
-# (the filler is idempotent).
+# (the filler is idempotent). This total is NOT being raised here - it is
+# split fairly across horizons instead (see MAX_FETCHES_PER_HORIZON_PER_RUN).
 REQUEST_THROTTLE_SECONDS = float(os.getenv("V2_OUTCOME_FETCH_THROTTLE_SECONDS", "0.25"))
 MAX_FETCHES_PER_RUN = int(os.getenv("V2_OUTCOME_MAX_FETCHES_PER_RUN", "300"))
+
+# Fair-scheduling fix (MULTI_HORIZON_OUTCOME_SCHEDULER_RECOVERY_M1): a
+# single run-scoped fetch counter shared across all horizons meant that
+# whenever the 15m mature-and-unfilled backlog alone exceeded
+# MAX_FETCHES_PER_RUN (it structurally does - 15m arrival rate exceeds
+# service rate), the outer horizon loop would still nominally reach 1h/
+# 4h/12h/24h, but every single (event, horizon) check for them hit the
+# already-exhausted budget check and was skipped - permanent, deterministic
+# starvation of every horizon longer than 15m, proven mathematically, not
+# just observed as zero counts. Each horizon now gets its own independent
+# sub-budget; an idle horizon's unused quota is never reallocated to
+# another horizon in the same run (kept simple, and avoids reintroducing
+# a starvation path). The five quotas are sized so they can never exceed
+# the pre-existing global MAX_FETCHES_PER_RUN ceiling, which is kept as a
+# hard backstop - this does not raise the total worst-case request volume
+# per run, only redistributes it fairly.
+MAX_FETCHES_PER_HORIZON_PER_RUN = int(os.getenv(
+    "V2_OUTCOME_MAX_FETCHES_PER_HORIZON_PER_RUN",
+    str(MAX_FETCHES_PER_RUN // 5),
+))
 
 
 def load_filled_keys(outcomes_path: str) -> Set[Tuple[str, str]]:
@@ -45,6 +66,35 @@ def load_filled_keys(outcomes_path: str) -> Set[Tuple[str, str]]:
             rec = json.loads(line)
             filled.add((rec["event_id"], rec["horizon"]))
     return filled
+
+
+def compute_backlog_by_horizon(
+    candidate_events: List[Dict],
+    outcomes_path: str,
+    now: Optional[datetime] = None,
+) -> Dict[str, Dict[str, int]]:
+    """Read-only accounting, no fetches, no writes, no budget applied - the
+    real per-horizon backlog (not inferred from output-file row counts).
+    For each horizon: MATURE_UNPROCESSED (eligible, not yet fetched -
+    what a fetch would be spent on), NOT_YET_MATURE (horizon hasn't
+    elapsed yet - can never consume budget), and ALREADY_FILLED (already
+    in outcomes_path, whether COMPLETED or MISSING - never touched
+    again)."""
+    now = now or datetime.now(timezone.utc)
+    already_filled = load_filled_keys(outcomes_path)
+    backlog = {h: {"mature_unprocessed": 0, "not_yet_mature": 0, "already_filled": 0} for h in outcome_engine.HORIZONS_SECONDS}
+    for horizon in outcome_engine.HORIZONS_SECONDS:
+        for event in candidate_events:
+            key = (event["event_id"], horizon)
+            if key in already_filled:
+                backlog[horizon]["already_filled"] += 1
+                continue
+            status = outcome_engine.horizon_status(event["candidate_timestamp"], horizon, now=now)
+            if status == outcome_engine.STATUS_PENDING:
+                backlog[horizon]["not_yet_mature"] += 1
+            else:
+                backlog[horizon]["mature_unprocessed"] += 1
+    return backlog
 
 
 def append_outcomes(outcomes: List[Dict], path: str) -> None:
@@ -89,18 +139,19 @@ def fill_outcomes_for_events(
 
     new_outcomes = []
     checked = filled_count = pending_count = missing_count = fetches_used = 0
+    fetches_used_by_horizon = {h: 0 for h in outcome_engine.HORIZONS_SECONDS}
 
-    # Horizon-outer, event-inner: fills the shortest horizon across every
-    # eligible candidate (oldest to newest) before starting the next
-    # horizon, rather than exhausting all 5 horizons for the oldest
-    # candidates first. With a bounded MAX_FETCHES_PER_RUN and a backlog
-    # far bigger than that per-run budget, the previous event-outer
-    # nesting meant the oldest candidates' 1h/4h/12h/24h horizons
-    # permanently outcompeted every newer candidate's 15m horizon for the
-    # same budget - the forward-outcome log never advanced past whichever
-    # single batch was current when this was first run manually. This
-    # only changes iteration order; every (event, horizon) pair still
-    # computes exactly the same result whenever it is eventually reached.
+    # Horizon-outer, event-inner, each horizon bounded by its OWN
+    # independent sub-budget (MAX_FETCHES_PER_HORIZON_PER_RUN), with the
+    # pre-existing MAX_FETCHES_PER_RUN kept as a hard global ceiling. This
+    # guarantees every horizon gets a bounded, non-zero opportunity to
+    # make progress every run regardless of how large another horizon's
+    # backlog is - see the module-level comment above
+    # MAX_FETCHES_PER_HORIZON_PER_RUN for the starvation this replaces.
+    # Ordering (shortest horizon first, oldest candidate first within a
+    # horizon) is fixed and deterministic; it never depends on any
+    # computed return, outcome value, candidate score, or gate/AI
+    # decision - none of those are known before a fetch happens anyway.
     for horizon in outcome_engine.HORIZONS_SECONDS:
         for event in candidate_events:
             key = (event["event_id"], horizon)
@@ -110,19 +161,25 @@ def fill_outcomes_for_events(
 
             status = outcome_engine.horizon_status(event["candidate_timestamp"], horizon, now=now)
             if status == outcome_engine.STATUS_PENDING:
+                # Not yet mature - never consumes fetch budget, at any
+                # horizon, regardless of how much budget remains.
                 pending_count += 1
                 continue
 
-            if fetches_used >= MAX_FETCHES_PER_RUN:
-                # Leave it unfilled for next run rather than keep firing
-                # requests without bound - counted as still_pending (it's
-                # eligible, just not reached yet), not missing.
+            if fetches_used >= MAX_FETCHES_PER_RUN or fetches_used_by_horizon[horizon] >= MAX_FETCHES_PER_HORIZON_PER_RUN:
+                # Mature and eligible, but this run's (global or
+                # per-horizon) budget is exhausted - left for next run,
+                # counted as still_pending like the pre-fix behavior, not
+                # missing. Keeps scanning (not breaking) so `checked`/
+                # `still_pending` reflect the true remaining backlog size
+                # for this horizon, not just where the budget ran out.
                 pending_count += 1
                 continue
 
             if fetches_used > 0:
                 time.sleep(REQUEST_THROTTLE_SECONDS)
             fetches_used += 1
+            fetches_used_by_horizon[horizon] += 1
 
             klines = _fetch_window_klines(client, event, horizon)
             result = outcome_engine.compute_forward_outcome(
@@ -156,6 +213,7 @@ def fill_outcomes_for_events(
         "checked": checked, "filled": filled_count,
         "still_pending": pending_count, "missing": missing_count,
         "fetches_used": fetches_used,
+        "fetches_used_by_horizon": dict(fetches_used_by_horizon),
     }
 
 
