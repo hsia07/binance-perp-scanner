@@ -44,6 +44,11 @@ jobs:
             ln -s "$target" "$link"
           done
 
+      - name: Provide Node/npm for GMGN CLI
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Install official GMGN CLI
         run: |
           mkdir -p "$HOME/.local/bin"
