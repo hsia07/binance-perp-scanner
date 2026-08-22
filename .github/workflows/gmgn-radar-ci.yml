@@ -1,0 +1,26 @@
+name: GMGN Early Radar CI
+
+on:
+  pull_request:
+    paths:
+      - 'gmgn_early_radar/**'
+      - 'scripts/run_gmgn_early_radar.py'
+      - 'scripts/install_gmgn_early_radar.sh'
+      - 'tests/test_gmgn_early_radar*.py'
+      - '.github/workflows/gmgn-radar-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install test dependency
+        run: python -m pip install pytest
+      - name: Run GMGN radar tests only
+        run: python -m pytest -q tests/test_gmgn_early_radar*.py
+      - name: Compile radar sources
+        run: python -m compileall -q gmgn_early_radar scripts/run_gmgn_early_radar.py
