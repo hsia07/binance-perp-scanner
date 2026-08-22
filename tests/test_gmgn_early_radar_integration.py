@@ -7,6 +7,7 @@ from gmgn_early_radar.radar import EarlyRadar
 class FakeGMGNClient:
     def __init__(self):
         self.mode = 0
+        self.security_calls = 0
 
     def trending(self, chain, interval, limit):
         assert chain == "base"
@@ -70,6 +71,20 @@ class FakeGMGNClient:
             "wallet_tags_stat": {"smart_wallets": smart, "renowned_wallets": 2},
         }
 
+    def token_security(self, chain, address):
+        self.security_calls += 1
+        return {
+            "is_honeypot": "no",
+            "open_source": "yes",
+            "owner_renounced": "unknown",
+            "buy_tax": "0",
+            "sell_tax": "0",
+            "rug_ratio": "0.05",
+            "top_10_holder_rate": "0.31",
+            "bundler_trader_amount_rate": "0.04",
+            "rat_trader_amount_rate": "0.06",
+        }
+
     def smartmoney(self, chain, limit):
         makers = ["0x1", "0x2"] if self.mode == 0 else ["0x1", "0x2", "0x3", "0x4"]
         return [{
@@ -81,7 +96,7 @@ class FakeGMGNClient:
         } for maker in makers]
 
 
-def test_radar_requires_two_observations_then_emits_a_alert(tmp_path):
+def test_radar_requires_two_observations_then_emits_security_confirmed_a_alert(tmp_path):
     c = RadarConfig(
         chains=("base",),
         data_dir=Path(tmp_path),
@@ -105,13 +120,16 @@ def test_radar_requires_two_observations_then_emits_a_alert(tmp_path):
     first = radar.run_once(now_ts=1000)
     assert first["a_count"] == 0
     assert first["alerts"] == []
+    assert fake.security_calls == 0
 
     fake.mode = 1
     second = radar.run_once(now_ts=1060)
     assert second["a_count"] == 1
     assert len(second["alerts"]) == 1
+    assert fake.security_calls == 1
     alert = second["alerts"][0]
     assert alert["symbol"] == "BASECAT"
     assert alert["basecat_like"] is True
+    assert alert["security"]["passed"] is True
     assert alert["features"]["buy_count_acceleration_5m"] == 2.0
     assert (Path(tmp_path) / "alerts.jsonl").exists()
