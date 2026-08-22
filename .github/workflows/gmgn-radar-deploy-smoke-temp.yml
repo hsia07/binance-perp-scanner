@@ -33,11 +33,21 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Persist Node runtime for cron
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          ln -sf "$(command -v node)" "$HOME/.local/bin/node"
+          ln -sf "$(command -v npm)" "$HOME/.local/bin/npm"
+          if command -v npx >/dev/null 2>&1; then ln -sf "$(command -v npx)" "$HOME/.local/bin/npx"; fi
+          env -i HOME="$HOME" PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin" "$HOME/.local/bin/node" --version
+
       - name: Install official GMGN CLI
         run: |
           mkdir -p "$HOME/.local/bin"
           npm install -g gmgn-cli --prefix "$HOME/.local"
           "$HOME/.local/bin/gmgn-cli" --version
+          env -i HOME="$HOME" PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin" "$HOME/.local/bin/gmgn-cli" --version
 
       - name: Live Base read-only schema smoke
         env:
@@ -50,8 +60,9 @@ jobs:
           import json
           from pathlib import Path
           p=json.loads([x for x in Path('/tmp/gmgn-trending.json').read_text().splitlines() if x.strip()][-1])
-          assert p.get('code') == 0
-          rank=p.get('data',{}).get('rank',[]); assert rank
+          if isinstance(p,dict) and 'code' in p: assert p.get('code') == 0, p.get('code')
+          data=p.get('data',p) if isinstance(p,dict) else {}
+          rank=data.get('rank',[]) if isinstance(data,dict) else []; assert rank
           row=rank[0]
           for f in ('address','market_cap','liquidity','buys','sells','volume'): assert f in row, f
           Path('/tmp/gmgn-address').write_text(str(row['address']))
@@ -62,12 +73,23 @@ jobs:
           import json
           from pathlib import Path
           p=json.loads([x for x in Path('/tmp/gmgn-info.json').read_text().splitlines() if x.strip()][-1])
-          assert p.get('code') == 0
-          data=p.get('data',{}); price=data.get('price',{}); assert isinstance(price,dict)
+          if isinstance(p,dict) and 'code' in p: assert p.get('code') == 0, p.get('code')
+          data=p.get('data',p) if isinstance(p,dict) else {}; assert isinstance(data,dict)
+          price=data.get('price',{}); assert isinstance(price,dict)
           for f in ('price','buys_1m','sells_1m','volume_1m','buy_volume_1m','buys_5m','volume_5m','buy_volume_5m'): assert f in price, f
+          assert 'liquidity' in data and 'holder_count' in data
           print('LIVE_TOKEN_INFO_SCHEMA_PASS')
           PY
-          rm -f /tmp/gmgn-trending.json /tmp/gmgn-info.json /tmp/gmgn-address
+          "$CLI" token security --chain base --address "$(cat /tmp/gmgn-address)" --raw > /tmp/gmgn-security.json
+          python3.10 - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads([x for x in Path('/tmp/gmgn-security.json').read_text().splitlines() if x.strip()][-1])
+          if isinstance(p,dict) and 'code' in p: assert p.get('code') == 0, p.get('code')
+          data=p.get('data',p) if isinstance(p,dict) else {}; assert isinstance(data,dict) and data
+          print('LIVE_TOKEN_SECURITY_SCHEMA_PASS')
+          PY
+          rm -f /tmp/gmgn-trending.json /tmp/gmgn-info.json /tmp/gmgn-security.json /tmp/gmgn-address
 
       - name: Enable only with personal config
         run: |
