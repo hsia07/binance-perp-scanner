@@ -70,6 +70,15 @@ class ScannerRunner:
         # upstream (Step 8b's own try/except already prevents a crash
         # either way; this just gives it something sane to work with).
         v2_result = {}
+        # Tracks whether this run's shadow_records were actually persisted
+        # to stage1_v2_candidate_events.jsonl below. Step 8b (which
+        # independently rebuilds the same event_ids in memory from
+        # v2_result["shadow_records"] to route candidates through the
+        # gate) must never route on this run's data unless persistence of
+        # that exact data succeeded first - otherwise a gate evaluation
+        # can be recorded for a candidate_event_id that no candidate_event
+        # was ever written for (see CANDIDATE_LINEAGE_INTEGRITY_M1).
+        v2_events_persisted = False
         try:
             v2_result = v2_shadow.run_shadow(valid_symbols, stage1_scanner.results, self.client)
             self._save_v2_artifacts(v2_result)
@@ -84,6 +93,7 @@ class ScannerRunner:
                 ]
                 events_path = os.path.join(config.ARTIFACTS_DIR, "stage1_v2_candidate_events.jsonl")
                 v2_event_log.append_events(events, events_path)
+                v2_events_persisted = True
                 logger.info(f"Stage1 V2 candidate events appended: {len(events)} -> {events_path}")
             except Exception as e:
                 logger.error(f"Stage1 V2 event logging failed (non-fatal): {e}")
@@ -192,14 +202,34 @@ class ScannerRunner:
         # default (RPS_ENABLED env var) - inert (zero API calls) unless
         # deliberately opted in.
         logger.info("Step 8b: Running real-AI proposer/critic shadow pipeline...")
-        try:
-            from real_proposer_shadow.pipeline import run_shadow_step
-            shadow_summary = run_shadow_step(
-                self.scan_id, v2_result.get("shadow_records", []), v2_result.get("btc_regime"), self.client,
+        if not v2_events_persisted:
+            # CANDIDATE_LINEAGE_INTEGRITY_M1 fix: Step 8b independently
+            # rebuilds this run's candidate_event_ids in memory from the
+            # same v2_result["shadow_records"] Step 3b used - it has no
+            # way to tell, on its own, whether Step 3b's persistence of
+            # those same records actually succeeded. Routing (and
+            # recording a gate evaluation) for candidates whose event was
+            # never written to stage1_v2_candidate_events.jsonl breaks the
+            # candidate_event_id -> candidate_event referential integrity
+            # invariant. Fail closed: skip Step 8b entirely for this run
+            # rather than gate on unpersisted data. This does not change
+            # gate strictness, geometry, AI prompt/model, or any trading
+            # decision - it only withholds routing when this run's own
+            # candidate persistence did not complete.
+            logger.error(
+                "Step 8b skipped: Stage1 V2 candidate events were not persisted this run "
+                "(see Step 3b log above) - routing on unpersisted data would break "
+                "candidate_event_id lineage integrity."
             )
-            logger.info(f"Shadow AI decision pipeline: {shadow_summary}")
-        except Exception as e:
-            logger.error(f"Real-AI proposer/critic shadow pipeline failed (non-fatal): {e}")
+        else:
+            try:
+                from real_proposer_shadow.pipeline import run_shadow_step
+                shadow_summary = run_shadow_step(
+                    self.scan_id, v2_result.get("shadow_records", []), v2_result.get("btc_regime"), self.client,
+                )
+                logger.info(f"Shadow AI decision pipeline: {shadow_summary}")
+            except Exception as e:
+                logger.error(f"Real-AI proposer/critic shadow pipeline failed (non-fatal): {e}")
 
         # Step 8c: fill matured forward outcomes for Stage1 V2 candidate
         # events (Part C). Was previously never wired into the automatic

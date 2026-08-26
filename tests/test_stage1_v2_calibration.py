@@ -343,6 +343,58 @@ def test_event_logging_failure_cannot_fail_production_scan(monkeypatch, tmp_path
     assert r.run() is True  # production scan still completes
 
 
+def test_unpersisted_v2_events_never_reach_shadow_gate(monkeypatch, tmp_path):
+    """CANDIDATE_LINEAGE_INTEGRITY_M1: when Step 3b's candidate-event
+    persistence fails (build_event/append_events raises), Step 8b must
+    not route this run's candidates to the shadow gate at all - even
+    when RPS is enabled - because doing so would record a gate
+    evaluation whose candidate_event_id was never written to
+    stage1_v2_candidate_events.jsonl (the exact lineage gap this
+    milestone found and fixed)."""
+    from scanner import config as scanner_config
+    monkeypatch.setattr(scanner_config, "SNAPSHOT_PATH", str(tmp_path / "snap.json"))
+    monkeypatch.setattr(scanner_config, "ARTIFACTS_DIR", str(tmp_path))
+
+    from scanner import runner as runner_module
+    monkeypatch.setattr(
+        runner_module.v2_event_log, "build_event",
+        lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("event logging boom")),
+    )
+
+    import real_proposer_shadow.config as rps_cfg
+    import real_proposer_shadow.pipeline as rps_pipeline
+    monkeypatch.setattr(rps_cfg, "SHADOW_PIPELINE_ENABLED", True)
+
+    calls = []
+    monkeypatch.setattr(rps_pipeline, "run_shadow_step", lambda *a, **kw: calls.append((a, kw)))
+
+    r = ScannerRunner()
+    r.client = _build_full_pipeline_client()
+    assert r.run() is True  # production scan still completes
+    assert calls == []  # Step 8b must never have called run_shadow_step this run
+
+
+def test_persisted_v2_events_still_reach_shadow_gate(monkeypatch, tmp_path):
+    """Sibling of the above: when Step 3b's persistence succeeds
+    normally, Step 8b's existing wiring is unaffected by this
+    milestone's fix - it still calls run_shadow_step exactly as before."""
+    from scanner import config as scanner_config
+    monkeypatch.setattr(scanner_config, "SNAPSHOT_PATH", str(tmp_path / "snap.json"))
+    monkeypatch.setattr(scanner_config, "ARTIFACTS_DIR", str(tmp_path))
+
+    import real_proposer_shadow.config as rps_cfg
+    import real_proposer_shadow.pipeline as rps_pipeline
+    monkeypatch.setattr(rps_cfg, "SHADOW_PIPELINE_ENABLED", True)
+
+    calls = []
+    monkeypatch.setattr(rps_pipeline, "run_shadow_step", lambda *a, **kw: calls.append((a, kw)))
+
+    r = ScannerRunner()
+    r.client = _build_full_pipeline_client()
+    assert r.run() is True
+    assert len(calls) == 1  # persistence succeeded -> Step 8b still runs normally
+
+
 # ---------------------------------------------------------------------
 # 19. artifacts reconcile
 # ---------------------------------------------------------------------
