@@ -33,6 +33,18 @@ from .telemetry_providers import TelemetryCritic, TelemetryProposer
 
 DEDUPE_LOG_PATH_DEFAULT = None  # uses strict_candidate_gate.config.DUPLICATE_LOG_PATH by default
 
+# PRODUCTION_EVENT_STORE_ISOLATION_M1: the identity string that authorizes
+# a write to the canonical production gate-evaluation store (see
+# strict_candidate_gate/store_guard.py's AUTHORIZED_PRODUCTION_WRITERS).
+# Deliberately NOT applied automatically inside run_shadow_step below -
+# it must be passed in explicitly by a caller that really is the
+# scheduled production runner (scanner/runner.py's Step 8b). Any other
+# caller (a manual live-verify script, a diagnostic) that does not pass
+# it gets run_shadow_step's default (None/unauthorized), so it can never
+# write to the real production store even if it happens to resolve a
+# dedupe_path there.
+SOURCE_COMPONENT_PRODUCTION = "scanner_v2_shadow_step8b"
+
 
 def _build_proposer_provider():
     if mad_config.PROPOSER_PROVIDER == "OPENAI":
@@ -51,12 +63,29 @@ def run_shadow_step(
     client,
     evaluated_at: Optional[str] = None,
     context_budget=None,
+    persisted_candidate_event_ids: Optional[frozenset] = None,
+    source_component: Optional[str] = None,
+    dedupe_path: Optional[str] = None,
 ) -> Dict:
     """context_budget is forwarded verbatim to ai_market_context.builder.
     build_ai_market_context's own budget parameter (defaults to real
     throttling for live use) - injectable so tests against a
     FakeBinanceClient run at full speed, exactly mirroring the pattern
-    every other package in this repo already uses for the same reason."""
+    every other package in this repo already uses for the same reason.
+
+    PRODUCTION_EVENT_STORE_ISOLATION_M1: source_component and dedupe_path
+    are both forwarded verbatim to gate_context_binding.
+    evaluate_candidate_with_shared_context. Neither defaults to the
+    production identity/path here - scanner/runner.py's Step 8b (the only
+    scheduled-workflow caller) is the one place that explicitly passes
+    source_component=SOURCE_COMPONENT_PRODUCTION, so any other caller that
+    omits it can never write to the real production store even if
+    dedupe_path is left at its own default (store_guard.guard_write denies
+    it). persisted_candidate_event_ids should be the exact set of
+    event_ids Step 3b just successfully persisted THIS run - for the
+    authorized production writer specifically, an empty/None set means no
+    gate evaluation gets written to the production store this run (see
+    gate_context_binding._may_persist_to_production)."""
     summary = {
         "status": "NOT_RUN",
         "candidates_seen": 0,
@@ -105,6 +134,8 @@ def run_shadow_step(
             gate_record, context_snapshot = evaluate_candidate_with_shared_context(
                 raw_event, identity_adapter.SOURCE_V2_SHADOW, client,
                 evaluated_at=evaluated_at, routing_budget=routing_budget, context_budget=context_budget,
+                source_component=source_component, persisted_candidate_event_ids=persisted_candidate_event_ids,
+                dedupe_path=dedupe_path,
             )
             if gate_record["final_status"] not in ("AI_READY", "SHADOW_AI_READY") or context_snapshot is None:
                 continue  # REJECT or DEFERRED at the gate level - no AI call

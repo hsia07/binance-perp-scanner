@@ -33,7 +33,7 @@ from ai_market_context import identity as amc_identity
 from ai_market_context import schema as amc_schema
 
 from strict_candidate_gate import config as scg_config
-from strict_candidate_gate import dedupe_store, hashing as scg_hashing, identity_adapter
+from strict_candidate_gate import dedupe_store, hashing as scg_hashing, identity_adapter, store_guard
 from strict_candidate_gate import post_context_gate as post_gate_mod
 from strict_candidate_gate import pre_context_gate as pre_gate_mod
 from strict_candidate_gate import reason_codes as scg_rc
@@ -48,6 +48,21 @@ NOT_RUN = "NOT_RUN"
 
 def _is_veto_code(code: str) -> bool:
     return code.startswith("REJECT_") or code.startswith("DEFER_")
+
+
+def _may_persist_to_production(source_component, persisted_candidate_event_ids, candidate_event_id) -> bool:
+    """Phase 6 candidate-before-gate invariant: for an authorized
+    production writer, a gate evaluation is only ever persisted to the
+    canonical store for a candidate_event_id already confirmed present in
+    THIS run's own successfully-persisted candidate-events batch. Never
+    enforced for non-production callers - tests/diagnostics never write
+    to the canonical store in the first place (store_guard.guard_write
+    already denies that), and they build candidates in-memory rather than
+    via the real candidate store, so this invariant has nothing to check
+    for them."""
+    if source_component not in store_guard.AUTHORIZED_PRODUCTION_WRITERS:
+        return True
+    return bool(persisted_candidate_event_ids) and candidate_event_id in persisted_candidate_event_ids
 
 
 def _build_gate_record(
@@ -90,12 +105,27 @@ def evaluate_candidate_with_shared_context(
     routing_budget: Optional[RoutingBudget] = None,
     dedupe_path: Optional[str] = None,
     context_budget=None,
+    source_component: Optional[str] = None,
+    persisted_candidate_event_ids: Optional[frozenset] = None,
 ) -> Tuple[Dict, Optional[Dict]]:
     """Returns (gate_record, context_snapshot_or_None). context_snapshot
     is None whenever no context was built at all (PRE_CONTEXT_GATE reject
     or budget-deferred) - exactly mirroring when gate.evaluate_candidate
     itself would have skipped the build. When a context WAS built, it is
-    the exact same object POST_CONTEXT_GATE evaluated - never rebuilt."""
+    the exact same object POST_CONTEXT_GATE evaluated - never rebuilt.
+
+    PRODUCTION_EVENT_STORE_ISOLATION_M1: source_component is forwarded
+    verbatim to dedupe_store.record_gated as write-provenance metadata,
+    and gates whether a write to the real production dedupe_path is even
+    permitted at all (store_guard.guard_write, called inside
+    record_gated) - unrelated to whether this candidate itself passes or
+    fails. persisted_candidate_event_ids, when source_component is an
+    authorized production writer, enforces the candidate-before-gate
+    invariant: a production gate evaluation is only persisted for a
+    candidate_event_id already confirmed present in this run's own
+    successfully-persisted candidate-events batch (Phase 6) - never
+    enforced for non-production callers (tests/diagnostics build their
+    own in-memory candidates, not via the real candidate store)."""
     dedupe_path = dedupe_path or scg_config.DUPLICATE_LOG_PATH
     candidate_id = raw_candidate.get("event_id") or raw_candidate.get("candidate_id") or "UNKNOWN"
     candidate_timestamp = raw_candidate.get("candidate_timestamp")
@@ -135,7 +165,11 @@ def evaluate_candidate_with_shared_context(
             final_status=FINAL_REJECT, diagnostics={},
             context_snapshot_id=context_snapshot_id, context_snapshot_hash=context_snapshot_hash,
         )
-        dedupe_store.record_gated(identity.candidate_event_id, record["gate_id"], evaluated_at, dedupe_path)
+        if _may_persist_to_production(source_component, persisted_candidate_event_ids, identity.candidate_event_id):
+            dedupe_store.record_gated(
+                identity.candidate_event_id, record["gate_id"], evaluated_at, dedupe_path,
+                scan_id=identity.scan_id, symbol=identity.symbol, source_component=source_component,
+            )
         return record, None
 
     post_result = post_gate_mod.run_post_context_gate(identity, context_snapshot, None)
@@ -159,5 +193,9 @@ def evaluate_candidate_with_shared_context(
         diagnostics=post_result.diagnostics,
         context_snapshot_id=context_snapshot_id, context_snapshot_hash=context_snapshot_hash,
     )
-    dedupe_store.record_gated(identity.candidate_event_id, record["gate_id"], evaluated_at, dedupe_path)
+    if _may_persist_to_production(source_component, persisted_candidate_event_ids, identity.candidate_event_id):
+        dedupe_store.record_gated(
+            identity.candidate_event_id, record["gate_id"], evaluated_at, dedupe_path,
+            scan_id=identity.scan_id, symbol=identity.symbol, source_component=source_component,
+        )
     return record, context_snapshot

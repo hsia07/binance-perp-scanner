@@ -79,6 +79,13 @@ class ScannerRunner:
         # can be recorded for a candidate_event_id that no candidate_event
         # was ever written for (see CANDIDATE_LINEAGE_INTEGRITY_M1).
         v2_events_persisted = False
+        # PRODUCTION_EVENT_STORE_ISOLATION_M1 (Phase 6): the exact set of
+        # event_ids this run actually persisted below - Step 8b passes
+        # this to the gate so a production gate evaluation can only be
+        # recorded for an event_id proven present in this run's own
+        # successfully-persisted batch, never on faith that "the write
+        # step didn't throw" alone.
+        persisted_event_ids = frozenset()
         try:
             v2_result = v2_shadow.run_shadow(valid_symbols, stage1_scanner.results, self.client)
             self._save_v2_artifacts(v2_result)
@@ -94,6 +101,7 @@ class ScannerRunner:
                 events_path = os.path.join(config.ARTIFACTS_DIR, "stage1_v2_candidate_events.jsonl")
                 v2_event_log.append_events(events, events_path)
                 v2_events_persisted = True
+                persisted_event_ids = frozenset(e["event_id"] for e in events)
                 logger.info(f"Stage1 V2 candidate events appended: {len(events)} -> {events_path}")
             except Exception as e:
                 logger.error(f"Stage1 V2 event logging failed (non-fatal): {e}")
@@ -223,9 +231,11 @@ class ScannerRunner:
             )
         else:
             try:
-                from real_proposer_shadow.pipeline import run_shadow_step
-                shadow_summary = run_shadow_step(
+                from real_proposer_shadow import pipeline as rps_pipeline
+                shadow_summary = rps_pipeline.run_shadow_step(
                     self.scan_id, v2_result.get("shadow_records", []), v2_result.get("btc_regime"), self.client,
+                    persisted_candidate_event_ids=persisted_event_ids,
+                    source_component=rps_pipeline.SOURCE_COMPONENT_PRODUCTION,
                 )
                 logger.info(f"Shadow AI decision pipeline: {shadow_summary}")
             except Exception as e:

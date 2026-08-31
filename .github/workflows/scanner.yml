@@ -5,6 +5,20 @@ on:
   schedule:
     - cron: '0 * * * *'  # Every hour
 
+# PRODUCTION_EVENT_STORE_ISOLATION_M1 (Phase 7): this repo's production
+# append-only JSONL stores assume a single writer at a time (no file
+# locking). A manual workflow_dispatch overlapping with the hourly cron -
+# confirmed to actually happen (29 job-starts <30min apart were found in
+# retained runner logs) - would let two runner.py processes append to the
+# same canonical stores concurrently. A single concurrency group with
+# cancel-in-progress:false queues a second trigger to run strictly after
+# the first finishes instead of running alongside it or being silently
+# dropped - the minimal, workflow-level fix per this milestone's own
+# instruction not to redesign the event-store architecture.
+concurrency:
+  group: binance-perp-scanner-production
+  cancel-in-progress: false
+
 jobs:
   scan:
     runs-on:

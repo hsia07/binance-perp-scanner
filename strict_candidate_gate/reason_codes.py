@@ -30,6 +30,7 @@ REJECT_UPSTREAM_VETO_DIRECTION = "REJECT_UPSTREAM_VETO_DIRECTION"
 REJECT_CONTEXT_HASH_MISMATCH = "REJECT_CONTEXT_HASH_MISMATCH"
 REJECT_INTERNAL_ERROR = "REJECT_INTERNAL_ERROR"
 DEFER_RESOURCE_BUDGET = "DEFER_RESOURCE_BUDGET"
+DEFER_CANDIDATE_NOT_PERSISTED = "DEFER_CANDIDATE_NOT_PERSISTED"
 
 # --- Non-fatal diagnostics (never cause a REJECT by themselves) ---
 GEOMETRY_NOT_AVAILABLE = "GEOMETRY_NOT_AVAILABLE"
@@ -55,6 +56,7 @@ DESCRIPTIONS = {
     REJECT_CONTEXT_HASH_MISMATCH: "The ai_market_context snapshot's own recomputed hash does not match its stored snapshot_hash, or does not match the id/hash this gate record claims to be bound to.",
     REJECT_INTERNAL_ERROR: "An unexpected exception occurred during gate evaluation; fail-closed to REJECT rather than propagate.",
     DEFER_RESOURCE_BUDGET: "Candidate passed PRE_CONTEXT_GATE but the per-run routing budget (MAX_CONTEXT_BUILDS_PER_RUN) was already exhausted - not disqualified, just not evaluated this run.",
+    DEFER_CANDIDATE_NOT_PERSISTED: "PRODUCTION_EVENT_STORE_ISOLATION_M1: this run's candidate_event_id could not be confirmed present in this run's own successfully-persisted candidate_events batch - gate evaluation is not recorded to the production store rather than create an unlinkable orphan (production writers only; isolated/test callers are unaffected).",
     GEOMETRY_NOT_AVAILABLE: "No deterministic trade geometry could be computed for this candidate (non-fatal diagnostic, does not by itself cause REJECT).",
     MARKET_ACTIVITY_CHECK_NOT_IMPLEMENTED: "No defensible non-alpha dead-market/activity threshold exists in this repo yet; this check is intentionally not implemented rather than inventing one.",
     STRUCTURAL_CONTRADICTION_CHECK_NOT_IMPLEMENTED: "Neither V1 nor V2's current schema carries an independent opposite-direction veto signal distinct from the candidate's own direction field; checking against it would be a tautology, so this check is intentionally not implemented.",

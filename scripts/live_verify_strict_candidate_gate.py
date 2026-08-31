@@ -21,6 +21,7 @@ artifacts/strict_candidate_gate_resource_report.json.
 """
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -124,9 +125,18 @@ def main():
     if missing:
         print(f"WARNING: could not find live cases for: {missing} - would need fixture fallback")
     routing_budget = RoutingBudget(max_builds=10)
-    dedupe_path = None
-    from strict_candidate_gate import config as scg_config
-    dedupe_path = scg_config.DUPLICATE_LOG_PATH
+    # PRODUCTION_EVENT_STORE_ISOLATION_M1 (Phase 3): this script is a
+    # manual live-verify tool, never the authorized production writer
+    # (strict_candidate_gate/store_guard.py) - it must never touch the
+    # real production strict_candidate_gate_seen_ids.jsonl, even though it
+    # deliberately re-gates the same real candidate twice to demonstrate
+    # REJECT_DUPLICATE. That proof only needs the two calls in this one
+    # process to share a dedupe log with each other, not to share the
+    # real production store - so this script gets its own dedicated,
+    # explicit diagnostic artifact path instead.
+    dedupe_path = os.path.join(scanner_config.ARTIFACTS_DIR, "live_verify_strict_candidate_gate_dedupe.jsonl")
+    if os.path.exists(dedupe_path):
+        os.remove(dedupe_path)
 
     out_dir = Path(scanner_config.ARTIFACTS_DIR)
     records = {}

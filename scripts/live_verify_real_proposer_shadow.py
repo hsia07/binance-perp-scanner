@@ -20,6 +20,7 @@ Writes:
 """
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -61,6 +62,18 @@ def main():
     print(f"Model manifest unchanged: {model_manifest.verify_manifest_unchanged()}")
     print(f"Experiment ID: {model_manifest.MODEL_MANIFEST['experiment_id']}")
 
+    # PRODUCTION_EVENT_STORE_ISOLATION_M1: this is a manual live-verify
+    # script, never the authorized production writer - it must not touch
+    # the real production strict_candidate_gate_seen_ids.jsonl. It also
+    # never passes source_component to run_shadow_step below, so
+    # store_guard.guard_write would deny it anyway if this were left
+    # pointed at the production path; this isolated path additionally
+    # keeps the run's own dedupe state (rps-live-N cases) from persisting
+    # across separate manual invocations.
+    live_verify_dedupe_path = str(out_dir / "live_verify_real_proposer_shadow_dedupe.jsonl")
+    if Path(live_verify_dedupe_path).exists():
+        os.remove(live_verify_dedupe_path)
+
     cases = [
         ("real_long_ai_ready", *build_run_shadow_step_inputs("RPSLIVELONGUSDT", "LONG", scan_id="rps-live-1")),
         ("real_short_ai_ready", *build_run_shadow_step_inputs("RPSLIVESHORTUSDT", "SHORT", scan_id="rps-live-2")),
@@ -72,7 +85,7 @@ def main():
     t0 = time.time()
     for label, scan_id, records, btc, client, ts in cases:
         case_t0 = time.time()
-        summary = pipeline.run_shadow_step(scan_id, records, btc, client, evaluated_at=ts)
+        summary = pipeline.run_shadow_step(scan_id, records, btc, client, evaluated_at=ts, dedupe_path=live_verify_dedupe_path)
         summary["label"] = label
         summary["elapsed_seconds"] = round(time.time() - case_t0, 3)
         summaries.append(summary)

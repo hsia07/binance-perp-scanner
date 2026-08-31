@@ -164,11 +164,18 @@ def test_unsupported_setup_family_constant_exists():
 # 12. no production gate modification
 # ---------------------------------------------------------------------
 def test_no_production_gate_files_modified():
+    # strict_candidate_gate/gate.py's hash is intentionally updated as of
+    # PRODUCTION_EVENT_STORE_ISOLATION_M1 - that milestone threaded a
+    # source_component parameter through evaluate_candidate to
+    # dedupe_store.record_gated (write-provenance + the production-store
+    # write guard). This is the only change to gate.py since this
+    # diagnostic's own milestone; decision/geometry/threshold logic in the
+    # file is unchanged (covered by this milestone's own dedicated tests).
     hashes = {
         "strict_candidate_gate/geometry_adapter.py": "b0e1012eab14a51532781c94b02ae10d00fd4ed6237d3f9ec4c934c88e948732",
         "scanner/trade_geometry.py": "1eca710f33a7db4d47118dcfbadfb7d36b9c1c1c4b4ee3dccbe9abf8522f52a6",
         "strict_candidate_gate/post_context_gate.py": "ecc75e7e370ab916ac0ed20c37fbc342a6e378725944a9c21dcd3ac288e0fb44",
-        "strict_candidate_gate/gate.py": "4ee9ae60c20de88ccb07e562a0da61d63883592b1eebaf0d7ecadf25955f20cd",
+        "strict_candidate_gate/gate.py": "40705a9cc350e11497ad9a318cff23d64ed2eb91f15b01ecffb91a062594f7cb",
     }
     for rel_path, expected in hashes.items():
         actual = hashlib.sha256((REPO_ROOT / rel_path).read_bytes()).hexdigest()

@@ -103,6 +103,7 @@ def evaluate_candidate(
     dedupe_path: Optional[str] = None,
     v1_snapshot: Optional[Dict] = None,
     context_snapshot_timestamp: Optional[str] = None,
+    source_component: Optional[str] = None,
 ) -> Dict:
     """context_snapshot_timestamp is forwarded verbatim to
     ai_market_context.builder.build_ai_market_context's own
@@ -110,7 +111,15 @@ def evaluate_candidate(
     live use (same default chain ai_market_context itself uses), but is
     injectable so tests/golden fixtures against a FakeBinanceClient get
     fully reproducible gate_hash values, exactly mirroring the pattern
-    ai_market_context established for its own snapshot_hash determinism."""
+    ai_market_context established for its own snapshot_hash determinism.
+
+    PRODUCTION_EVENT_STORE_ISOLATION_M1: source_component is forwarded to
+    dedupe_store.record_gated as write-provenance metadata and is checked
+    by store_guard.guard_write before any write to the real production
+    dedupe path is allowed at all - this function currently has no
+    automatic production caller (see store_guard.py's own docstring), so
+    its default (None) correctly denies it from ever writing to the real
+    production store."""
     evaluated_at = evaluated_at or amc_identity.now_iso()
     dedupe_path = dedupe_path or config.DUPLICATE_LOG_PATH
     candidate_id = _best_effort_candidate_id(raw_candidate)
@@ -158,7 +167,10 @@ def evaluate_candidate(
                 final_status=FINAL_REJECT, diagnostics={},
                 context_snapshot_id=context_snapshot_id, context_snapshot_hash=context_snapshot_hash,
             )
-            dedupe_store.record_gated(identity.candidate_event_id, record["gate_id"], evaluated_at, dedupe_path)
+            dedupe_store.record_gated(
+                identity.candidate_event_id, record["gate_id"], evaluated_at, dedupe_path,
+                scan_id=identity.scan_id, symbol=identity.symbol, source_component=source_component,
+            )
             return record
 
         post_result = post_gate_mod.run_post_context_gate(identity, context_snapshot, v1_snapshot)
@@ -186,7 +198,10 @@ def evaluate_candidate(
             diagnostics=post_result.diagnostics,
             context_snapshot_id=context_snapshot_id, context_snapshot_hash=context_snapshot_hash,
         )
-        dedupe_store.record_gated(identity.candidate_event_id, record["gate_id"], evaluated_at, dedupe_path)
+        dedupe_store.record_gated(
+            identity.candidate_event_id, record["gate_id"], evaluated_at, dedupe_path,
+            scan_id=identity.scan_id, symbol=identity.symbol, source_component=source_component,
+        )
         return record
 
     except Exception as exc:  # noqa: BLE001 - fail-closed boundary, never propagate/crash the caller
