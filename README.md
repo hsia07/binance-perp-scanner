@@ -1,5 +1,12 @@
 # Binance Perpetual Scanner
 
+## Isolated paper trading core (development)
+
+An additive paper-only runtime is available via `python -m trading_core --help`.
+See [the Chinese usage guide](docs/PAPER_TRADING_GUIDE.md) for offline demo,
+replay, public-feed paper observation, controls, and explicit readiness limits.
+It does not enable exchange orders or alter the production scanner.
+
 Fully independent AI-driven scanner for Binance USD-M perpetual futures. 
 
 **Status:** Independent project, isolated from stocktrade.

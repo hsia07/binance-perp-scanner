@@ -41,3 +41,10 @@ build/
 htmlcov/
 artifacts/binance_usdm_snapshot.json
 !artifacts/binance_usdm_snapshot.json
+# Isolated paper ledgers (never commit account/event state)
+paper-state/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
