@@ -2,6 +2,8 @@
 
 本版本是獨立模擬交易程式，不能操作真實或 testnet 帳號。原研究 scanner、排程、安全鎖及歷史資料均未改動。合成範例不是獲利證据。
 
+另有獨立的 [testnet 委託實驗層](TESTNET_EXECUTION_GUIDE.md)，不由 `trading_core` 或 scanner 匯入、不共用帳本；其新增能力與限制請以該文件為準。以下內容只描述 paper 核心。
+
 ## 快速開始（Python 3.10+，新增核心只用標準函式庫）
 
 在 repo 根目錄執行，無須 API key。指定全新、專用的 SQLite 檔案；程式拒絕沿用不同設定或程式版本的帳本。

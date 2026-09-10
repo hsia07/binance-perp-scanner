@@ -7,6 +7,10 @@ See [the Chinese usage guide](docs/PAPER_TRADING_GUIDE.md) for offline demo,
 replay, public-feed paper observation, controls, and explicit readiness limits.
 It does not enable exchange orders or alter the production scanner.
 
+A separate, default-locked [testnet execution experiment](docs/TESTNET_EXECUTION_GUIDE.md)
+adds durable order intents and supervised reconciliation. It is not wired to
+scanner signals and has not been validated against the online demo exchange.
+
 Fully independent AI-driven scanner for Binance USD-M perpetual futures. 
 
 **Status:** Independent project, isolated from stocktrade.

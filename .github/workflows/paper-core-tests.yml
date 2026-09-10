@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'trading_core/**'
+      - 'execution_lab/**'
       - 'qa_trading/**'
       - '.github/workflows/paper-core-tests.yml'
 permissions:
