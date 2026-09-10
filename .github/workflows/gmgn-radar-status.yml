@@ -1,0 +1,51 @@
+name: GMGN Early Radar Status
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/gmgn-radar-status.yml'
+      - '.github/workflows/gmgn-radar-deploy.yml'
+  workflow_dispatch:
+
+jobs:
+  status:
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - binance-scanner
+    timeout-minutes: 5
+    steps:
+      - name: Read radar status
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+          STATUS_FILE="$HOME/persistent-artifacts/gmgn-early-radar/deploy_status.txt"
+          if [ -f "$STATUS_FILE" ]; then
+            echo "GMGN_RADAR_DEPLOY_STATUS=$(cat "$STATUS_FILE")"
+          else
+            echo "GMGN_RADAR_DEPLOY_STATUS=NO_STATUS_FILE"
+          fi
+          if [ -x "$HOME/.local/bin/gmgn-cli" ]; then
+            echo "GMGN_CLI_INSTALLED=yes"
+            "$HOME/.local/bin/gmgn-cli" --version
+          else
+            echo "GMGN_CLI_INSTALLED=no"
+          fi
+          if [ -x "$HOME/.local/bin/node" ]; then
+            echo "GMGN_NODE_RUNTIME_PRESENT=yes"
+            "$HOME/.local/bin/node" --version
+          else
+            echo "GMGN_NODE_RUNTIME_PRESENT=no"
+          fi
+          if crontab -l 2>/dev/null | grep -q 'GMGN_EARLY_RADAR_M1'; then
+            echo "GMGN_RADAR_CRON_PRESENT=yes"
+            crontab -l | grep 'GMGN_EARLY_RADAR_M1'
+          else
+            echo "GMGN_RADAR_CRON_PRESENT=no"
+          fi
+          if [ -x "$HOME/.local/bin/gmgn-cli" ] && "$HOME/.local/bin/gmgn-cli" config --check >/dev/null 2>&1; then
+            echo "GMGN_PERSONAL_CONFIG_OK=yes"
+          else
+            echo "GMGN_PERSONAL_CONFIG_OK=no"
+          fi

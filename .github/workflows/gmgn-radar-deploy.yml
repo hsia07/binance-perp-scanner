@@ -44,12 +44,31 @@ jobs:
             ln -s "$target" "$link"
           done
 
+      - name: Provide Node/npm for GMGN CLI
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Persist Node runtime for local cron
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          ln -sf "$(command -v node)" "$HOME/.local/bin/node"
+          ln -sf "$(command -v npm)" "$HOME/.local/bin/npm"
+          if command -v npx >/dev/null 2>&1; then
+            ln -sf "$(command -v npx)" "$HOME/.local/bin/npx"
+          fi
+          env -i HOME="$HOME" PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin" "$HOME/.local/bin/node" --version
+
       - name: Install official GMGN CLI
         run: |
           mkdir -p "$HOME/.local/bin"
           npm install -g gmgn-cli --prefix "$HOME/.local"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/gmgn-cli" --version
+          # Prove the CLI works under the same minimal PATH used by cron,
+          # after setup-node's workflow PATH is removed.
+          env -i HOME="$HOME" PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin" "$HOME/.local/bin/gmgn-cli" --version
 
       - name: Live Base schema smoke with official public read-only key
         env:
@@ -61,10 +80,11 @@ jobs:
           python3.10 - <<'PY'
           import json
           from pathlib import Path
-          lines = [x.strip() for x in Path('/tmp/gmgn-trending.json').read_text().splitlines() if x.strip()]
-          payload = json.loads(lines[-1])
-          assert payload.get('code') == 0, payload.get('code')
-          rank = payload.get('data', {}).get('rank', [])
+          payload = json.loads([x.strip() for x in Path('/tmp/gmgn-trending.json').read_text().splitlines() if x.strip()][-1])
+          if isinstance(payload, dict) and 'code' in payload:
+              assert payload.get('code') == 0, payload.get('code')
+          data = payload.get('data', payload) if isinstance(payload, dict) else {}
+          rank = data.get('rank', []) if isinstance(data, dict) else []
           assert isinstance(rank, list) and rank, 'Base 1m trending returned no rows'
           row = rank[0]
           for field in ('address', 'market_cap', 'liquidity', 'buys', 'sells', 'volume'):
@@ -77,17 +97,30 @@ jobs:
           python3.10 - <<'PY'
           import json
           from pathlib import Path
-          lines = [x.strip() for x in Path('/tmp/gmgn-token-info.json').read_text().splitlines() if x.strip()]
-          payload = json.loads(lines[-1])
-          assert payload.get('code') == 0, payload.get('code')
-          data = payload.get('data', {})
-          assert isinstance(data.get('price'), dict), 'token info price is not an object'
+          payload = json.loads([x.strip() for x in Path('/tmp/gmgn-token-info.json').read_text().splitlines() if x.strip()][-1])
+          if isinstance(payload, dict) and 'code' in payload:
+              assert payload.get('code') == 0, payload.get('code')
+          data = payload.get('data', payload) if isinstance(payload, dict) else {}
+          assert isinstance(data, dict), 'token info is not an object'
+          price = data.get('price')
+          assert isinstance(price, dict), 'token info price is not an object'
           for field in ('price', 'buys_1m', 'sells_1m', 'volume_1m', 'buy_volume_1m', 'buys_5m', 'volume_5m', 'buy_volume_5m'):
-              assert field in data['price'], f'missing token-info price field: {field}'
+              assert field in price, f'missing token-info price field: {field}'
           assert 'liquidity' in data and 'holder_count' in data
           print('LIVE_TOKEN_INFO_SCHEMA_PASS')
           PY
-          rm -f /tmp/gmgn-trending.json /tmp/gmgn-token-info.json /tmp/gmgn-first-address
+          "$CLI" token security --chain base --address "$ADDRESS" --raw > /tmp/gmgn-token-security.json
+          python3.10 - <<'PY'
+          import json
+          from pathlib import Path
+          payload = json.loads([x.strip() for x in Path('/tmp/gmgn-token-security.json').read_text().splitlines() if x.strip()][-1])
+          if isinstance(payload, dict) and 'code' in payload:
+              assert payload.get('code') == 0, payload.get('code')
+          data = payload.get('data', payload) if isinstance(payload, dict) else {}
+          assert isinstance(data, dict) and data, 'token security returned no object'
+          print('LIVE_TOKEN_SECURITY_SCHEMA_PASS')
+          PY
+          rm -f /tmp/gmgn-trending.json /tmp/gmgn-token-info.json /tmp/gmgn-token-security.json /tmp/gmgn-first-address
 
       - name: Check personal read-only configuration
         id: personal
