@@ -29,8 +29,22 @@ MAX_SHADOW_CANDIDATES_PER_DAY = int(os.getenv("RPS_MAX_CANDIDATES_PER_DAY", "12"
 # safety net).
 SHADOW_DAILY_OPENAI_BUDGET_USD = float(os.getenv("RPS_DAILY_OPENAI_BUDGET_USD", "1.00"))
 
-EVENT_LOG_PATH = os.path.join(scanner_config.ARTIFACTS_DIR, "ai_shadow_decision_events.jsonl")
-COUNTERFACTUAL_OUTCOMES_PATH = os.path.join(scanner_config.ARTIFACTS_DIR, "stage1_v2_counterfactual_outcomes.jsonl")
-MODEL_MANIFEST_PATH = os.path.join(scanner_config.ARTIFACTS_DIR, "ai_decision_experiment_manifest_v1.json")
+# TEST_PRODUCTION_STORE_LEAK_FIX_M1: these three are resolved fresh on
+# every call from scanner_config.ARTIFACTS_DIR - not module-level
+# constants frozen at import time (see
+# strict_candidate_gate/config.py::get_duplicate_log_path for the full
+# rationale - a frozen constant here has the identical class of leak risk
+# a real ScannerRunner-based test with a redirected ARTIFACTS_DIR would
+# hit if a candidate ever reached AI_READY/SHADOW_AI_READY).
+def get_event_log_path() -> str:
+    return os.path.join(scanner_config.ARTIFACTS_DIR, "ai_shadow_decision_events.jsonl")
+
+
+def get_counterfactual_outcomes_path() -> str:
+    return os.path.join(scanner_config.ARTIFACTS_DIR, "stage1_v2_counterfactual_outcomes.jsonl")
+
+
+def get_model_manifest_path() -> str:
+    return os.path.join(scanner_config.ARTIFACTS_DIR, "ai_decision_experiment_manifest_v1.json")
 
 EXPERIMENT_ID = os.getenv("RPS_EXPERIMENT_ID", "mad_shadow_openai_openai_v1")

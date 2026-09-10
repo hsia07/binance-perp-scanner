@@ -35,7 +35,7 @@ def run_pre_context_gate(raw_candidate: Dict, source_hint: str, evaluated_at: st
     evaluated_at is an injectable ISO timestamp (mirrors ai_market_context's
     injectable snapshot_timestamp) so age/staleness checks are fully
     deterministic in tests."""
-    dedupe_path = dedupe_path or config.DUPLICATE_LOG_PATH
+    dedupe_path = dedupe_path or config.get_duplicate_log_path()
 
     if not isinstance(raw_candidate, dict):
         return _reject([rc.REJECT_INVALID_CANDIDATE])

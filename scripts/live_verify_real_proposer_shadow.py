@@ -52,10 +52,10 @@ def main():
     # Fresh event log for this verification run only, so the report
     # reflects exactly these 3 cases.
     run_events_path = str(out_dir / "ai_shadow_decision_events.jsonl")
-    rps_config.EVENT_LOG_PATH = run_events_path
-    pipeline.config.EVENT_LOG_PATH = run_events_path
-    event_log.config.EVENT_LOG_PATH = run_events_path
-    pipeline.shadow_budget.config.EVENT_LOG_PATH = run_events_path
+    rps_config.get_event_log_path = lambda: run_events_path
+    pipeline.config.get_event_log_path = lambda: run_events_path
+    event_log.config.get_event_log_path = lambda: run_events_path
+    pipeline.shadow_budget.config.get_event_log_path = lambda: run_events_path
     if Path(run_events_path).exists():
         Path(run_events_path).unlink()
 

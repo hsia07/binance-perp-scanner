@@ -31,7 +31,7 @@ from . import config, event_log, model_manifest
 from .gate_context_binding import evaluate_candidate_with_shared_context
 from .telemetry_providers import TelemetryCritic, TelemetryProposer
 
-DEDUPE_LOG_PATH_DEFAULT = None  # uses strict_candidate_gate.config.DUPLICATE_LOG_PATH by default
+DEDUPE_LOG_PATH_DEFAULT = None  # uses strict_candidate_gate.config.get_duplicate_log_path() by default
 
 # PRODUCTION_EVENT_STORE_ISOLATION_M1: the identity string that authorizes
 # a write to the canonical production gate-evaluation store (see

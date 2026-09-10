@@ -50,7 +50,7 @@ def _read_records(path: str) -> List[dict]:
 
 
 def check_shadow_budget(now: datetime, path: Optional[str] = None) -> ShadowBudgetStatus:
-    path = path or config.EVENT_LOG_PATH
+    path = path or config.get_event_log_path()
     records = _read_records(path)
     day_ago = now - timedelta(days=1)
 

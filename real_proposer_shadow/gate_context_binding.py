@@ -126,7 +126,7 @@ def evaluate_candidate_with_shared_context(
     successfully-persisted candidate-events batch (Phase 6) - never
     enforced for non-production callers (tests/diagnostics build their
     own in-memory candidates, not via the real candidate store)."""
-    dedupe_path = dedupe_path or scg_config.DUPLICATE_LOG_PATH
+    dedupe_path = dedupe_path or scg_config.get_duplicate_log_path()
     candidate_id = raw_candidate.get("event_id") or raw_candidate.get("candidate_id") or "UNKNOWN"
     candidate_timestamp = raw_candidate.get("candidate_timestamp")
 

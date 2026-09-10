@@ -121,7 +121,7 @@ def evaluate_candidate(
     its default (None) correctly denies it from ever writing to the real
     production store."""
     evaluated_at = evaluated_at or amc_identity.now_iso()
-    dedupe_path = dedupe_path or config.DUPLICATE_LOG_PATH
+    dedupe_path = dedupe_path or config.get_duplicate_log_path()
     candidate_id = _best_effort_candidate_id(raw_candidate)
     candidate_timestamp = _best_effort_candidate_timestamp(raw_candidate)
     # For a V1-origin call, raw_candidate IS the decision_snapshot dict -

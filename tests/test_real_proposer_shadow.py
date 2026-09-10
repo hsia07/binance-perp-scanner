@@ -53,12 +53,12 @@ def _veto_critic():
 
 def _enable(monkeypatch, tmp_path):
     monkeypatch.setattr(pipeline.config, "SHADOW_PIPELINE_ENABLED", True)
-    monkeypatch.setattr(pipeline.config, "EVENT_LOG_PATH", str(tmp_path / "events.jsonl"))
-    monkeypatch.setattr(pipeline.event_log.config, "EVENT_LOG_PATH", str(tmp_path / "events.jsonl"))
-    monkeypatch.setattr(pipeline.shadow_budget.config, "EVENT_LOG_PATH", str(tmp_path / "events.jsonl"))
+    monkeypatch.setattr(pipeline.config, "get_event_log_path", lambda: str(tmp_path / "events.jsonl"))
+    monkeypatch.setattr(pipeline.event_log.config, "get_event_log_path", lambda: str(tmp_path / "events.jsonl"))
+    monkeypatch.setattr(pipeline.shadow_budget.config, "get_event_log_path", lambda: str(tmp_path / "events.jsonl"))
     monkeypatch.setattr("multi_agent_decision.config.AUDIT_LOG_PATH", str(tmp_path / "mad_audit.jsonl"))
     import strict_candidate_gate.config as scg_config
-    monkeypatch.setattr(scg_config, "DUPLICATE_LOG_PATH", str(tmp_path / "scg_dedupe.jsonl"))
+    monkeypatch.setattr(scg_config, "get_duplicate_log_path", lambda: str(tmp_path / "scg_dedupe.jsonl"))
     import real_proposer_shadow.gate_context_binding as gcb
     monkeypatch.setattr(gcb, "scg_config", scg_config)
 

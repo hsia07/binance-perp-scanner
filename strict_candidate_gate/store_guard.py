@@ -22,18 +22,20 @@ import os
 from scanner import config as scanner_config
 
 # Computed once, at import time, directly from scanner_config.ARTIFACTS_DIR
-# - deliberately NOT read from strict_candidate_gate.config.DUPLICATE_LOG_PATH
-# at guard-check time. Tests intentionally monkeypatch DUPLICATE_LOG_PATH
-# (and sometimes ARTIFACTS_DIR itself, though that has no effect on an
-# already-computed module-level constant) to redirect production code at
-# an isolated tmp path; if this guard read that same live, patchable
-# attribute as its own "what counts as production" reference, a test's
-# redirect would make its own isolated path equal to what the guard
-# considers canonical, defeating the guard rather than being caught by
-# it. Freezing this constant independently, at import time (before any
-# test's monkeypatch has run), keeps it anchored to the real path in
-# every process - test or production - regardless of what any later
-# monkeypatch does to DUPLICATE_LOG_PATH.
+# - deliberately NOT read from strict_candidate_gate.config.
+# get_duplicate_log_path() at guard-check time, even though (as of
+# TEST_PRODUCTION_STORE_LEAK_FIX_M1) that function itself now resolves
+# ARTIFACTS_DIR live rather than freezing it. Tests intentionally redirect
+# scanner_config.ARTIFACTS_DIR (and, before that fix, sometimes
+# get_duplicate_log_path's monkeypatched equivalent directly) to isolate
+# production code at a tmp path; if THIS guard's own "what counts as
+# canonical" reference also tracked that same live, patchable value, a
+# test's redirect would make its own isolated path equal to what the
+# guard considers canonical, defeating the guard rather than being caught
+# by it. Freezing this constant independently, at import time (before any
+# test's monkeypatch has run), keeps it anchored to the real production
+# path in every process - test or production - regardless of what any
+# later monkeypatch does to ARTIFACTS_DIR or get_duplicate_log_path.
 CANONICAL_PRODUCTION_GATE_STORE_PATH = os.path.join(
     scanner_config.ARTIFACTS_DIR, "strict_candidate_gate_seen_ids.jsonl"
 )

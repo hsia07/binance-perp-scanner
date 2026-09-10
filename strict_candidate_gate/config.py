@@ -38,7 +38,18 @@ MAX_CANDIDATE_AGE_MS = int(os.getenv("SCG_MAX_CANDIDATE_AGE_MS", str(3 * 3_600_0
 # wall-clock/API load - an operational ceiling, not an alpha selection.
 MAX_CONTEXT_BUILDS_PER_RUN = int(os.getenv("SCG_MAX_CONTEXT_BUILDS_PER_RUN", "25"))
 
-DUPLICATE_LOG_PATH = os.path.join(scanner_config.ARTIFACTS_DIR, "strict_candidate_gate_seen_ids.jsonl")
+def get_duplicate_log_path() -> str:
+    """Resolved fresh on every call from scanner_config.ARTIFACTS_DIR -
+    deliberately NOT a module-level constant frozen at import time.
+    TEST_PRODUCTION_STORE_LEAK_FIX_M1: a frozen constant would not track a
+    test's later monkeypatch.setattr(scanner_config, "ARTIFACTS_DIR",
+    tmp_path) - exactly the bug that let a test-built ScannerRunner's real
+    Step 8b gate write leak to the real production dedupe store even
+    though its candidate-events write correctly followed the redirected
+    ARTIFACTS_DIR (see BUSDT_EARLY_GATE_PATH_TRACE_M1). Resolving live
+    keeps the gate store following the same artifact-root context as the
+    candidate store automatically, with no per-test opt-in required."""
+    return os.path.join(scanner_config.ARTIFACTS_DIR, "strict_candidate_gate_seen_ids.jsonl")
 
 # --- Explicitly NOT_IMPLEMENTED (per spec Part H/L's own "if no defensible
 # non-alpha threshold exists, do not invent one" allowance) ---

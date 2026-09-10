@@ -83,7 +83,7 @@ def build_shadow_event(
 
 
 def append_shadow_event(event: Dict, path: Optional[str] = None) -> None:
-    path = path or config.EVENT_LOG_PATH
+    path = path or config.get_event_log_path()
     safety.assert_never_execution_eligible(event)
     serialized = json.dumps(event, sort_keys=True, default=str)
     # Same redaction discipline as multi_agent_decision/audit.py - never
@@ -99,7 +99,7 @@ def append_shadow_event(event: Dict, path: Optional[str] = None) -> None:
 
 
 def read_shadow_events(path: Optional[str] = None) -> List[Dict]:
-    path = path or config.EVENT_LOG_PATH
+    path = path or config.get_event_log_path()
     if not os.path.exists(path):
         return []
     events = []

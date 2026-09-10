@@ -69,7 +69,7 @@ def verify_manifest_unchanged(path: Optional[str] = None) -> bool:
     field-for-field (excluding nothing - the whole manifest must match)
     against the on-disk frozen copy. Any mismatch returns False - callers
     must treat that as a hard stop (zero provider calls this run)."""
-    path = path or config.MODEL_MANIFEST_PATH
+    path = path or config.get_model_manifest_path()
     if not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:

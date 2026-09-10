@@ -70,10 +70,14 @@ def test_live_verify_to_production_path_denied(monkeypatch, tmp_path):
 
 def test_live_verify_scripts_never_default_to_production_path():
     """Structural: both live-verify scripts must not compute a
-    production-resolving dedupe_path by default any more (Phase 3)."""
+    production-resolving dedupe_path by default any more (Phase 3).
+    Checks both the old (removed) attribute name and the current
+    function-based accessor - TEST_PRODUCTION_STORE_LEAK_FIX_M1 renamed
+    DUPLICATE_LOG_PATH to get_duplicate_log_path()."""
     for rel in ("scripts/live_verify_strict_candidate_gate.py", "scripts/live_verify_real_proposer_shadow.py"):
         src = (REPO_ROOT / rel).read_text(encoding="utf-8")
-        assert "scg_config.DUPLICATE_LOG_PATH" not in src, f"{rel} still references the production path directly"
+        assert "scg_config.DUPLICATE_LOG_PATH" not in src, f"{rel} still references the removed production-path attribute"
+        assert "scg_config.get_duplicate_log_path()" not in src, f"{rel} still references the production path directly"
 
 
 # ---------------------------------------------------------------------
