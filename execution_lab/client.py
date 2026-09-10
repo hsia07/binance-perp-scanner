@@ -98,6 +98,7 @@ class DemoClient:
     def request(self, method, path, params=None, *, signed=True):
         allowed = {
             "GET": {"/fapi/v1/time", "/fapi/v1/exchangeInfo", "/fapi/v1/premiumIndex", "/fapi/v1/order",
+                    "/fapi/v1/klines", "/fapi/v1/ticker/bookTicker",
                     "/fapi/v1/algoOrder", "/fapi/v1/openOrders", "/fapi/v1/openAlgoOrders",
                     "/fapi/v3/account", "/fapi/v1/accountConfig"},
             "POST": {"/fapi/v1/order", "/fapi/v1/algoOrder"},
@@ -106,7 +107,8 @@ class DemoClient:
         if method not in allowed or path not in allowed[method]:
             raise OrdersLocked("endpoint is outside the testnet execution allowlist")
         if not signed and (method != "GET" or path not in {
-                "/fapi/v1/time", "/fapi/v1/exchangeInfo", "/fapi/v1/premiumIndex"}):
+                "/fapi/v1/time", "/fapi/v1/exchangeInfo", "/fapi/v1/premiumIndex",
+                "/fapi/v1/klines", "/fapi/v1/ticker/bookTicker"}):
             raise OrdersLocked("private endpoints require signing")
         if method != "GET" and not self.orders_enabled:
             raise OrdersLocked("TESTNET_ORDERS_LOCKED: explicit enable_testnet_orders=True required")

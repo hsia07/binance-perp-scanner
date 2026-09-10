@@ -29,7 +29,11 @@ class Journal:
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.execute("CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY CHECK(id=1), body TEXT NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
-        source = b"".join(p.name.encode() + p.read_bytes() for p in sorted(Path(__file__).parent.glob("*.py")))
+        self.db.execute("CREATE TABLE IF NOT EXISTS alerts (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
+        root = Path(__file__).parent.parent
+        sources = list(Path(__file__).parent.glob("*.py")) + [root / "trading_core" / n for n in
+                    ("__init__.py", "models.py", "strategy.py", "feed.py")]
+        source = b"".join(str(p.relative_to(root)).encode() + p.read_text().encode() for p in sorted(sources))
         self.manifest = {"account": fingerprint, "source": hashlib.sha256(source).hexdigest(), "environment": "BINANCE_DEMO"}
         with self.lock():
             row = self.db.execute("SELECT body FROM journal WHERE id=1").fetchone()
@@ -59,6 +63,11 @@ class Journal:
         try:
             self.db.execute("INSERT OR REPLACE INTO journal VALUES (1, ?)", (body,))
             self.db.execute("INSERT INTO events(body) VALUES (?)", (json.dumps({"event": event, "state": state}, allow_nan=False),))
+            if state.get("phase") == "HALTED":
+                alert_id = hashlib.sha256((state.get("token", "no-plan") + ":" + state.get("reason", event)).encode()).hexdigest()
+                alert = {"id": alert_id, "severity": "CRITICAL", "reason": state.get("reason", event),
+                         "environment": "BINANCE_DEMO", "delivery": "LOCAL_ONLY", "requires_supervision": True}
+                self.db.execute("INSERT OR IGNORE INTO alerts VALUES (?, ?)", (alert_id, json.dumps(alert)))
             self.db.execute("COMMIT")
         except BaseException:
             self.db.execute("ROLLBACK")

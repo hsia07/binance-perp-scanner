@@ -8,8 +8,10 @@ replay, public-feed paper observation, controls, and explicit readiness limits.
 It does not enable exchange orders or alter the production scanner.
 
 A separate, default-locked [testnet execution experiment](docs/TESTNET_EXECUTION_GUIDE.md)
-adds durable order intents and supervised reconciliation. It is not wired to
-scanner signals and has not been validated against the online demo exchange.
+adds durable order intents, exchange-side SL/TP and supervised reconciliation.
+`strategy-watch` connects the shared breakout/retest hypothesis to one demo
+plan with risk sizing and local alerts. It does not consume the legacy scanner's
+signals and has not been validated against the online demo exchange.
 
 Fully independent AI-driven scanner for Binance USD-M perpetual futures. 
 

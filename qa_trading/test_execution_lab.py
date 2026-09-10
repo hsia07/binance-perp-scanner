@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 from execution_lab.client import Credentials, DemoClient, ExchangeError, OrdersLocked
 from execution_lab.controller import Controller, Plan
 from execution_lab.journal import Journal
+from execution_lab.bridge import DemoMarketFeed, StrategyBridge, sized_plan
 
 
 class FakeExchange:
@@ -83,7 +84,7 @@ class FakeExchange:
         self.amount = qty if entry["side"] == "BUY" else -qty
 
 
-class ControllerTests(unittest.TestCase):
+class ExecutionFixture(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / "journal.db"
@@ -99,6 +100,8 @@ class ControllerTests(unittest.TestCase):
     def roles(self):
         return [c[1] for c in self.exchange.calls if c[0] == "create"]
 
+
+class ControllerTests(ExecutionFixture):
     def test_full_cycle_stop_verified_target_exit_cleanup(self):
         self.controller.start(self.plan)
         self.exchange.fill(1)
@@ -107,7 +110,7 @@ class ControllerTests(unittest.TestCase):
         self.controller.tick()
         self.assertEqual(self.exchange.amount, 0)
         self.assertEqual(self.controller.tick()["phase"], "DONE")
-        self.assertEqual(self.roles(), ["entry", "stop", "exit"])
+        self.assertEqual(self.roles(), ["entry", "stop", "target", "exit"])
         with self.assertRaises(ValueError):
             self.controller.start(self.plan)
 
@@ -128,7 +131,7 @@ class ControllerTests(unittest.TestCase):
         self.controller.start(self.plan)
         self.exchange.fill(.3)
         self.assertEqual(self.controller.tick()["phase"], "PROTECTED")
-        self.assertEqual([(c[0], c[1]) for c in self.exchange.calls], [("create", "entry"), ("create", "stop"), ("cancel", "entry")])
+        self.assertEqual([(c[0], c[1]) for c in self.exchange.calls], [("create", "entry"), ("create", "stop"), ("cancel", "entry"), ("create", "target")])
         stop = next(iter(self.exchange.algos.values()))
         self.assertEqual(stop["closePosition"], "true")
         self.assertNotIn("quantity", stop)
@@ -263,6 +266,182 @@ class ControllerTests(unittest.TestCase):
         self.exchange.price = 103
         self.controller.tick()
         self.assertEqual(self.exchange.amount, 0)
+
+    def test_exchange_target_fills_offline_then_restart_cleans_stop(self):
+        self.controller.start(self.plan)
+        self.exchange.fill(1)
+        self.controller.tick()
+        target = next(v for k, v in self.exchange.algos.items() if k.endswith("_target"))
+        self.assertEqual(target["orderType"], "TAKE_PROFIT_MARKET")
+        self.assertEqual(target["closePosition"], "true")
+        self.assertNotIn("quantity", target)
+        # Simulate execution while controller is offline, then reopen its journal.
+        target["algoStatus"] = "FINISHED"
+        self.exchange.amount = 0
+        self.journal.close()
+        self.journal = Journal(self.path, self.exchange.account_fingerprint)
+        self.controller = Controller(self.exchange, self.journal)
+        self.assertEqual(self.controller.tick()["phase"], "DONE")
+        self.assertNotIn("exit", self.roles())
+        self.assertEqual(self.exchange.snapshot()["algos"], [])
+
+    def test_unknown_target_exits_without_duplicate_and_cleans_both(self):
+        self.controller.start(self.plan)
+        self.exchange.fill(1)
+        self.exchange.timeout_role = "target"
+        self.exchange.hide_role = "target"
+        self.controller.tick()
+        self.assertEqual(self.exchange.amount, 0)
+        self.assertEqual(self.controller.tick()["reason"], "TARGET_CLEANUP_UNRESOLVED")
+        self.exchange.hide_role = None
+        self.assertEqual(self.controller.tick()["phase"], "DONE")
+        self.assertEqual(self.roles().count("target"), 1)
+
+    def test_fill_observations_are_monotonic_and_not_duplicated(self):
+        self.controller.start(self.plan)
+        self.exchange.fill(.3)
+        first = self.controller.tick()
+        self.controller.tick()
+        self.assertEqual(len(self.journal.read()["fill_observations"]), 1)
+        self.assertEqual(first["fill_observations"][0]["delta_qty"], "0.3")
+        next(iter(self.exchange.regular.values()))["executedQty"] = "0.1"
+        self.assertEqual(self.controller.tick()["phase"], "HALTED")
+
+    def test_alert_is_persistent_and_deduplicated(self):
+        self.controller.start(self.plan)
+        self.exchange.foreign = True
+        self.controller.tick()
+        self.controller.tick()
+        rows = self.journal.db.execute("SELECT body FROM alerts").fetchall()
+        self.assertEqual(len(rows), 1)
+        self.assertIn("FOREIGN_ORDERS", rows[0][0])
+        self.assertIn("LOCAL_ONLY", rows[0][0])
+
+    def test_expiry_during_preflight_never_sends(self):
+        original = self.exchange.mark
+        def delayed(symbol):
+            self.exchange.now = self.plan.expires_ms + 1
+            return original(symbol)
+        self.exchange.mark = delayed
+        with self.assertRaises(ValueError):
+            self.controller.start(self.plan)
+        self.assertEqual(self.roles(), [])
+
+
+class BridgeTests(ExecutionFixture):
+    def markets(self):
+        from dataclasses import replace
+        from trading_core.__main__ import demo_events
+        return [replace(m, symbol="BTCUSDT") for m in demo_events()]
+
+    def test_strategy_through_risk_entry_protection_and_flat_restart(self):
+        bridge = StrategyBridge(self.controller)
+        first, second, *_ = self.markets()
+        self.exchange.now, self.exchange.price = first.asof_ms, first.mark
+        self.assertEqual(bridge.observe(first), "BREAKOUT_CONFIRMED")
+        self.journal.close()
+        self.journal = Journal(self.path, self.exchange.account_fingerprint)
+        self.controller = Controller(self.exchange, self.journal)
+        bridge = StrategyBridge(self.controller)
+        self.exchange.now, self.exchange.price = second.asof_ms, second.mark
+        self.assertEqual(bridge.observe(second), "STRATEGY_ORDER_SUBMITTED")
+        state = self.journal.read()
+        self.assertEqual(state["signal"]["expires_ms"], second.closed()[-1].close_ms + 1 + 900000)
+        self.assertEqual(bridge.observe(second), "EXECUTION_ALREADY_STARTED")
+        quantity = float(state["plan"]["quantity"])
+        self.exchange.fill(quantity)
+        self.assertEqual(self.controller.tick()["phase"], "PROTECTED")
+        self.exchange.price = float(state["plan"]["target"]) + 1
+        self.controller.tick()
+        self.assertEqual(self.controller.tick()["phase"], "DONE")
+        self.assertEqual(self.roles().count("entry"), 1)
+
+    def test_historical_and_wide_spread_inputs_never_trade(self):
+        from dataclasses import replace
+        bridge = StrategyBridge(self.controller)
+        first = self.markets()[0]
+        self.exchange.now = first.asof_ms + 10001
+        with self.assertRaises(ValueError):
+            bridge.observe(first)
+        self.exchange.now = first.asof_ms
+        with self.assertRaises(ValueError):
+            bridge.observe(replace(first, ask=first.bid + 1))
+        self.assertEqual(self.roles(), [])
+
+    def test_signal_expiry_anchored_to_bar_not_arrival(self):
+        from dataclasses import replace
+        first, second, *_ = self.markets()
+        bridge = StrategyBridge(self.controller)
+        self.exchange.now = first.asof_ms
+        bridge.observe(first)
+        second = replace(second, asof_ms=second.asof_ms + 901000, quote_ms=second.quote_ms + 901000)
+        self.exchange.now = second.asof_ms
+        self.assertEqual(bridge.observe(second), "SIGNAL_STALE_OR_PRICE_MOVED")
+        self.assertEqual(self.roles(), [])
+
+    def test_reserved_signal_cannot_be_replaced_or_resubmitted_after_crash(self):
+        first, second, *_ = self.markets()
+        bridge = StrategyBridge(self.controller)
+        self.exchange.now = first.asof_ms
+        bridge.observe(first)
+        self.exchange.now, self.exchange.price = second.asof_ms, second.mark
+        original = self.controller.start
+        def crash(*args, **kwargs):
+            raise KeyboardInterrupt()
+        self.controller.start = crash
+        with self.assertRaises(KeyboardInterrupt):
+            bridge.observe(second)
+        self.controller.start = original
+        self.assertEqual(bridge.observe(second), "SIGNAL_ALREADY_RESERVED")
+        with self.assertRaises(ValueError):
+            self.controller.start(self.plan)
+        self.assertEqual(self.roles(), [])
+
+    def test_quantity_uses_both_exchange_steps_and_never_rounds_up_minimum(self):
+        filters = self.exchange.filters("BTCUSDT")
+        filters["MARKET_LOT_SIZE"]["stepSize"] = "0.003"
+        signal = dict(symbol="BTCUSDT", side="LONG", entry=100, stop=98, target=105, expires_ms=self.plan.expires_ms)
+        plan = sized_plan(signal, filters, 1000, 1000)
+        from decimal import Decimal
+        self.assertEqual(Decimal(plan.quantity) % Decimal("0.003"), 0)
+        with self.assertRaises(ValueError):
+            sized_plan(signal, filters, 1, 1)
+
+    def test_cli_strategy_watch_full_cycle_without_network(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from execution_lab.__main__ import main
+        markets = iter(self.markets()[:2])
+        exchange = self.exchange
+        class Feed:
+            def refresh_specs(self):
+                pass
+            def snapshot(self, symbol):
+                m = next(markets)
+                exchange.now, exchange.price = m.asof_ms, m.mark
+                return m
+        sleeps = []
+        def progress(seconds):
+            sleeps.append(seconds)
+            if len(sleeps) > 8:
+                raise AssertionError("CLI failed to reach DONE")
+            entries = [o for k, o in exchange.regular.items() if k.endswith("_entry")]
+            if entries and entries[0]["status"] == "NEW":
+                exchange.fill(float(entries[0]["origQty"]))
+            targets = list(exchange.algos.values())
+            if targets:
+                exchange.price = max(float(o["triggerPrice"]) for o in targets) + 1
+        with patch("execution_lab.__main__.Credentials", return_value=SimpleNamespace(fingerprint=exchange.account_fingerprint)), \
+             patch("execution_lab.__main__.DemoClient", return_value=exchange), \
+             patch("execution_lab.__main__.DemoMarketFeed", return_value=Feed()), \
+             patch("execution_lab.__main__.time.sleep", side_effect=progress), redirect_stdout(StringIO()) as output:
+            result = main(["--db", str(Path(self.tmp.name) / "cli.db"), "--enable-testnet-orders",
+                           "strategy-watch", "--symbol", "BTCUSDT"])
+        self.assertEqual(result, 0)
+        self.assertIn('"phase": "DONE"', output.getvalue())
+        self.assertEqual(self.roles(), ["entry", "stop", "target", "exit"])
 
 
 class ClientTests(unittest.TestCase):

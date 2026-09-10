@@ -1,7 +1,7 @@
 """Single-plan testnet execution experiment. Not a production trading engine.
 
 Requires an initially empty, exclusive, one-way, single-asset demo account.
-Stops are exchange-side closePosition algos; targets are polled market exits.
+Stops and targets are exchange-side closePosition algos, with polled exits as fallback.
 One journal accepts exactly one plan. There is no reset/resume-risk override.
 """
 from dataclasses import asdict, dataclass
@@ -78,7 +78,7 @@ class Controller:
     def _positions(snap):
         return [p for p in snap["positions"] if Decimal(str(p["positionAmt"])) != 0]
 
-    def start(self, plan):
+    def start(self, plan, *, signal_id=None):
         if not self.client.orders_enabled:
             raise OrdersLocked("testnet orders are locked")
         q, entry, stop, target = plan.validate()
@@ -86,6 +86,13 @@ class Controller:
             state = self.journal.read()
             if state["phase"] != "EMPTY":
                 raise ValueError("journal already has a plan; cannot submit another")
+            reserved = state.get("signal")
+            if reserved and (signal_id != reserved["id"] or asdict(plan) != reserved["plan"]):
+                raise ValueError("saved strategy signal cannot be replaced by another plan")
+            if signal_id and (not reserved or signal_id != reserved["id"]):
+                raise ValueError("strategy signal must be durably reserved first")
+            if reserved and self.client.clock() >= reserved["expires_ms"]:
+                raise ValueError("strategy signal expired before submission")
             snap = self._snapshot()
             if self._positions(snap) or snap["orders"] or snap["algos"]:
                 raise ValueError("account must be empty; manual/foreign state is never adopted")
@@ -111,6 +118,14 @@ class Controller:
             mark = positive(self.client.mark(plan.symbol))
             if not (stop < mark < target if plan.side == "BUY" else target < mark < stop):
                 raise ValueError("mark already crossed stop or target")
+            # Filter/mark requests may have taken time; recheck before the first write.
+            snap = self._snapshot()
+            if self._positions(snap) or snap["orders"] or snap["algos"]:
+                raise ValueError("account changed during preflight")
+            if self.client.clock() >= plan.expires_ms:
+                raise ValueError("plan expired during preflight")
+            if estimated_risk > .005 * float(snap["equity"]) or q * entry > min(.2 * float(snap["equity"]), .8 * float(snap["available"])):
+                raise ValueError("account budget changed during preflight")
             state.update(plan=asdict(plan), token=uuid.uuid4().hex[:20], phase="ENTERING", initial_equity=snap["equity"])
             self._save(state, "PLAN_ACCEPTED")
             self._order(state, "entry", {"side": plan.side, "positionSide": "BOTH", "type": "LIMIT",
@@ -158,6 +173,16 @@ class Controller:
                 raise ValueError("stop is not verified close-position mark protection")
             if role == "exit" and row.get("reduceOnly") not in (True, "true"):
                 raise ValueError("exit is not reduce-only")
+            if not algo:
+                quantity = Decimal(str(row["executedQty"]))
+                prior = Decimal(state.setdefault("cumulative_fills", {}).get(role, "0"))
+                if not quantity.is_finite() or not prior <= quantity <= Decimal(expected["quantity"]):
+                    raise ValueError("invalid or regressing cumulative fill")
+                if quantity > prior:
+                    state["cumulative_fills"][role] = number(quantity)
+                    state.setdefault("fill_observations", []).append({"role": role, "id": cid,
+                        "observed_ms": self.client.clock(), "delta_qty": number(quantity - prior),
+                        "cumulative_qty": number(quantity), "source": "REST_CUMULATIVE_OBSERVATION"})
             action["observation"] = row
         self._save(state, "QUERY_" + role)
         return row
@@ -242,10 +267,11 @@ class Controller:
             # Re-observe flatness after cancelling an entry that could still fill.
             if self._positions(self._snapshot()):
                 return self._halt(state, "POSITION_CHANGED_RECONCILE_AGAIN")
-            if "stop" in state["actions"] and state["actions"]["stop"]["status"] != "REJECTED":
-                stop = self._order(state, "stop", state["actions"]["stop"]["payload"], True)
-                if not stop or not self._cancel(state, "stop", stop, True):
-                    return self._halt(state, "STOP_CLEANUP_UNRESOLVED")
+            for role in ("stop", "target"):
+                if role in state["actions"] and state["actions"][role]["status"] != "REJECTED":
+                    protection = self._order(state, role, state["actions"][role]["payload"], True)
+                    if not protection or not self._cancel(state, role, protection, True):
+                        return self._halt(state, role.upper() + "_CLEANUP_UNRESOLVED")
             if exit_row and exit_row["status"] not in TERMINAL:
                 return self._halt(state, "EXIT_STILL_OPEN")
             final = self._snapshot()
@@ -268,7 +294,13 @@ class Controller:
         mark = positive(self.client.mark(plan["symbol"]))
         target_hit = mark >= float(plan["target"]) if plan["side"] == "BUY" else mark <= float(plan["target"])
         stop_hit = mark <= float(plan["stop"]) if plan["side"] == "BUY" else mark >= float(plan["stop"])
-        must_exit = not protected or target_hit or stop_hit or state["phase"] == "HALTED" or "exit" in state["actions"]
+        target_ready = False
+        if protected and not target_hit and not stop_hit and state["phase"] != "HALTED" and "exit" not in state["actions"]:
+            target = self._order(state, "target", {"algoType": "CONDITIONAL", "side": close_side, "positionSide": "BOTH",
+                        "type": "TAKE_PROFIT_MARKET", "triggerPrice": number(plan["target"]), "workingType": "MARK_PRICE",
+                        "closePosition": "true", "priceProtect": "false"}, True)
+            target_ready = target is not None and target.get("algoStatus") == "NEW"
+        must_exit = not protected or not target_ready or target_hit or stop_hit or state["phase"] == "HALTED" or "exit" in state["actions"]
         if must_exit:
             state["phase"] = "HALTED"  # Sticky; never add new exposure after an exit decision.
             state["reason"] = "EXIT_REQUIRED"
