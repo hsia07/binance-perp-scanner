@@ -12,6 +12,9 @@ adds durable order intents, exchange-side SL/TP and supervised reconciliation.
 `strategy-watch` connects the shared breakout/retest hypothesis to one demo
 plan with risk sizing and local alerts. It does not consume the legacy scanner's
 signals and has not been validated against the online demo exchange.
+Optional `--user-stream` adds demo WebSocket evidence and reconciliation gates;
+an explicitly enabled, separate `notify` process can forward alerts to HTTPS.
+Neither online stream connectivity nor external alert delivery has been verified.
 
 Fully independent AI-driven scanner for Binance USD-M perpetual futures. 
 

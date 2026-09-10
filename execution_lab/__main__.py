@@ -10,6 +10,8 @@ from .client import Credentials, DemoClient, ExchangeError, OrdersLocked
 from .controller import Controller, Plan
 from .journal import Journal
 from .bridge import DemoMarketFeed, StrategyBridge
+from .stream import UserStream, StreamFailure
+from .notifications import AlertDelivery
 
 
 def main(argv=None):
@@ -19,17 +21,29 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("status", help="local journal only; no credentials or network")
     sub.add_parser("alerts", help="local critical alerts; does not send messages")
+    notify = sub.add_parser("notify", help="deliver one due alert to an explicitly configured HTTPS webhook")
+    notify.add_argument("--enable-alert-delivery", action="store_true")
     sub.add_parser("preflight", help="signed read-only demo account inspection; no database creation")
     run = sub.add_parser("run", help="start/resume one supervised demo plan; Ctrl+C stops polling, not exchange orders")
     run.add_argument("--plan", help="JSON plan required only for an empty journal")
     run.add_argument("--poll-seconds", type=int, default=5)
+    run.add_argument("--user-stream", action="store_true", help="enable optional demo user WebSocket")
     watch = sub.add_parser("strategy-watch", help="one-symbol demo market -> strategy -> risk -> demo orders")
     watch.add_argument("--symbol", required=True)
     watch.add_argument("--poll-seconds", type=int, default=15)
+    watch.add_argument("--user-stream", action="store_true")
     sub.add_parser("reconcile", help="one reconciliation step; may cancel/protect/close owned demo orders")
     args = parser.parse_args(argv)
     journal = None
+    stream = None
     try:
+        if args.command == "notify":
+            delivery = AlertDelivery(args.db, os.environ.get("DEMO_ALERT_WEBHOOK", ""), enabled=args.enable_alert_delivery)
+            try:
+                print(delivery.once())
+            finally:
+                delivery.close()
+            return 0
         if args.command in {"status", "alerts"}:
             path = Path(args.db).resolve()
             with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as db:
@@ -56,6 +70,9 @@ def main(argv=None):
             return 2 if state["phase"] == "HALTED" else 0
         if args.poll_seconds < 5:
             raise ValueError("poll interval must be at least 5 seconds")
+        if args.user_stream:
+            stream = UserStream(controller)
+            stream.open()
         is_strategy = args.command == "strategy-watch"
         bridge, feed = (StrategyBridge(controller), DemoMarketFeed(client)) if is_strategy else (None, None)
         if is_strategy and journal.read().get("strategy_symbol", args.symbol) != args.symbol:
@@ -67,6 +84,9 @@ def main(argv=None):
         elif not is_strategy and args.plan:
             raise ValueError("existing journal: omit --plan to reconcile the saved intent")
         while True:
+            if stream:
+                stream.poll()
+                stream.reconcile()
             if is_strategy and journal.read()["phase"] == "EMPTY":
                 if journal.read().get("signal"):
                     raise ValueError("reserved signal requires inspection; automatic resubmission disabled")
@@ -81,11 +101,11 @@ def main(argv=None):
                 # No uncontrolled retry loop for 429, unknown writes or schema faults.
                 print("Supervision required. Exchange orders/positions may still exist; inspect before explicit reconcile.")
                 return 2
-            time.sleep(args.poll_seconds)
+            time.sleep(min(args.poll_seconds, 5) if stream else args.poll_seconds)
     except KeyboardInterrupt:
         print("Polling stopped. This does not cancel exchange orders or prove the demo account is flat.")
         return 130
-    except (ValueError, KeyError, TypeError, ArithmeticError, OSError, sqlite3.Error, ExchangeError, OrdersLocked) as exc:
+    except (ValueError, KeyError, TypeError, ArithmeticError, OSError, sqlite3.Error, ExchangeError, OrdersLocked, StreamFailure) as exc:
         # Avoid signed URLs, key values, input file contents or raw exchange errors.
         if journal is not None:
             try:
@@ -99,6 +119,8 @@ def main(argv=None):
         print("Stopped: " + type(exc).__name__ + ". Inspect local journal and demo account before retrying.")
         return 2
     finally:
+        if stream is not None:
+            stream.close()
         if journal is not None:
             journal.close()
 

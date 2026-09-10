@@ -13,7 +13,7 @@
 5. 止損確認及入場剩餘量取消後，再掛 `TAKE_PROFIT_MARKET`、`closePosition=true` 的交易所端 TP。兩筆條件單是獨立委託，不是交易所原子 OCO；平倉後確認並清除剩餘保護單。前景輪詢保留 reduce-only 市價退出備援；TP 無法確認也進入退出流程。帳戶仍有掛單或部位，不標示 DONE。
 6. 啟動沿用帳本先對帳；若程式版本或 API key 指紋不同，拒絕自動沿用。HALTED 不會恢復新增入場，只能繼續核對／退出／清理。
 7. 普通進出場委託的 REST 累積成交量會轉為持久化增量觀測；重複回應不重複記錄，數量倒退則停止核對。這不是逐筆 trade ID 帳務資料，也不含條件單子委託的完整成交明細或費用。
-8. HALTED 在同一 SQLite transaction 中寫入本地 CRITICAL 警報，按計畫與原因去重。只保存在帳本／終端，未啟用外部訊息發送。
+8. HALTED 在同一 SQLite transaction 中寫入本地 CRITICAL 警報，按計畫與原因去重。另有需明確啟用的獨立 HTTPS webhook 發送程序；本次未啟用外部訊息發送。
 
 ## 策略自動接線
 
@@ -35,7 +35,7 @@
 - 需專用 demo 帳戶、同一 API key、同一主機。檔案鎖按 API key 指紋隔離，不能防止其他主機、不同 key 或人工同時操作。REST 讀取不是原子快照，無法證明觀測間沒有人工交易。
 - 不明持倉、數量不符、保護單欄位不符、部分止損成交導致庫存不同步，會 HALTED 並要求查明；不猜測倉位歸屬、不強行平掉不明部位。
 - 取消結果不明不會無限重送。HALTED 可能仍有未完成委託和未受保護部位，需要人員立即檢查。本地警報不能替代手機推播或外部服務監控。
-- 尚無成交 WebSocket、持續服務監控、跨主機租約、歷史成交／手續費／funding帳務對帳、每日跨計畫虧損限制、長期持倉逾時退出或實盤能力。
+- 已加入可選 user WebSocket 接收與 HTTPS 警報介面，但尚未連線驗證。仍無持續服務監控、跨主機租約、歷史成交／手續費／funding帳務對帳、每日跨計畫虧損限制、長期持倉逾時退出或實盤能力。
 
 ## 離線驗證（Linux／macOS，Python 3.10+）
 
@@ -45,6 +45,8 @@ python -m execution_lab --help
 ```
 
 核心及測試只使用標準函式庫；主機鎖依賴 POSIX `fcntl`，不支援原生 Windows。測試中的行情、帳戶及成交均為合成資料，不能當績效證明。
+
+可選的真實 WebSocket 連線另外需要 `execution_lab/requirements-stream.txt` 中固定版本 `websockets==16.0`；未使用串流時不匯入該套件。離線故障測試注入假連線，不需要這個依賴。
 
 新增整合測試實際跑 `strategy-watch` CLI（替換網路及時鐘），從突破、重啟、回踩訊號、下單、成交、SL/TP到平倉清理；另覆蓋TP逾時不重送、離線TP成交後重啟清理SL、歷史訊號拒絕、共同步進、累積成交倒退及警報去重。
 
@@ -102,5 +104,40 @@ python -m execution_lab --db ./paper-state/demo-execution.db --enable-testnet-or
 - [Binance 一般 API 規則](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/general-info)：demo 網址、簽名及執行結果不明的處理。
 - [帳戶端點](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/account)：V3 帳戶金額／部位與 `accountConfig` 的交易權限／模式分開讀取。
 - [委託端點](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/trade)：普通委託與 algo 條件單分開提交、查詢及取消。
+- [User Data Streams](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/user-data-streams) 與 [listenKey端點](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/user-data-streams)：連線、續期及事件種類。
 
 文件核對與 mock 測試不能取代真實 demo API 的端到端驗證。下一個上線門檻是受監督整合測試及未完成故障恢復能力，並非把網址換成正式環境。
+
+## 可選成交串流（新增，尚未線上驗證）
+
+```bash
+python -m pip install -r execution_lab/requirements-stream.txt
+python -m execution_lab --db ./paper-state/strategy-stream.db --enable-testnet-orders strategy-watch --symbol BTCUSDT --user-stream
+```
+
+以上命令會建立 demo listenKey 並可能發送 demo 委託，僅供受監督實測使用，本次未執行。也可在 `run` 後加 `--user-stream` 管理手動指定的單計畫。
+
+- 固定 `wss://demo-fstream.binance.com/private/ws/<listenKey>`。demo host 來自官方 testnet 說明；`/private/ws/` 路徑由官方 user-stream 連線規則套用。這個組合仍須真實 demo 握手驗證，不能以文件推導代替實測。
+- API key 只用於 demo REST listenKey申請／續期；不放入WebSocket headers。listenKey不保存DB、不輸出例外或除錯紀錄。每30分鐘續期，23小時後主動停止要求重新連線核對；不盲目無限重連。
+- 開始／重新連線先標記未同步、確認心跳、接收已排隊事件，再REST對帳。已啟用串流的帳本不能透過不加旗標、或過期心跳繞過新增入場檢查。關閉時標記未同步。
+- 收到事件先落盤；同事件雜湊去重，普通成交以symbol/orderId/tradeId再去重。相同trade ID但成交價格／數量不一致會HALTED。WebSocket證據不直接更動REST累積成交數量、現金或持倉，因此不能把兩者相加當成總成交。
+- 事件觸發對帳，並以最多5秒輪詢間隔補查；不是已完成的低延遲事件驅動撮合架構。REST呼叫或網路延遲仍會延後保護。
+- 不明client ID、保證金警告、設定變動或條件單觸發拒絕會HALTED。條件單子委託client ID尚未完整映射，可能需要人員核對，不會自動認領不明倉位。
+- 心跳失敗、到期、訊息格式錯誤或積壓過多會停止新增曝險並留下警報；不假設交易所已平倉。重新執行需重新連線及REST核對，既有HALTED不會恢復開倉。
+- 每個單計畫最多保存10000個串流事件，達上限停止；尚無長期事件歸檔服務。只保留核對需要的事件欄位，不宣稱完整交易所財務帳務。
+
+## 外部警報發送介面（預設鎖定）
+
+把你指定的 HTTPS 接收網址設定為執行環境的 `DEMO_ALERT_WEBHOOK`，不要貼在對話或提交到repo。以下命令是獨立程序，只嘗試發送一筆到期警報，不讀交易所key、不發送交易：
+
+```bash
+python -m execution_lab --db ./paper-state/strategy-stream.db notify --enable-alert-delivery
+```
+
+本次未執行此命令，也沒有替你指定收件人或接收服務。未提供旗標，甚至不建立發送器。這是通用webhook介面，不是已接通LINE／Telegram或已部署的推播服務。
+
+- payload只有穩定警報ID、严重程度、原因代碼、demo標記及需要人員檢查的旗標，不發送餘額、部位或API key。
+- HTTPS、5秒逾時、禁止重新導向；DB只記目的地雜湊，不保存原始webhook網址。
+- SQLite先領取工作、提交後才HTTP發送，期間不持有交易程序鎖或DB transaction。失敗最少60秒後可重試，指數延長、最多5次；沒有緊密重試迴圈。
+- HTTP逾時可能代表對方已收到；採至少一次投遞語意，接收端必須依payload `id`／`Idempotency-Key`去重。不保證恰好一次、不保證必達。發送程序崩潰的IN_FLIGHT紀錄等租約到期後才可再次領取。
+- 傳送回覆2xx記為DELIVERED，只證明HTTP接收成功，不代表手機已顯示。沒有自動排程啟動這個程序，未有人員監控的本地警報仍可能無人處理。

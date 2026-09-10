@@ -86,6 +86,7 @@ class Controller:
             state = self.journal.read()
             if state["phase"] != "EMPTY":
                 raise ValueError("journal already has a plan; cannot submit another")
+            self._check_stream(state)
             reserved = state.get("signal")
             if reserved and (signal_id != reserved["id"] or asdict(plan) != reserved["plan"]):
                 raise ValueError("saved strategy signal cannot be replaced by another plan")
@@ -124,6 +125,7 @@ class Controller:
                 raise ValueError("account changed during preflight")
             if self.client.clock() >= plan.expires_ms:
                 raise ValueError("plan expired during preflight")
+            self._check_stream(state)
             if estimated_risk > .005 * float(snap["equity"]) or q * entry > min(.2 * float(snap["equity"]), .8 * float(snap["available"])):
                 raise ValueError("account budget changed during preflight")
             state.update(plan=asdict(plan), token=uuid.uuid4().hex[:20], phase="ENTERING", initial_equity=snap["equity"])
@@ -131,6 +133,12 @@ class Controller:
             self._order(state, "entry", {"side": plan.side, "positionSide": "BOTH", "type": "LIMIT",
                         "timeInForce": "GTC", "quantity": number(plan.quantity), "price": number(plan.entry)})
             return state
+
+    def _check_stream(self, state):
+        stream = state.get("stream", {})
+        if stream.get("required") and (not stream.get("ready") or stream.get("needs_reconcile") or
+                not 0 <= self.client.clock() - stream.get("heartbeat_ms", 0) <= 15000):
+            raise OrdersLocked("user stream must be healthy and REST-reconciled before entry")
 
     def _id(self, state, role):
         return "ct_" + state["token"] + "_" + role

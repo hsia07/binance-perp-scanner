@@ -1,0 +1,2 @@
+# Optional; standard paper and REST-only runtime do not need this package.
+websockets==16.0
