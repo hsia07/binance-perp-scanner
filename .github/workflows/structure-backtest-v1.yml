@@ -14,27 +14,34 @@ permissions:
 
 jobs:
   backtest:
-    runs-on: ubuntu-latest
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - binance-scanner
     timeout-minutes: 90
     steps:
-      - name: Checkout research branch
+      - name: Checkout isolated research copy
         uses: actions/checkout@v4
         with:
           ref: research/structure-backtest-v1
+          path: research-backtest
+          clean: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
+      - name: Verify Python
+        working-directory: research-backtest
+        run: python3.10 --version
 
-      - name: Install runtime dependency
-        run: python -m pip install --disable-pip-version-check requests
+      - name: Verify requests
+        working-directory: research-backtest
+        run: python3.10 -c 'import requests; print(requests.__version__)'
 
       - name: Run deterministic one-year backtest
+        working-directory: research-backtest
         shell: bash
         run: |
           set +e
-          python scripts/backtest_structure_confluence_v1.py \
+          python3.10 scripts/backtest_structure_confluence_v1.py \
             --days 365 \
             --top-symbols 80 \
             --min-current-quote-volume 10000000 \
@@ -49,6 +56,7 @@ jobs:
           fi
 
       - name: Commit reproducible results to research branch
+        working-directory: research-backtest
         shell: bash
         run: |
           git config user.name 'github-actions[bot]'
@@ -66,5 +74,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: structure-backtest-v1
-          path: backtest_results/structure_v1/
+          path: research-backtest/backtest_results/structure_v1/
           if-no-files-found: warn
