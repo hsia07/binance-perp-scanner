@@ -1,0 +1,69 @@
+name: Structure Confluence Backtest v2
+
+on:
+  push:
+    branches:
+      - research/structure-backtest-v1
+    paths:
+      - 'scripts/backtest_structure_confluence_v2.py'
+      - '.github/workflows/structure-backtest-v2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - binance-scanner
+    timeout-minutes: 90
+    steps:
+      - name: Checkout isolated research copy
+        uses: actions/checkout@v4
+        with:
+          ref: research/structure-backtest-v1
+          clean: false
+
+      - name: Verify Python
+        run: python3.10 --version
+
+      - name: Verify requests
+        run: python3.10 -c 'import requests; print(requests.__version__)'
+
+      - name: Run deterministic v2 backtest
+        shell: bash
+        run: |
+          set +e
+          python3.10 scripts/backtest_structure_confluence_v2.py \
+            --days 365 \
+            --top-symbols 80 \
+            --min-current-quote-volume 10000000 \
+            --min-event-quote-volume 5000000 \
+            --pump-threshold 0.15 \
+            --dump-threshold 0.15 \
+            --cost-rate 0.001 \
+            --output-dir backtest_results/structure_v2
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then exit "$rc"; fi
+
+      - name: Commit reproducible results
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add backtest_results/structure_v2
+          if git diff --cached --quiet; then echo 'No result changes.'; exit 0; fi
+          git commit -m 'Record structure backtest v2 results [skip ci]'
+          git push origin HEAD:research/structure-backtest-v1
+
+      - name: Upload result artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-backtest-v2
+          path: backtest_results/structure_v2/
+          if-no-files-found: warn
