@@ -133,6 +133,14 @@ class Ledger:
         self.account_fingerprint = account_fingerprint
         self.environment = environment
 
+    @property
+    def connection(self):
+        """The raw sqlite3.Connection, exposed for
+        bingx_execution.journal.ControllerJournal to share the same file
+        (and therefore the same SQLite-level lock) - never for a caller to
+        write to order_intents/meta directly."""
+        return self._conn
+
     def _verify_meta(self, key, expected):
         row = self._conn.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
         if row is None or row[0] != expected:

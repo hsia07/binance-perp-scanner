@@ -59,7 +59,11 @@
 - `bingx_execution/state.py`:SQLite 意圖帳本——意圖先落盤才能發送、逾時進 `UNKNOWN` 並鎖住該 symbol 直到人工核對、code_fingerprint/account_fingerprint/environment 三者任一不符都拒絕沿用舊帳本、生命週期轉換限制在一個固定的狀態機內(`InvalidTransition`)、`mark_reconciled` 強制要求證據字串。
 - `bingx_execution/coordinator.py`(PR #5 blocker 5 新增):真正接線的送單協調器——`submit()` 送單前檢查 `unresolved(symbol)` 並在鎖住時零副作用拒絕;`reconcile_unknown()` 用 side/positionSide/quantity 比對 `open_orders()`,零筆或多筆相符一律 `AmbiguousReconciliation`,絕不猜測;建構時驗證 adapter 與 ledger 的 account/environment 綁定一致。
 - `bingx_execution/risk.py`:下單前風控——止損距離反推倉位(向下取整,不為湊最小量加風險)、單筆止損成本上限 0.5%、名目上限 equity 20%/available 80%、價差/報價新鮮度檢查、非有限值(NaN/inf)一律拒絕、reward/risk 檢查方向感知(target 必須在止損的反方向)。數字沿用 Binance 草稿文件已寫定的保守值,邏輯依 BingX 自己的 `symbol_rules()` 重算,不是照抄 Binance 的計算路徑。
-- 107 項離線測試(`qa_bingx/`,純標準庫 `unittest`,零網路呼叫,Windows 可跑,CI 見 `.github/workflows/qa_bingx.yml`),含故障情境測試:create_order 逾時→標記 UNKNOWN→鎖住該 symbol→之後靠 `open_orders()` 查到真實掛單才能人工核對解鎖(不自動重送);重複送單防呆(靠 coordinator 的 `unresolved()` 強制檢查,不是靠交易所端保證);未知回應形狀時 fail-closed 而非崩潰或亂猜;PR #5 七項 blocker 各自的「修正前必失敗、修正後通過」回歸測試(已對 commit `1b47373` 實測驗證過失敗,見本文件版本履歷)。
+- `bingx_execution/symbol_map.py`:Binance(`BTCUSDT`)↔BingX(`BTC-USDT`)symbol 對應——只信任有證據的 quote asset(目前僅 `USDT`),對應不清楚一律拒絕,不猜測切分點。
+- `bingx_execution/feed.py`:送單前重新查驗——每次都重新抓 BingX 自己的 `best_bid_ask`/`mark_price`/`symbol_rules`(帶時間戳),檢查報價新鮮度、價差、可交易狀態;`check_cross_exchange_deviation` 檢查 BingX 現價與 Binance 訊號原始價格的偏離是否過大。**不重建 K 線/ATR**——訊號產生仍完全留在 Binance 掃描器那側(BingX client.py 本來就沒有 klines 端點的證據),這裡只做「執行前用執行交易所自己的即時資料重新驗證」。
+- `bingx_execution/strategy_bridge.py`:把 `trading_core.strategy.evaluate()` 產出的 Binance 訊號(entry/stop/target/side/setup_id)轉成 BingX 下單計畫——symbol mapping 失敗、偏離過大、reward:risk 不足都直接拒絕;entry/stop/target 依 BingX 現價按比例重新定位(保留原本的風險報酬幾何,不照搬 Binance 絕對價位);部位大小用呼叫端提供的**新鮮** BingX 帳戶快照與 BingX 自己的 `symbol_rules()` 重算,不用 Binance 端餘額。
+- `bingx_execution/controller.py`(單一計畫、單一 symbol 的狀態機,規模刻意小於 `execution_lab/controller.py`):`EMPTY→ENTERING→PROTECTING→EXITING→DONE`,任何未預期例外進 `HALTED`(絕對狀態,需要人工介入,不會自動恢復)。`start()` 若該 symbol已有掛單或倉位一律拒絕接管。進場用 LIMIT 單,成交(含部分成交)後用兩張獨立的 `STOP_MARKET`/`TAKE_PROFIT_MARKET` 單保護(因為 `close_position_flag`/`reduce_only_flag` 都未證實支援,不能假設有原子化的一站式保護),任一觸發就查詢確認後取消另一張、確認帳上無掛單才算平倉完成。**刻意縮小的範圍**(誠實列出):沒有 Binance controller 那種完整的部分成交/撤單競態逐筆核對、沒有跨進程鎖(僅靠 SQLite 檔案鎖,單一進程假設),重啟恢復靠 `bingx_execution/journal.py` 把 controller phase 存進與 Ledger 同一個 SQLite 檔案(同一把鎖),讀回即可從中斷處繼續,但這不是完整的「部分成交量已知情況下的所有競態」覆蓋。
+- 142 項離線測試(`qa_bingx/`,純標準庫 `unittest`,零網路呼叫,Windows 可跑,CI 見 `.github/workflows/qa_bingx.yml`),含故障情境測試:create_order 逾時→標記 UNKNOWN→鎖住該 symbol→之後靠 `open_orders()` 查到真實掛單才能人工核對解鎖(不自動重送);重複送單防呆(靠 coordinator 的 `unresolved()` 強制檢查,不是靠交易所端保證);未知回應形狀時 fail-closed 而非崩潰或亂猜;PR #5 七項 blocker 各自的「修正前必失敗、修正後通過」回歸測試(已對 commit `1b47373` 實測驗證過失敗,見本文件版本履歷);controller 完整生命週期(進場成交→雙邊保護→止損/止盈觸發→清理→平倉確認)、部分成交後逾時仍正確保護、進場被拒絕、逾時 UNKNOWN 阻擋後續且需人工證據式解鎖、重複 tick 不會重複下單、既有掛單/倉位拒絕接管、未預期例外進 HALTED 不回復、模擬重啟後從 journal 正確恢復。
 
 ## 本輪修正的一個真實錯誤(過程揭露,不是事後包裝)
 
@@ -78,9 +82,8 @@
 
 ## 尚未開始(誠實列出,不是忘記)
 
-- `execution_lab/controller.py` 等級的完整狀態機(SL/TP 掛單後的確認流程、部分成交/撤單競態的完整處理、重啟後的完整對帳流程)——`coordinator.py` 只做到「送單 + 鎖 symbol + 證據式對帳」這一層,**尚未串成完整的下單→保護→平倉→清理→重啟恢復流程**。
-- BingX 版的 `feed.py`(串接 `trading_core.models.Market`)。
-- 策略接線(重用既有的 breakout-retest 策略函式)。
-- 完整離線生命週期測試(signal→風控→下單→部分成交→SL/TP→平倉→重啟對帳)與故障注入測試(逾時/重複事件/止損拒絕/斷線/精度錯誤/未知持倉)。
+- 把 `strategy_bridge.translate_signal()` → `controller.Controller.start()`/`tick()` 接成一個真正會自動跑的迴圈(輪詢排程、與 Binance 掃描器輸出的實際串接、多個 symbol 併發管理)——目前每個函式都個別完整測試過,但沒有一個「入口腳本」把它們串起來自動執行;現況是可呼叫的函式庫,不是可直接啟動的服務。
+- `execution_lab/controller.py` 等級的完整部分成交/撤單競態逐筆核對(本版本的 `controller.py` 用整體 `cumulative_filled_qty` 追蹤,沒有 Binance 版那種逐筆 `fill_observations` 記錄)。
+- 跨進程鎖(目前假設單一進程操作同一個 ledger 檔案,僅靠 SQLite 自己的檔案鎖擋住併發寫入,不是設計上的多進程協調)。
 - 對應 `TESTNET_EXECUTION_GUIDE.md` 等級的完整操作文件(本檔案是現況/證據記錄,不是操作手冊)。
 - 任何真實或模擬的線上連線驗證——明確排除在本次授權之外。
