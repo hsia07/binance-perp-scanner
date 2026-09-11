@@ -32,4 +32,5 @@ def aggregate_completed_aligned(bars, factor, before_t):
 v31.aggregate_completed=aggregate_completed_aligned
 
 if __name__=="__main__":
+    # Intentionally research-only; this process has no exchange order path.
     v31.main()
