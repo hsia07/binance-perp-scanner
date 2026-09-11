@@ -40,7 +40,7 @@ from typing import List, Optional
 from exchange_core.interface import OrderRequest, OrderResult
 
 from . import state
-from .lock import ExecutionLock, LockHeld
+from .lock import ExecutionLock, LockHeld, LockLost
 
 
 class SymbolLocked(RuntimeError):
@@ -94,6 +94,15 @@ class Coordinator:
         self._adapter = adapter
         self._ledger = ledger
         self._lock = ExecutionLock(ledger.connection, stale_after_ms=lock_stale_after_ms, clock=clock)
+
+    @property
+    def lock(self) -> ExecutionLock:
+        """Exposed so bingx_execution.controller.Controller can share this
+        EXACT lock instance (not just point at the same DB row) - the
+        lock's reentrancy is tracked in-memory per-instance, so a
+        Controller method wrapping a whole sequence that internally calls
+        submit() only composes safely if both hold the SAME object."""
+        return self._lock
 
     def submit(self, request: OrderRequest) -> str:
         """Acquires the execution lock for the ENTIRE sequence below (see

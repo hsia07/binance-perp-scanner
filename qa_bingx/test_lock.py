@@ -6,10 +6,14 @@ cross-process test, not just a same-process convenience.
 """
 import os
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 
-from bingx_execution.lock import ExecutionLock, LockHeld
+from bingx_execution.lock import ExecutionLock, LockHeld, LockLost
+
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class TempDb:
@@ -53,13 +57,28 @@ class TestSingleHolder(unittest.TestCase):
             lock.acquire()  # must not raise
             lock.release()
 
-    def test_double_acquire_by_same_instance_rejected(self):
+    def test_reentrant_acquire_increments_depth_only_outermost_release_drops_row(self):
+        """Third-round review, point 4: a Controller method holding the
+        lock must be able to call into Coordinator.submit(), which also
+        acquires the SAME instance - this must compose, not deadlock or
+        raise, and the DB row must only be released once every nested
+        acquire has a matching release."""
         with TempDb() as db:
+            other_conn = db.connect()
+            other = ExecutionLock(other_conn, clock=lambda: 1000)
+
             lock = ExecutionLock(db.connect(), clock=lambda: 1000)
-            lock.acquire()
-            with self.assertRaises(RuntimeError):
-                lock.acquire()
-            lock.release()
+            lock.acquire()   # depth 1
+            lock.acquire()   # depth 2 - reentrant, must not raise
+            self.assertTrue(lock.held_by_this_instance)
+            with self.assertRaises(LockHeld):
+                other.acquire()  # still held from outside - inner acquire didn't leak a release
+            lock.release()   # depth 1 - row still held
+            with self.assertRaises(LockHeld):
+                other.acquire()
+            lock.release()   # depth 0 - NOW actually released
+            other.acquire()  # must not raise
+            other.release()
 
     def test_release_when_not_held_is_a_no_op(self):
         with TempDb() as db:
@@ -112,6 +131,138 @@ class TestTwoLiveProcesses(unittest.TestCase):
             lock_b = ExecutionLock(db.connect(), stale_after_ms=5_000, clock=lambda: 1_000 + 4_999)
             with self.assertRaises(LockHeld):
                 lock_b.acquire()
+
+
+class TestFencingAfterTakeover(unittest.TestCase):
+    """Third-round review, point 5's exact repro: connection A acquires at
+    clock=1000 and never releases (simulating a slow/paused process, not
+    necessarily a dead one); connection B takes over at clock=32000 (past
+    stale_after_ms=30000). Both `held_by_this_instance` reporting True
+    afterward - and A's heartbeat not detecting the loss - would let a
+    slow-but-alive A keep submitting orders as if still exclusive, which
+    is exactly the "not a reliable single-executor guarantee" gap. A must
+    detect the takeover the moment it re-checks (heartbeat or a
+    reentrant acquire), never treat >30s alone as proof of A's death
+    without A itself also being able to observe having lost ownership."""
+
+    def test_held_by_this_instance_reflects_takeover_not_stale_memory(self):
+        with TempDb() as db:
+            lock_a = ExecutionLock(db.connect(), stale_after_ms=30_000, clock=lambda: 1_000)
+            lock_a.acquire()
+            self.assertTrue(lock_a.held_by_this_instance)
+
+            lock_b = ExecutionLock(db.connect(), stale_after_ms=30_000, clock=lambda: 32_000)
+            lock_b.acquire()  # stale - reclaims
+
+            # The exact repro: A must NOT still report holding it.
+            self.assertFalse(lock_a.held_by_this_instance)
+            self.assertTrue(lock_b.held_by_this_instance)
+            lock_b.release()
+
+    def test_superseded_holders_heartbeat_raises_lock_lost(self):
+        with TempDb() as db:
+            lock_a = ExecutionLock(db.connect(), stale_after_ms=30_000, clock=lambda: 1_000)
+            lock_a.acquire()
+
+            lock_b = ExecutionLock(db.connect(), stale_after_ms=30_000, clock=lambda: 32_000)
+            lock_b.acquire()
+
+            with self.assertRaises(LockLost):
+                lock_a.heartbeat()
+            self.assertFalse(lock_a.held_by_this_instance)  # cleared, not left dangling
+            lock_b.release()
+
+    def test_superseded_holders_reentrant_acquire_raises_lock_lost(self):
+        """A slow holder that calls acquire() again (e.g. a Controller
+        method nesting a Coordinator.submit() call) after being
+        superseded must be told immediately - not silently allowed to
+        proceed as if nothing happened."""
+        with TempDb() as db:
+            lock_a = ExecutionLock(db.connect(), stale_after_ms=30_000, clock=lambda: 1_000)
+            lock_a.acquire()
+
+            lock_b = ExecutionLock(db.connect(), stale_after_ms=30_000, clock=lambda: 32_000)
+            lock_b.acquire()
+
+            with self.assertRaises(LockLost):
+                lock_a.acquire()  # reentrant re-acquire, but the DB no longer agrees
+            self.assertFalse(lock_a.held_by_this_instance)
+            lock_b.release()
+
+    def test_superseded_holder_release_is_a_safe_no_op(self):
+        """After LockLost has already cleared local state, a subsequent
+        release() (e.g. from a `finally` block or context manager exit)
+        must not raise or attempt to delete a row it no longer owns."""
+        with TempDb() as db:
+            lock_a = ExecutionLock(db.connect(), stale_after_ms=30_000, clock=lambda: 1_000)
+            lock_a.acquire()
+            lock_b = ExecutionLock(db.connect(), stale_after_ms=30_000, clock=lambda: 32_000)
+            lock_b.acquire()
+
+            with self.assertRaises(LockLost):
+                lock_a.heartbeat()
+            lock_a.release()  # must not raise, must not touch B's row
+            self.assertTrue(lock_b.held_by_this_instance)
+            lock_b.release()
+
+
+def _try_acquire_in_subprocess(db_path: str, *, clock_ms: int, stale_after_ms: int = 30_000, timeout: float = 30.0) -> str:
+    """Spawns a genuinely SEPARATE OS process (not just another
+    connection/thread within this test process) that tries to acquire
+    the lock at `db_path` once and reports the outcome - a real
+    cross-process contention test, per the third-round review's explicit
+    "加入真正多程序測試" requirement."""
+    script = (
+        "import sqlite3\n"
+        "from bingx_execution.lock import ExecutionLock, LockHeld\n"
+        f"conn = sqlite3.connect({db_path!r}, isolation_level=None)\n"
+        "conn.execute('PRAGMA journal_mode=WAL')\n"
+        f"lock = ExecutionLock(conn, stale_after_ms={stale_after_ms!r}, clock=lambda: {clock_ms!r})\n"
+        "try:\n"
+        "    lock.acquire()\n"
+        "    print('ACQUIRED')\n"
+        "    lock.release()\n"
+        "except LockHeld:\n"
+        "    print('BLOCKED')\n"
+        "conn.close()\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, timeout=timeout, cwd=_REPO_ROOT,
+    )
+    if result.returncode != 0:
+        raise AssertionError(f"subprocess failed: stdout={result.stdout!r} stderr={result.stderr!r}")
+    return result.stdout.strip()
+
+
+class TestRealMultiProcess(unittest.TestCase):
+    """Genuinely separate OS processes (via subprocess.run, not multiple
+    connections/threads inside this one test process) racing for the
+    same lock row on a real, on-disk database file."""
+
+    def test_real_second_process_blocked_while_this_process_holds_lock(self):
+        with TempDb() as db:
+            lock = ExecutionLock(db.connect(), clock=lambda: 1000)
+            lock.acquire()
+            try:
+                outcome = _try_acquire_in_subprocess(db.path, clock_ms=1000)
+                self.assertEqual(outcome, "BLOCKED")
+            finally:
+                lock.release()
+
+    def test_real_second_process_succeeds_after_this_process_releases(self):
+        with TempDb() as db:
+            lock = ExecutionLock(db.connect(), clock=lambda: 1000)
+            lock.acquire()
+            lock.release()
+            outcome = _try_acquire_in_subprocess(db.path, clock_ms=1000)
+            self.assertEqual(outcome, "ACQUIRED")
+
+    def test_real_second_process_reclaims_a_stale_lock(self):
+        with TempDb() as db:
+            lock = ExecutionLock(db.connect(), stale_after_ms=5_000, clock=lambda: 1_000)
+            lock.acquire()  # never released - simulates this process being gone
+            outcome = _try_acquire_in_subprocess(db.path, clock_ms=1_000 + 5_001, stale_after_ms=5_000)
+            self.assertEqual(outcome, "ACQUIRED")
 
 
 class TestRealCloseAndReopen(unittest.TestCase):

@@ -226,6 +226,13 @@ class BingXVstAdapter(ExchangeAdapter):
             # that is not a position this code can reason about at all.
             if not isinstance(row, dict) or "symbol" not in row:
                 raise ValueError(f"unexpected position row shape - refusing to silently accept: {row!r}")
+            # Second-round review: a malformed/garbled symbol string must
+            # also be rejected outright, not silently compared against a
+            # target symbol as if it were trustworthy data.
+            try:
+                bingx_client.valid_symbol(row["symbol"])
+            except (ValueError, TypeError) as exc:
+                raise ValueError(f"position row has an invalid symbol {row.get('symbol')!r}: {exc}") from exc
         order_rows = orders.get("data") if isinstance(orders, dict) else orders
         if isinstance(order_rows, dict):
             order_rows = order_rows.get("orders")

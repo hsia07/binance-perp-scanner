@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from bingx_execution import coordinator, state
+from bingx_execution import lock as lock_mod
 from exchange_core.interface import OrderRequest, OrderResult
 
 
@@ -297,15 +298,22 @@ class TestExecutionLockIntegration(unittest.TestCase):
     whole submit() sequence in the execution lock."""
 
     def test_submit_refused_while_lock_held_by_another_holder(self):
+        """Uses a genuinely SEPARATE ExecutionLock instance to represent
+        "another holder" - coord._lock is reentrant now (point 4), so a
+        second acquire() on THAT SAME instance would no longer raise; a
+        different instance sharing the same underlying connection/file
+        is what actually proves mutual exclusion across holders."""
         with TempLedger() as ledger:
             adapter = FakeAdapter()
             coord = coordinator.Coordinator(adapter, ledger, clock=lambda: 1000)
-            coord._lock.acquire()  # simulate another in-flight submit() holding the lock
+            other_lock = lock_mod.ExecutionLock(ledger.connection, clock=lambda: 1000)
+            other_lock.acquire()  # simulate another in-flight submit() holding the lock
             try:
-                with self.assertRaises(Exception):  # LockHeld (re-entrant acquire on the same instance also raises)
+                with self.assertRaises(lock_mod.LockHeld):
                     coord.submit(_req())
+                self.assertEqual(adapter.create_order_calls, 0)  # must never have reached the network call
             finally:
-                coord._lock.release()
+                other_lock.release()
 
     def test_two_coordinators_sharing_a_ledger_serialize_submits(self):
         """Two Coordinator instances built on genuinely SEPARATE
@@ -325,9 +333,10 @@ class TestExecutionLockIntegration(unittest.TestCase):
 
             coord_a._lock.acquire()
             try:
-                with self.assertRaises(Exception):
+                with self.assertRaises(lock_mod.LockHeld):
                     coord_b.submit(_req(client_id="local-b"))
                 self.assertIsNone(ledger_a.get("local-b"))
+                self.assertEqual(adapter_b.create_order_calls, 0)
             finally:
                 coord_a._lock.release()
         finally:
@@ -394,12 +403,17 @@ class TestRecoverStaleSent(unittest.TestCase):
             ledger.mark_sent("local-1")
             adapter = FakeAdapter()
             coord = coordinator.Coordinator(adapter, ledger, clock=lambda: 1000)
-            coord._lock.acquire()  # simulate a live process still mid-flight
+            # A genuinely SEPARATE ExecutionLock instance (same connection,
+            # since this is a same-process test, but a different object -
+            # coord._lock is reentrant now, so re-acquiring THAT SAME
+            # instance would no longer represent "someone else holds it").
+            other_lock = lock_mod.ExecutionLock(ledger.connection, clock=lambda: 1000)
+            other_lock.acquire()  # simulate a live, different process still mid-flight
             try:
                 with self.assertRaises(Exception):
                     coord.recover_stale_sent("local-1")
             finally:
-                coord._lock.release()
+                other_lock.release()
 
 
 if __name__ == "__main__":

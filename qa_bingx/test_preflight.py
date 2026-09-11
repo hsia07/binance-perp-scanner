@@ -17,17 +17,19 @@ def _rules(tick_size=0.1, step_size=0.001, min_qty=0.001, min_notional=5.0, trad
 
 
 class FakeAdapter:
-    capabilities = Capabilities(hedge_mode=True)
+    capabilities = Capabilities(hedge_mode=True, isolated_margin=True)
 
     def __init__(self, *, bid=100.0, ask=100.02, mark=100.01, observed_ms=1000,
                  rules=None, equity=1000.0, available=1000.0, can_trade=True, hedge_mode=True,
-                 account_observed_ms=1000):
+                 account_observed_ms=1000, capabilities=None):
         self._quote = TimestampedQuote(observed_ms=observed_ms, bid=bid, ask=ask)
         self._mark = TimestampedPrice(observed_ms=observed_ms, price=mark)
         self._rules = rules or _rules()
         self._equity, self._available = equity, available
         self._can_trade, self._hedge_mode = can_trade, hedge_mode
         self._account_observed_ms = account_observed_ms
+        if capabilities is not None:
+            self.capabilities = capabilities
 
     def best_bid_ask(self, symbol):
         return self._quote
@@ -180,6 +182,66 @@ class TestAccountPermissionEnforced(unittest.TestCase):
         with self.assertRaises(preflight.PlanRejected) as ctx:
             preflight.validate_plan_before_submission(_plan(), adapter=adapter, clock=lambda: 1500)
         self.assertEqual(ctx.exception.reason_code, "INVALID_ACCOUNT_EQUITY")
+
+    def test_isolated_margin_not_confirmed_rejected(self):
+        """No verified field exists for per-symbol leverage at all - the
+        one margin-mode capability this package DOES have evidence for
+        (isolated_margin) must be True, or refuse rather than silently
+        assume the sizing math's implicit margin assumptions hold."""
+        adapter = FakeAdapter(capabilities=Capabilities(hedge_mode=True, isolated_margin=False))
+        with self.assertRaises(preflight.PlanRejected) as ctx:
+            preflight.validate_plan_before_submission(_plan(), adapter=adapter, clock=lambda: 1500)
+        self.assertEqual(ctx.exception.reason_code, "MARGIN_MODE_NOT_CONFIRMED")
+
+
+class TestNotionalAndRiskCapsEnforced(unittest.TestCase):
+    """Third-round review's exact repro: equity=1, available=1, a
+    perfectly valid-direction plan with quantity=1000/entry=100 (a
+    $100,000 notional order against $1 of equity) passed every prior
+    check - nothing enforced an upper bound on order size at all."""
+
+    def test_extreme_notional_relative_to_tiny_equity_rejected(self):
+        adapter = FakeAdapter(equity=1.0, available=1.0, rules=_rules(min_qty=0.001, min_notional=0.01))
+        with self.assertRaises(preflight.PlanRejected) as ctx:
+            preflight.validate_plan_before_submission(
+                _plan(quantity=1000.0, entry=100.0, stop=97.5, target=105.0),
+                adapter=adapter, clock=lambda: 1500,
+            )
+        self.assertIn(ctx.exception.reason_code, ("NOTIONAL_EXCEEDS_EQUITY_CAP", "NOTIONAL_EXCEEDS_AVAILABLE_CAP"))
+
+    def test_notional_within_equity_cap_but_over_available_cap_rejected(self):
+        # equity=10000 (20% cap = 2000 notional headroom) but available=100
+        # (80% cap = 80 notional headroom) - a plan sized to fit the
+        # equity cap alone must still be rejected on the available cap.
+        adapter = FakeAdapter(equity=10_000.0, available=100.0, rules=_rules(min_qty=0.001, min_notional=0.01))
+        with self.assertRaises(preflight.PlanRejected) as ctx:
+            preflight.validate_plan_before_submission(
+                _plan(quantity=1.0, entry=100.0, stop=97.5, target=105.0),  # notional=100 > 80% of 100
+                adapter=adapter, clock=lambda: 1500,
+            )
+        self.assertEqual(ctx.exception.reason_code, "NOTIONAL_EXCEEDS_AVAILABLE_CAP")
+
+    def test_estimated_stop_cost_exceeding_budget_rejected(self):
+        # notional/equity = 150/1000 = 15% (comfortably under the 20%
+        # notional cap), but a 4% stop distance drives the estimated
+        # stop-loss cost fraction (0.15 * (0.04 + 0.2% slippage) = 0.63%)
+        # over the separate 0.5% budget - proving the two caps are
+        # independently enforced, not just the notional one.
+        adapter = FakeAdapter(equity=1000.0, available=1000.0, rules=_rules(tick_size=0.01, min_qty=0.001, min_notional=0.01))
+        with self.assertRaises(preflight.PlanRejected) as ctx:
+            preflight.validate_plan_before_submission(
+                _plan(quantity=1.5, entry=100.0, stop=96.0, target=110.0),
+                adapter=adapter, clock=lambda: 1500,
+            )
+        self.assertEqual(ctx.exception.reason_code, "ESTIMATED_STOP_COST_EXCEEDS_BUDGET")
+
+    def test_reasonably_sized_plan_within_all_caps_passes(self):
+        adapter = FakeAdapter(equity=1000.0, available=1000.0, rules=_rules(min_qty=0.001, min_notional=0.01))
+        result = preflight.validate_plan_before_submission(
+            _plan(quantity=0.5, entry=100.0, stop=97.5, target=105.0),
+            adapter=adapter, clock=lambda: 1500,
+        )
+        self.assertGreater(result.quantity, 0)
 
 
 if __name__ == "__main__":

@@ -122,6 +122,16 @@ def validate_plan_before_submission(plan, *, adapter, clock=None, max_quote_age_
         raise PlanRejected("INVALID_ACCOUNT_EQUITY", {"equity": account.equity})
     if not math.isfinite(account.available) or account.available <= 0:
         raise PlanRejected("INVALID_ACCOUNT_AVAILABLE", {"available": account.available})
+    # Second-round review: leverage/margin semantics for a specific
+    # symbol are not something this package has a verified field for at
+    # all (AccountSnapshot carries no per-symbol leverage) - the one
+    # margin-mode capability this package DOES have evidence for
+    # (isolated_margin) must be True, or refuse outright rather than
+    # silently assume 1x/isolated behavior the sizing math below depends
+    # on. If this capability is ever (correctly) demoted to False for a
+    # future adapter, this refuses instead of pretending nothing changed.
+    if not adapter.capabilities.isolated_margin:
+        raise PlanRejected("MARGIN_MODE_NOT_CONFIRMED", {"isolated_margin": adapter.capabilities.isolated_margin})
 
     # Signal expiry - re-checked here with the freshest possible clock
     # reading (after all the network calls above), and Controller.start()
@@ -140,6 +150,32 @@ def validate_plan_before_submission(plan, *, adapter, clock=None, max_quote_age_
     notional = qty_q * entry_q
     if notional < rules.min_notional:
         raise PlanRejected("BELOW_MIN_NOTIONAL", {"notional": notional, "min_notional": rules.min_notional})
+
+    # Second-round review's exact repro: equity=1/available=1 with
+    # quantity=1000/entry=100 (a $100,000 notional order) passed every
+    # check above - nothing enforced an UPPER bound on order size at all.
+    # Reuse risk.py's own caps (the same ones size_position() enforces
+    # when IT derives a quantity) to validate a quantity this function
+    # did NOT derive itself, since preflight receives an already-sized
+    # plan and must verify it fits, not just re-derive a different one.
+    notional_frac_equity = notional / account.equity
+    if notional_frac_equity > risk.MAX_NOTIONAL_FRACTION_OF_EQUITY:
+        raise PlanRejected("NOTIONAL_EXCEEDS_EQUITY_CAP", {
+            "notional": notional, "equity": account.equity, "fraction": notional_frac_equity,
+            "cap": risk.MAX_NOTIONAL_FRACTION_OF_EQUITY,
+        })
+    notional_frac_available = notional / account.available
+    if notional_frac_available > risk.MAX_NOTIONAL_FRACTION_OF_AVAILABLE:
+        raise PlanRejected("NOTIONAL_EXCEEDS_AVAILABLE_CAP", {
+            "notional": notional, "available": account.available, "fraction": notional_frac_available,
+            "cap": risk.MAX_NOTIONAL_FRACTION_OF_AVAILABLE,
+        })
+    stop_distance_fraction = abs(entry_q - stop_q) / entry_q
+    estimated_stop_cost_fraction = qty_q * entry_q * (stop_distance_fraction + risk.ASSUMED_ENTRY_SLIPPAGE_FRACTION) / account.equity
+    if estimated_stop_cost_fraction > risk.MAX_ESTIMATED_STOP_COST_FRACTION:
+        raise PlanRejected("ESTIMATED_STOP_COST_EXCEEDS_BUDGET", {
+            "estimated_stop_cost_fraction": estimated_stop_cost_fraction, "cap": risk.MAX_ESTIMATED_STOP_COST_FRACTION,
+        })
 
     # Re-verify direction/reward:risk AFTER quantization - rounding could
     # in principle push a level the wrong way for a razor-thin plan.
