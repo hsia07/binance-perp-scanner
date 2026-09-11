@@ -1,0 +1,61 @@
+name: Post-stop Excursion Audit
+
+on:
+  push:
+    branches:
+      - research/structure-backtest-v3-1
+    paths:
+      - 'scripts/audit_post_stop_excursion.py'
+      - '.github/workflows/post-stop-excursion-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - binance-scanner
+    timeout-minutes: 120
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/structure-backtest-v3-1
+          clean: false
+
+      - name: Verify Python
+        run: python3.10 --version
+
+      - name: Run post-stop excursion audit
+        shell: bash
+        run: |
+          python3.10 scripts/audit_post_stop_excursion.py \
+            --days 365 \
+            --top-symbols 80 \
+            --min-current-quote-volume 10000000 \
+            --min-event-quote-volume 5000000 \
+            --pump-threshold 0.15 \
+            --dump-threshold 0.15 \
+            --output-dir backtest_results/post_stop_excursion_audit
+
+      - name: Commit audit results
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add backtest_results/post_stop_excursion_audit
+          if git diff --cached --quiet; then echo 'No audit result changes.'; exit 0; fi
+          git commit -m 'Record post-stop excursion audit [skip ci]'
+          git push origin HEAD:research/structure-backtest-v3-1
+
+      - name: Upload audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-stop-excursion-audit
+          path: backtest_results/post_stop_excursion_audit/
+          if-no-files-found: warn
