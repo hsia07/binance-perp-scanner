@@ -18,7 +18,10 @@ class TempLedger:
         fd, self.path = tempfile.mkstemp(suffix=".db")
         os.close(fd)
         os.remove(self.path)  # Ledger() creates it fresh
-        self.ledger = state.Ledger(self.path, code_fingerprint="test-fp-1")
+        self.ledger = state.Ledger(
+            self.path, code_fingerprint="test-fp-1",
+            account_fingerprint="test-acct-1", environment="BINGX_VST",
+        )
         return self.ledger
 
     def __exit__(self, *exc):
@@ -68,14 +71,129 @@ class TestLedgerLifecycle(unittest.TestCase):
         os.close(fd)
         os.remove(path)
         try:
-            l1 = state.Ledger(path, code_fingerprint="fp-A")
+            l1 = state.Ledger(path, code_fingerprint="fp-A", account_fingerprint="acct-1", environment="BINGX_VST")
             l1.close()
             with self.assertRaises(state.VersionMismatch):
-                state.Ledger(path, code_fingerprint="fp-B")
+                state.Ledger(path, code_fingerprint="fp-B", account_fingerprint="acct-1", environment="BINGX_VST")
         finally:
             for suffix in ("", "-wal", "-shm"):
                 if os.path.exists(path + suffix):
                     os.remove(path + suffix)
+
+    def test_reopening_with_different_account_fingerprint_rejected(self):
+        """PR #5 blocker 5 regression: binding to account, not just code
+        version - a ledger written for one BingX account must never be
+        silently reused for another."""
+        fd, path = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        os.remove(path)
+        try:
+            l1 = state.Ledger(path, code_fingerprint="fp-A", account_fingerprint="acct-1", environment="BINGX_VST")
+            l1.close()
+            with self.assertRaises(state.VersionMismatch):
+                state.Ledger(path, code_fingerprint="fp-A", account_fingerprint="acct-DIFFERENT", environment="BINGX_VST")
+        finally:
+            for suffix in ("", "-wal", "-shm"):
+                if os.path.exists(path + suffix):
+                    os.remove(path + suffix)
+
+    def test_reopening_with_different_environment_rejected(self):
+        fd, path = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        os.remove(path)
+        try:
+            l1 = state.Ledger(path, code_fingerprint="fp-A", account_fingerprint="acct-1", environment="BINGX_VST")
+            l1.close()
+            with self.assertRaises(state.VersionMismatch):
+                state.Ledger(path, code_fingerprint="fp-A", account_fingerprint="acct-1", environment="BINGX_LIVE")
+        finally:
+            for suffix in ("", "-wal", "-shm"):
+                if os.path.exists(path + suffix):
+                    os.remove(path + suffix)
+
+
+class TestLedgerTransitionsRestricted(unittest.TestCase):
+    """PR #5 blocker 5 regression: lifecycle transitions were previously
+    unconstrained - any mark_*() could fire from any state."""
+
+    def test_mark_sent_twice_rejected(self):
+        with TempLedger() as ledger:
+            ledger.record_intent("local-1", symbol="BTC-USDT", side="BUY", position_side="LONG",
+                                  order_type="MARKET", quantity=0.01)
+            ledger.mark_sent("local-1")
+            with self.assertRaises(state.InvalidTransition):
+                ledger.mark_sent("local-1")
+
+    def test_mark_acked_without_mark_sent_rejected(self):
+        with TempLedger() as ledger:
+            ledger.record_intent("local-1", symbol="BTC-USDT", side="BUY", position_side="LONG",
+                                  order_type="MARKET", quantity=0.01)
+            with self.assertRaises(state.InvalidTransition):
+                ledger.mark_acked("local-1", order_id="1", status="NEW")
+
+    def test_mark_reconciled_from_acked_rejected(self):
+        """ACKED is terminal for the ledger's own purposes - reconciliation
+        only applies to genuinely UNKNOWN rows."""
+        with TempLedger() as ledger:
+            ledger.record_intent("local-1", symbol="BTC-USDT", side="BUY", position_side="LONG",
+                                  order_type="MARKET", quantity=0.01)
+            ledger.mark_sent("local-1")
+            ledger.mark_acked("local-1", order_id="1", status="NEW")
+            with self.assertRaises(state.InvalidTransition):
+                ledger.mark_reconciled("local-1", order_id="1", status="NEW", evidence="test")
+
+    def test_mark_unknown_twice_rejected(self):
+        with TempLedger() as ledger:
+            ledger.record_intent("local-1", symbol="BTC-USDT", side="BUY", position_side="LONG",
+                                  order_type="MARKET", quantity=0.01)
+            ledger.mark_sent("local-1")
+            ledger.mark_unknown("local-1")
+            with self.assertRaises(state.InvalidTransition):
+                ledger.mark_unknown("local-1")
+
+
+class TestMarkReconciledRequiresEvidence(unittest.TestCase):
+    """PR #5 blocker 5 regression: mark_reconciled previously accepted no
+    evidence at all - a bare status flip with no citation."""
+
+    def test_reconciled_with_no_evidence_kwarg_rejected(self):
+        with TempLedger() as ledger:
+            ledger.record_intent("local-1", symbol="BTC-USDT", side="BUY", position_side="LONG",
+                                  order_type="MARKET", quantity=0.01)
+            ledger.mark_sent("local-1")
+            ledger.mark_unknown("local-1")
+            with self.assertRaises(TypeError):
+                ledger.mark_reconciled("local-1", order_id="1", status="NEW")  # evidence is required, no default
+
+    def test_reconciled_with_empty_evidence_string_rejected(self):
+        with TempLedger() as ledger:
+            ledger.record_intent("local-1", symbol="BTC-USDT", side="BUY", position_side="LONG",
+                                  order_type="MARKET", quantity=0.01)
+            ledger.mark_sent("local-1")
+            ledger.mark_unknown("local-1")
+            with self.assertRaises(ValueError):
+                ledger.mark_reconciled("local-1", order_id="1", status="NEW", evidence="")
+
+    def test_reconciled_with_no_order_and_generic_evidence_rejected(self):
+        """No order_id/status AND a non-sentinel evidence string is
+        refused - only the explicit NO_ORDER_EVIDENCE sentinel may pair
+        with "nothing was found"."""
+        with TempLedger() as ledger:
+            ledger.record_intent("local-1", symbol="BTC-USDT", side="BUY", position_side="LONG",
+                                  order_type="MARKET", quantity=0.01)
+            ledger.mark_sent("local-1")
+            ledger.mark_unknown("local-1")
+            with self.assertRaises(ValueError):
+                ledger.mark_reconciled("local-1", evidence="I just felt like it")
+
+    def test_reconciled_with_no_order_confirmed_absent_sentinel_accepted(self):
+        with TempLedger() as ledger:
+            ledger.record_intent("local-1", symbol="BTC-USDT", side="BUY", position_side="LONG",
+                                  order_type="MARKET", quantity=0.01)
+            ledger.mark_sent("local-1")
+            ledger.mark_unknown("local-1")
+            ledger.mark_reconciled("local-1", evidence=state.NO_ORDER_EVIDENCE, note="account audit found nothing")
+            self.assertEqual(ledger.get("local-1")["lifecycle"], state.LIFECYCLE_RECONCILED)
 
     def test_alert_dedup_by_id(self):
         with TempLedger() as ledger:
@@ -129,6 +247,9 @@ class TestRiskSizing(unittest.TestCase):
     def test_reward_risk_sufficient_passes(self):
         risk.check_reward_risk(entry_price=100.0, stop_price=99.0, target_price=102.0, min_ratio=1.0)  # must not raise
 
+    def test_reward_risk_short_direction_sufficient_passes(self):
+        risk.check_reward_risk(entry_price=100.0, stop_price=101.0, target_price=98.0, min_ratio=1.0)  # must not raise
+
     def test_spread_too_wide_rejected(self):
         with self.assertRaises(risk.RiskRejected):
             risk.check_spread(bid=100.0, ask=100.5, max_spread_bps=10.0)
@@ -140,6 +261,50 @@ class TestRiskSizing(unittest.TestCase):
     def test_future_quote_rejected(self):
         with self.assertRaises(risk.RiskRejected):
             risk.check_quote_freshness(quote_ms=20000, now_ms=1000)
+
+    # --- PR #5 blocker 6 regressions ---
+
+    def test_reward_risk_target_on_same_side_as_stop_rejected(self):
+        """Exact PR #5 report: entry=100/stop=99 (stop below entry, an
+        implied LONG) with target=98 - also below entry, i.e. a LOSS
+        direction, not a profit target - previously passed because
+        abs(98-100)=2 > abs(100-99)=1 regardless of which side either
+        point fell on."""
+        with self.assertRaises(risk.RiskRejected) as ctx:
+            risk.check_reward_risk(entry_price=100.0, stop_price=99.0, target_price=98.0, min_ratio=1.0)
+        self.assertEqual(ctx.exception.reason_code, "TARGET_WRONG_SIDE_OF_ENTRY")
+
+    def test_reward_risk_short_direction_wrong_side_target_rejected(self):
+        with self.assertRaises(risk.RiskRejected) as ctx:
+            risk.check_reward_risk(entry_price=100.0, stop_price=101.0, target_price=102.0, min_ratio=1.0)
+        self.assertEqual(ctx.exception.reason_code, "TARGET_WRONG_SIDE_OF_ENTRY")
+
+    def test_size_position_rejects_nan_equity(self):
+        """NaN fails every magnitude comparison in IEEE 754, so
+        `equity <= 0` alone previously let a NaN equity silently through
+        instead of being rejected."""
+        with self.assertRaises(risk.RiskRejected) as ctx:
+            risk.size_position(entry_price=100.0, stop_price=99.0, equity=float("nan"), available=1000.0,
+                                step_size=0.001, min_qty=0.001, min_notional=5.0)
+        self.assertEqual(ctx.exception.reason_code, "NON_FINITE_INPUT")
+
+    def test_size_position_rejects_infinite_entry_price(self):
+        with self.assertRaises(risk.RiskRejected) as ctx:
+            risk.size_position(entry_price=float("inf"), stop_price=99.0, equity=1000.0, available=1000.0,
+                                step_size=0.001, min_qty=0.001, min_notional=5.0)
+        self.assertEqual(ctx.exception.reason_code, "NON_FINITE_INPUT")
+
+    def test_check_reward_risk_rejects_nan_target(self):
+        with self.assertRaises(risk.RiskRejected) as ctx:
+            risk.check_reward_risk(entry_price=100.0, stop_price=99.0, target_price=float("nan"), min_ratio=1.0)
+        self.assertEqual(ctx.exception.reason_code, "NON_FINITE_INPUT")
+
+    def test_check_spread_rejects_nan_bid(self):
+        """NaN bid previously slipped through `bid <= 0` (always False for
+        NaN) straight into a NaN-poisoned spread_bps computation."""
+        with self.assertRaises(risk.RiskRejected) as ctx:
+            risk.check_spread(bid=float("nan"), ask=100.0)
+        self.assertEqual(ctx.exception.reason_code, "NON_FINITE_INPUT")
 
 
 class _TimeoutThenFoundClient:
@@ -191,7 +356,7 @@ class TestTimeoutRequiresReconciliationNotBlindResend(unittest.TestCase):
             open_orders = adapter.open_orders("BTC-USDT")
             self.assertEqual(len(open_orders), 1)
             ledger.mark_reconciled("local-1", order_id=open_orders[0].order_id, status=open_orders[0].status,
-                                    note="found via open_orders reconciliation")
+                                    evidence="found via open_orders reconciliation", note="manual test-driven reconciliation")
             self.assertEqual(ledger.unresolved("BTC-USDT"), [])
             self.assertEqual(ledger.get("local-1")["order_id"], "999")
 

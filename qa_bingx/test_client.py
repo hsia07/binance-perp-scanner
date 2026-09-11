@@ -46,6 +46,48 @@ class TestOriginSafety(unittest.TestCase):
     def test_case_insensitive_vst_check_still_matches_real_domain(self):
         assert_vst_origin("https://OPEN-API-VST.bingx.com")  # must not raise
 
+    # --- PR #5 blocker 1 regression tests: substring "vst" anywhere in
+    # the origin is not the same as the origin BEING the VST domain. ---
+
+    def test_refuses_origin_containing_vst_only_in_query_string(self):
+        """Reproduces the exact PR #5 blocker 1 report: a host that is
+        NOT BingX's domain at all, but happens to contain the substring
+        "vst" in its query string, must still be refused."""
+        with self.assertRaises(ValueError):
+            assert_vst_origin("https://example.invalid/?vst")
+
+    def test_refuses_origin_containing_vst_only_in_path(self):
+        with self.assertRaises(ValueError):
+            assert_vst_origin("https://example.invalid/vst")
+
+    def test_refuses_vst_domain_with_extra_path(self):
+        with self.assertRaises(ValueError):
+            assert_vst_origin("https://open-api-vst.bingx.com/evil")
+
+    def test_refuses_vst_domain_with_extra_query(self):
+        with self.assertRaises(ValueError):
+            assert_vst_origin("https://open-api-vst.bingx.com?x=1")
+
+    def test_refuses_userinfo_smuggled_host(self):
+        """A "real-looking" netloc that embeds credentials before an
+        attacker-controlled host - urlsplit treats everything before '@'
+        as userinfo, so a naive substring/host check could be fooled by
+        this shape even though it never reaches BingX at all."""
+        with self.assertRaises(ValueError):
+            assert_vst_origin("https://open-api-vst.bingx.com@evil.invalid")
+
+    def test_origin_revalidated_at_request_boundary_not_just_construction(self):
+        """PR #5 blocker 1 explicitly requires revalidation "before every
+        request send", not just at __init__ time. Simulates self.origin
+        being mutated after construction and proves request() itself
+        refuses to use it, before any transport call is made."""
+        transport = FakeTransport([])
+        c = BingXVstClient(creds(), enable_orders=False, transport=transport, clock=clock_seq(1000))
+        c.origin = "https://example.invalid/?vst"  # simulate post-construction tampering
+        with self.assertRaises(ValueError):
+            c.request("GET", "/openApi/swap/v2/server/time", signed=False)
+        self.assertEqual(transport.calls, [])  # must never have reached the transport
+
 
 class TestOrdersLock(unittest.TestCase):
     def test_rejects_non_boolean_enable_orders(self):

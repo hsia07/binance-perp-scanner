@@ -1,0 +1,20 @@
+name: Isolated BingX adapter checks
+on:
+  pull_request:
+    paths:
+      - 'exchange_core/**'
+      - 'bingx_execution/**'
+      - 'qa_bingx/**'
+      - '.github/workflows/qa_bingx.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Offline runtime tests (no network, no credentials)
+        run: python -m unittest discover -s qa_bingx -v

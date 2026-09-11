@@ -97,7 +97,7 @@ import json
 import re
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 
@@ -156,13 +156,33 @@ def valid_order_id(order_id):
 
 
 def assert_vst_origin(origin: str) -> None:
-    """Refuses anything that isn't the VST demo domain - carried forward
-    unchanged from bingx-vst-client.js's own safety design, not weakened
-    for this new adapter."""
-    if "vst" not in origin.lower():
+    """Refuses anything that is not EXACTLY the VST demo origin.
+
+    External review (PR #5 blocker 1) found the prior version only checked
+    for the substring "vst" anywhere in the string, which a value like
+    "https://example.invalid/?vst" satisfies while pointing nowhere near
+    BingX. This version parses the origin and requires an exact
+    scheme+host match against the constant VST_ORIGIN (case-insensitive,
+    per URI scheme/host rules only - never for the substring "vst"), with
+    no extra path, query, fragment, or embedded userinfo (a "@" in the
+    host component, which browsers/urllib would otherwise treat as
+    credentials preceding the real host)."""
+    parsed = urlsplit(origin)
+    canonical = urlsplit(VST_ORIGIN)
+    normalized_scheme_host = f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
+    canonical_scheme_host = f"{canonical.scheme.lower()}://{canonical.netloc.lower()}"
+    is_exact_match = (
+        normalized_scheme_host == canonical_scheme_host
+        and "@" not in parsed.netloc
+        and parsed.path in ("", "/")
+        and not parsed.query
+        and not parsed.fragment
+    )
+    if not is_exact_match:
         raise ValueError(
-            f'REFUSING_NON_VST_ORIGIN: "{origin}" does not contain "vst". '
-            f"This client is hardcoded to refuse anything that isn't the VST demo domain."
+            f'REFUSING_NON_VST_ORIGIN: "{origin}" is not exactly the VST demo origin '
+            f'"{VST_ORIGIN}" (scheme+host must match exactly, no extra path/query/fragment/userinfo). '
+            f"This client is hardcoded to refuse anything else."
         )
 
 
@@ -250,6 +270,11 @@ class BingXVstClient:
             raise ExchangeError("TRANSPORT", unknown=True) from None
 
     def request(self, method, path, params=None, *, signed=True):
+        # Revalidated here, not just at __init__ time (PR #5 blocker 1):
+        # self.origin is a plain instance attribute, so anything that
+        # mutated it after construction (a bug, or a future subclass)
+        # must not be able to silently redirect signed requests elsewhere.
+        assert_vst_origin(self.origin)
         if method not in self._ALLOWED or path not in self._ALLOWED[method]:
             raise OrdersLocked("endpoint is outside the bingx execution allowlist")
         if not signed and path not in self._PUBLIC:

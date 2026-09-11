@@ -14,6 +14,8 @@ from .interface import (
     OrderRequest,
     OrderResult,
     SymbolRules,
+    TimestampedPrice,
+    TimestampedQuote,
 )
 from .errors import (
     ExchangeError,
@@ -24,5 +26,6 @@ from .errors import (
 
 __all__ = [
     "AccountSnapshot", "Capabilities", "ExchangeAdapter", "OrderRequest", "OrderResult", "SymbolRules",
+    "TimestampedPrice", "TimestampedQuote",
     "ExchangeError", "OrdersLocked", "UnknownResult", "UnsupportedCapability",
 ]

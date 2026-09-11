@@ -11,6 +11,7 @@ from typing import Optional, Tuple
 
 from exchange_core.interface import (
     AccountSnapshot, Capabilities, ExchangeAdapter, OrderRequest, OrderResult, SymbolRules,
+    TimestampedPrice, TimestampedQuote,
 )
 from exchange_core.errors import ExchangeError as NeutralExchangeError, OrdersLocked as NeutralOrdersLocked
 
@@ -27,12 +28,27 @@ BINGX_VST_CAPABILITIES = Capabilities(
     isolated_margin=True,                          # adjustMargin/positionMargin endpoint observed with real addResultCode=0
     cross_margin=False,                            # not exercised - left False
     reduce_only_flag=False,                        # real evidence shows hedge-mode BingX REJECTS reduceOnly outright - do not offer it
-    close_position_flag=False,                     # not confirmed as a distinct exchange-side flag (unlike Binance's closePosition=true) - closing is done via an opposite-side order instead
+    close_position_flag=False,                     # not confirmed as a distinct exchange-side flag (unlike Binance's closePosition=true) - closing is done via an opposite-side order instead; create_order() rejects request.close_position=True outright rather than silently sending an ordinary order (PR #5 blocker 4)
     stop_market_order=True,
     take_profit_market_order=True,
-    atomic_sl_tp_attach=True,                      # stopLoss/takeProfit JSON payload attached to entry order, verified 2026-07-04 per client.py's cited evidence
+    # PR #5 blocker 7 corrected a real mischaracterization here: the prior
+    # version set a single atomic_sl_tp_attach=True flag from evidence that
+    # only shows the create-order endpoint ACCEPTS a stopLoss/takeProfit
+    # parameter without erroring - that is not proof the exchange applies
+    # the protection atomically (no gap between fill and protection). Split
+    # into the two capabilities exchange_core.interface.Capabilities now
+    # defines; only the weaker one is evidenced.
+    sl_tp_attach_request_accepted=True,            # request-shape evidence only - see client.py's cited log cross-check
+    atomic_sl_tp_attach=False,                     # NOT independently verified - do not rely on this for real protection
     conditional_orders_are_separate_book=False,    # no evidence BingX VST splits algo vs regular order query/cancel the way Binance does
-    owned_client_order_id=False,                   # corrected finding this milestone - BingX assigns its own numeric orderId, does not accept a caller ID
+    # owned_client_order_id: PR #5 blocker 7 also corrected this one. The
+    # real evidence is that the OLD bingx-vst-client.js code never USED a
+    # caller-supplied client-order-id field - that shows the field was not
+    # exercised, not that BingX would reject one. Absence of use is not
+    # evidence of absence of support. Left False per this package's
+    # fail-closed default (nothing here relies on it), but the reason is
+    # "unverified", not "confirmed unsupported".
+    owned_client_order_id=False,
     order_query_by_client_id=False,
     user_data_stream=False,                        # not attempted this milestone
     partial_fill_reporting=False,                  # not confirmed from evidence gathered
@@ -101,6 +117,19 @@ class BingXVstAdapter(ExchangeAdapter):
     def capabilities(self) -> Capabilities:
         return BINGX_VST_CAPABILITIES
 
+    @property
+    def account_fingerprint(self) -> str:
+        """Used by bingx_execution.coordinator.Coordinator to verify it is
+        never pointed at a ledger belonging to a different account."""
+        return self._client.account_fingerprint
+
+    def _now_ms(self) -> int:
+        """Local wall-clock time of this observation - NOT necessarily an
+        exchange-supplied per-quote timestamp (see TimestampedPrice's own
+        docstring; BingX's premiumIndex/bookTicker response shape for a
+        per-quote timestamp field is unverified per client.py)."""
+        return int(round(self._client.clock()))
+
     def _translate_errors(self, fn, *args, **kwargs):
         try:
             return fn(*args, **kwargs)
@@ -126,19 +155,29 @@ class BingXVstAdapter(ExchangeAdapter):
             raise ValueError("unexpected balance response shape - refusing to guess equity")
         equity = float(bal_row.get("equity") or bal_row.get("balance") or 0)
         available = float(bal_row.get("availableMargin") or bal_row.get("available") or 0)
+        # PR #5 blocker 2: malformed/absent positions or open-orders data
+        # must be REJECTED, never quietly turned into an empty account -
+        # a caller that can't tell "verified empty" from "response was
+        # garbage" could act as if there is nothing to protect when there
+        # actually is.
         pos_rows = positions.get("data") if isinstance(positions, dict) else positions
         if not isinstance(pos_rows, list):
-            pos_rows = []
+            raise ValueError("unexpected positions response shape - refusing to treat as an empty position list")
         order_rows = orders.get("data") if isinstance(orders, dict) else orders
         if isinstance(order_rows, dict):
-            order_rows = order_rows.get("orders", [])
+            order_rows = order_rows.get("orders")
         if not isinstance(order_rows, list):
-            order_rows = []
+            raise ValueError("unexpected open_orders response shape - refusing to treat as an empty order list")
         return AccountSnapshot(
             observed_ms=after,
             equity=equity,
             available=available,
-            can_trade=True,  # not independently confirmed by a dedicated field this milestone - see report
+            # PR #5 blocker 2: no response field here has been confirmed to
+            # carry a real trade-permission flag - hardcoding True asserted
+            # a fact never actually established. None = genuinely unknown;
+            # a caller planning to risk real capital must treat None the
+            # same as "cannot trade", never as "assume yes".
+            can_trade=None,
             hedge_mode=None,  # not confirmed from an account-config-equivalent response this milestone
             positions=tuple(pos_rows),
             open_orders=tuple(order_rows),
@@ -167,19 +206,22 @@ class BingXVstAdapter(ExchangeAdapter):
         except KeyError as exc:
             raise ValueError(f"contracts response missing expected field: {exc}") from exc
 
-    def mark_price(self, symbol: str) -> float:
+    def mark_price(self, symbol: str) -> TimestampedPrice:
         body = self._translate_errors(self._client.premium_index, symbol)
         data = body.get("data") if isinstance(body, dict) else body
         if not isinstance(data, dict) or "markPrice" not in data:
             raise ValueError("unexpected premiumIndex response shape - refusing to guess mark price")
-        return float(data["markPrice"])
+        # PR #5 blocker 6: the neutral market-data interface previously
+        # returned a bare float with no timestamp at all, so a caller had
+        # no way to apply risk.check_quote_freshness() even in principle.
+        return TimestampedPrice(observed_ms=self._now_ms(), price=float(data["markPrice"]))
 
-    def best_bid_ask(self, symbol: str) -> Tuple[float, float]:
+    def best_bid_ask(self, symbol: str) -> TimestampedQuote:
         body = self._translate_errors(self._client.book_ticker, symbol)
         data = body.get("data") if isinstance(body, dict) else body
         if not isinstance(data, dict) or "bidPrice" not in data or "askPrice" not in data:
             raise ValueError("unexpected bookTicker response shape - refusing to guess bid/ask")
-        return float(data["bidPrice"]), float(data["askPrice"])
+        return TimestampedQuote(observed_ms=self._now_ms(), bid=float(data["bidPrice"]), ask=float(data["askPrice"]))
 
     def create_order(self, request: OrderRequest) -> OrderResult:
         if request.order_type not in ("MARKET", "LIMIT", "STOP_MARKET", "TAKE_PROFIT_MARKET"):
@@ -189,6 +231,20 @@ class BingXVstAdapter(ExchangeAdapter):
                 "reduce_only requested but BINGX_VST_CAPABILITIES.reduce_only_flag is False "
                 "(real evidence: hedge-mode BingX rejects reduceOnly outright) - "
                 "use an opposite-side order with the position's own positionSide instead"
+            )
+        if request.close_position:
+            # PR #5 blocker 4: the prior version silently ignored
+            # close_position=True and forwarded an ordinary opposite-side
+            # order - which is NOT the same thing (an ordinary order sized
+            # wrong, or racing a concurrent fill, can leave a residual
+            # position instead of closing it). BingX has no confirmed
+            # distinct close-the-whole-position semantics (see
+            # capabilities.close_position_flag), so this is refused
+            # outright rather than silently downgraded.
+            raise NeutralOrdersLocked(
+                "close_position requested but BINGX_VST_CAPABILITIES.close_position_flag is False - "
+                "BingX has no confirmed distinct close-position semantics; an ordinary opposite-side "
+                "order is NOT equivalent and would not guarantee the position is actually closed"
             )
         payload = {
             "side": request.side,
@@ -240,23 +296,51 @@ class BingXVstAdapter(ExchangeAdapter):
         )
 
     def cancel_order_by_id(self, symbol: str, order_id: str) -> OrderResult:
+        """PR #5 blocker 3: the prior version treated ANY non-raising
+        cancel response as proof of cancellation, upgrading UNKNOWN to
+        CANCELED purely because the call didn't throw - reproduced by an
+        offline `{"code": 0, "data": {}}` response, which carries no
+        order-status field at all. A non-raising response is not the same
+        as authoritative confirmation. This version only reports a
+        terminal status the cancel response itself actually contains; for
+        anything else, it queries the order directly afterward and reports
+        a terminal status ONLY if that query confirms one. Any other
+        outcome (query also inconclusive, order not found, order still
+        open) is reported as UNKNOWN - uncertainty is preserved, never
+        resolved by assumption."""
         body = self._translate_errors(self._client.cancel_order, symbol, order_id)
         status, filled_qty, avg_price = _extract_fill(body)
-        if status == "UNKNOWN":
-            status = "CANCELED"  # a successful (non-raising) cancel response with no fill data is the expected shape
-        return OrderResult(order_id=order_id, client_id="", status=status, filled_qty=filled_qty, avg_price=avg_price, native=body)
+        if status in ("CANCELED", "FILLED"):
+            return OrderResult(order_id=order_id, client_id="", status=status, filled_qty=filled_qty, avg_price=avg_price, native=body)
+        queried = self._translate_errors(self._client.query_order, symbol, order_id)
+        if queried is not None:
+            q_status, q_filled_qty, q_avg_price = _extract_fill(queried)
+            if q_status in ("CANCELED", "FILLED"):
+                return OrderResult(order_id=order_id, client_id="", status=q_status, filled_qty=q_filled_qty, avg_price=q_avg_price, native=queried)
+        # queried is None (BingX's "order not found") is itself ambiguous
+        # here - it could mean already-purged-after-cancel, or something
+        # else entirely - so it does NOT get treated as confirmed CANCELED.
+        return OrderResult(order_id=order_id, client_id="", status="UNKNOWN", filled_qty=filled_qty, avg_price=avg_price, native=body)
 
     def open_orders(self, symbol: str) -> Tuple[OrderResult, ...]:
         body = self._translate_errors(self._client.open_orders, symbol)
         rows = body.get("data") if isinstance(body, dict) else body
         if isinstance(rows, dict):
-            rows = rows.get("orders", [])
+            rows = rows.get("orders")
+        # PR #5 blocker 2: an unrecognized response shape (rows isn't a
+        # list at all) must be REJECTED, not silently treated as "no open
+        # orders" - a reconciliation pass relying on this to know whether
+        # a position/order exists must never be fooled by a malformed
+        # response into thinking the account is clear.
         if not isinstance(rows, list):
-            rows = []
+            raise ValueError("unexpected open_orders response shape - refusing to treat as an empty order list")
         results = []
         for row in rows:
             if not isinstance(row, dict) or "orderId" not in row:
-                continue
+                # Also blocker 2: a row that doesn't match the expected
+                # shape must not be silently dropped - a dropped row is a
+                # real open order this adapter failed to report on.
+                raise ValueError(f"unexpected open order row shape - refusing to silently drop it: {row!r}")
             status, filled_qty, avg_price = _extract_fill({"data": {"order": row}})
             results.append(OrderResult(order_id=str(row["orderId"]), client_id="", status=status, filled_qty=filled_qty, avg_price=avg_price, native=row))
         return tuple(results)

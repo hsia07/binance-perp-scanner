@@ -9,6 +9,7 @@ zero risk inputs reject rather than silently defaulting to zero risk.
 """
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_DOWN
+import math
 from typing import Optional
 
 
@@ -16,6 +17,18 @@ MAX_ESTIMATED_STOP_COST_FRACTION = 0.005   # of equity
 MAX_NOTIONAL_FRACTION_OF_EQUITY = 0.20
 MAX_NOTIONAL_FRACTION_OF_AVAILABLE = 0.80
 ASSUMED_ENTRY_SLIPPAGE_FRACTION = 0.002    # 0.2% of entry price, added to stop-distance cost estimate
+
+
+def _require_finite(**named_values) -> None:
+    """PR #5 blocker 6: `value <= 0` (and similar magnitude comparisons)
+    silently let NaN through, because EVERY comparison against NaN is
+    False in IEEE 754 - `float('nan') <= 0` is False, not True. A NaN
+    equity/price/quote therefore passed every existing guard unnoticed.
+    Call this FIRST, before any magnitude comparison, on every numeric
+    input this module accepts from a caller."""
+    bad = {name: value for name, value in named_values.items() if not math.isfinite(value)}
+    if bad:
+        raise RiskRejected("NON_FINITE_INPUT", bad)
 
 
 class RiskRejected(RuntimeError):
@@ -53,6 +66,7 @@ def size_position(
     DOWN to step_size - never rounded up to satisfy a minimum (per this
     project's standing rule: a minimum that can't be met without adding
     risk means REJECT, not "round up anyway")."""
+    _require_finite(equity=equity, available=available, entry_price=entry_price, stop_price=stop_price)
     if equity <= 0 or available <= 0:
         raise RiskRejected("EMPTY_OR_INVALID_ACCOUNT", {"equity": equity, "available": available})
     if entry_price <= 0 or stop_price <= 0:
@@ -99,16 +113,36 @@ def check_reward_risk(*, entry_price: float, stop_price: float, target_price: fl
     """Reward/risk computed on raw price distance only - fee/slippage
     netting (if desired) is the caller's responsibility using its own
     explicit cost assumptions, never silently folded in here."""
+    _require_finite(entry_price=entry_price, stop_price=stop_price, target_price=target_price)
     risk = abs(entry_price - stop_price)
     reward = abs(target_price - entry_price)
     if risk <= 0:
         raise RiskRejected("ZERO_STOP_DISTANCE")
+    # PR #5 blocker 6: the ratio alone can't tell a real profit target
+    # from one on the SAME side of entry as the stop - e.g.
+    # entry=100/stop=99 (stop below entry, i.e. an implied LONG) with
+    # target=98 (also below entry - a LOSS direction, not a profit
+    # target) previously passed outright, since abs(98-100)=2 exceeds
+    # abs(100-99)=1 regardless of which side either point is on.
+    # Direction is inferred from which side of entry the stop sits on
+    # (risk > 0 already established above, so entry != stop_price here).
+    if stop_price < entry_price:   # stop protects against a fall -> implied LONG -> target must be a rise
+        if target_price <= entry_price:
+            raise RiskRejected("TARGET_WRONG_SIDE_OF_ENTRY", {
+                "direction": "LONG", "entry_price": entry_price, "stop_price": stop_price, "target_price": target_price,
+            })
+    else:                            # stop_price > entry_price -> implied SHORT -> target must be a fall
+        if target_price >= entry_price:
+            raise RiskRejected("TARGET_WRONG_SIDE_OF_ENTRY", {
+                "direction": "SHORT", "entry_price": entry_price, "stop_price": stop_price, "target_price": target_price,
+            })
     ratio = reward / risk
     if ratio <= min_ratio:
         raise RiskRejected("REWARD_RISK_TOO_LOW", {"ratio": ratio, "min_ratio": min_ratio})
 
 
 def check_spread(*, bid: float, ask: float, max_spread_bps: float = 10.0) -> None:
+    _require_finite(bid=bid, ask=ask)
     if bid <= 0 or ask <= 0 or bid > ask:
         raise RiskRejected("INVALID_QUOTE", {"bid": bid, "ask": ask})
     mid = (bid + ask) / 2
@@ -118,6 +152,7 @@ def check_spread(*, bid: float, ask: float, max_spread_bps: float = 10.0) -> Non
 
 
 def check_quote_freshness(*, quote_ms: int, now_ms: int, max_age_ms: int = 10_000) -> None:
+    _require_finite(quote_ms=quote_ms, now_ms=now_ms)
     age = now_ms - quote_ms
     if age < 0:
         raise RiskRejected("QUOTE_FROM_THE_FUTURE", {"quote_ms": quote_ms, "now_ms": now_ms})

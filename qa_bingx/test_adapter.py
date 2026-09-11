@@ -56,7 +56,15 @@ class TestCapabilityDefaults(unittest.TestCase):
         self.assertTrue(c.hedge_mode)
         self.assertTrue(c.stop_market_order)
         self.assertTrue(c.take_profit_market_order)
-        self.assertTrue(c.atomic_sl_tp_attach)
+
+    def test_sl_tp_request_acceptance_and_atomicity_are_not_conflated(self):
+        """PR #5 blocker 7 regression: accepting a stopLoss/takeProfit
+        request parameter is NOT evidence of atomic execution-side
+        protection. The two must be separate flags, and only the weaker,
+        actually-evidenced one may be True."""
+        c = BINGX_VST_CAPABILITIES
+        self.assertTrue(c.sl_tp_attach_request_accepted)
+        self.assertFalse(c.atomic_sl_tp_attach)
 
 
 class TestReduceOnlyRejected(unittest.TestCase):
@@ -164,6 +172,139 @@ class TestSnapshotDefensiveParsing(unittest.TestCase):
         self.assertEqual(snap.equity, 119.5)
         self.assertEqual(snap.available, 95.2)
         self.assertIsNone(snap.hedge_mode)  # honestly unconfirmed, never guessed True/False
+        self.assertIsNone(snap.can_trade)   # PR #5 blocker 2: never hardcoded True
+
+    def test_malformed_positions_shape_raises_rather_than_empty(self):
+        """PR #5 blocker 2 regression: a positions response that isn't a
+        list must be rejected, never silently treated as 'no positions'."""
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"equity": "100", "availableMargin": "80"}}},
+            positions={"data": {"unexpected": "shape"}},
+            open_orders={"data": []},
+        )
+        adapter = BingXVstAdapter(low)
+        with self.assertRaises(ValueError):
+            adapter.account_snapshot()
+
+    def test_malformed_open_orders_shape_raises_rather_than_empty(self):
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"equity": "100", "availableMargin": "80"}}},
+            positions={"data": []},
+            open_orders={"data": "not-a-list-or-dict-of-orders"},
+        )
+        adapter = BingXVstAdapter(low)
+        with self.assertRaises(ValueError):
+            adapter.account_snapshot()
+
+    def test_positions_present_and_well_formed_round_trips(self):
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"equity": "100", "availableMargin": "80"}}},
+            positions={"data": [{"symbol": "BTC-USDT", "positionAmt": "0.5"}]},
+            open_orders={"data": []},
+        )
+        adapter = BingXVstAdapter(low)
+        snap = adapter.account_snapshot()
+        self.assertEqual(len(snap.positions), 1)
+
+
+class TestOpenOrdersDefensiveParsing(unittest.TestCase):
+    def test_malformed_rows_shape_raises_rather_than_empty(self):
+        low = FakeLowLevelClient(open_orders={"data": "not-a-list"})
+        adapter = BingXVstAdapter(low)
+        with self.assertRaises(ValueError):
+            adapter.open_orders("BTC-USDT")
+
+    def test_malformed_row_raises_rather_than_silently_dropped(self):
+        """PR #5 blocker 2 regression: a row missing 'orderId' must not be
+        silently skipped - that would hide a real open order."""
+        low = FakeLowLevelClient(open_orders={"data": [{"symbol": "BTC-USDT", "status": "NEW"}]})
+        adapter = BingXVstAdapter(low)
+        with self.assertRaises(ValueError):
+            adapter.open_orders("BTC-USDT")
+
+    def test_well_formed_rows_round_trip(self):
+        low = FakeLowLevelClient(open_orders={"data": [{"orderId": 42, "status": "NEW", "executedQty": "0"}]})
+        adapter = BingXVstAdapter(low)
+        results = adapter.open_orders("BTC-USDT")
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].order_id, "42")
+
+
+class TestClosePositionCapabilityEnforced(unittest.TestCase):
+    def test_close_position_rejected_before_any_network_call(self):
+        """PR #5 blocker 4 regression: close_position=True must never be
+        silently downgraded to an ordinary opposite-side order."""
+        low = FakeLowLevelClient()
+        adapter = BingXVstAdapter(low)
+        req = OrderRequest(
+            symbol="BTC-USDT", side="SELL", position_side="LONG", order_type="MARKET",
+            quantity=1.0, client_id="local-1", close_position=True,
+        )
+        with self.assertRaises(NeutralOrdersLocked):
+            adapter.create_order(req)
+        self.assertEqual(low.calls, [])  # must fail BEFORE touching the client at all
+
+
+class TestCancelOrderRequiresAuthoritativeConfirmation(unittest.TestCase):
+    """PR #5 blocker 3 regressions: a non-raising cancel response is not
+    proof of cancellation. Only a terminal status - from the cancel
+    response itself, or from a follow-up query - may be reported;
+    everything else stays UNKNOWN."""
+
+    def test_ambiguous_cancel_response_with_no_query_confirmation_stays_unknown(self):
+        """Reproduces the exact PR #5 report: {"code": 0, "data": {}} from
+        the cancel call, and the follow-up query also finds nothing
+        terminal (order not found - itself ambiguous)."""
+        low = FakeLowLevelClient(cancel_order={"code": 0, "data": {}}, query_order=None)
+        adapter = BingXVstAdapter(low)
+        result = adapter.cancel_order_by_id("BTC-USDT", "123")
+        self.assertEqual(result.status, "UNKNOWN")
+
+    def test_cancel_response_with_explicit_canceled_status_accepted(self):
+        low = FakeLowLevelClient(cancel_order={"data": {"order": {"orderId": 123, "status": "CANCELED"}}})
+        adapter = BingXVstAdapter(low)
+        result = adapter.cancel_order_by_id("BTC-USDT", "123")
+        self.assertEqual(result.status, "CANCELED")
+
+    def test_ambiguous_cancel_confirmed_canceled_by_followup_query(self):
+        low = FakeLowLevelClient(
+            cancel_order={"code": 0, "data": {}},
+            query_order={"data": {"order": {"orderId": 123, "status": "CANCELED"}}},
+        )
+        adapter = BingXVstAdapter(low)
+        result = adapter.cancel_order_by_id("BTC-USDT", "123")
+        self.assertEqual(result.status, "CANCELED")
+
+    def test_ambiguous_cancel_with_still_open_followup_query_stays_unknown(self):
+        """The order is confirmed to still exist and NOT be terminal -
+        cancel plainly didn't take effect (yet); must not be reported as
+        CANCELED just because the original cancel call didn't raise."""
+        low = FakeLowLevelClient(
+            cancel_order={"code": 0, "data": {}},
+            query_order={"data": {"order": {"orderId": 123, "status": "NEW"}}},
+        )
+        adapter = BingXVstAdapter(low)
+        result = adapter.cancel_order_by_id("BTC-USDT", "123")
+        self.assertEqual(result.status, "UNKNOWN")
+
+
+class TestTimestampedMarketData(unittest.TestCase):
+    def test_mark_price_carries_observed_ms(self):
+        low = FakeLowLevelClient(premium_index={"data": {"markPrice": "50000.5"}}, clock=lambda: 12345)
+        adapter = BingXVstAdapter(low)
+        result = adapter.mark_price("BTC-USDT")
+        self.assertEqual(result.price, 50000.5)
+        self.assertEqual(result.observed_ms, 12345)
+
+    def test_best_bid_ask_carries_observed_ms(self):
+        low = FakeLowLevelClient(book_ticker={"data": {"bidPrice": "100", "askPrice": "100.1"}}, clock=lambda: 6789)
+        adapter = BingXVstAdapter(low)
+        result = adapter.best_bid_ask("BTC-USDT")
+        self.assertEqual((result.bid, result.ask), (100.0, 100.1))
+        self.assertEqual(result.observed_ms, 6789)
 
 
 class TestRealAdapterConstructsOverFakeTransport(unittest.TestCase):

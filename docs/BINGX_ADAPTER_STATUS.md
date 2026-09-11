@@ -1,4 +1,4 @@
-# BingX 執行層 — 現況與證據分級 v0.1
+# BingX 執行層 — 現況與證據分級 v0.2
 
 本文件描述 `exchange_core/` + `bingx_execution/` 這組新程式碼,是 [PR #4](https://github.com/hsia07/binance-perp-scanner/pull/4)(`codex/paper-trading-core`,Binance Demo 專用)之後,針對「實際交易所改為 BingX」這個更正而新開的分支 `codex/bingx-adapter-core`。**`codex/paper-trading-core` 本身完全未修改**,`trading_core/`(純模擬引擎,不接觸任何交易所)在本分支原樣保留、可直接重用。
 
@@ -35,14 +35,31 @@
 
 **重要澄清**:這份 log 的時間範圍(2026-06-20~23)早於 `bingx-vst-client.js` 檔案本身最後修改時間(2026-07-04)——代表這份證據對應的是**當時較早版本**的程式行為,雖然簽名/端點核心邏輯與現在讀到的檔案一致(檔案內部註解顯示同一套端點從 2026-06-21 持續驗證到 2026-07-04),但不是「現在這個確切檔案版本」的直接執行證據。
 
+## 第二位獨立審查者(ChatGPT/Codex, PR #5)與本輪回應
+
+2026-09-10,使用者請另一位獨立審查者(ChatGPT/Codex)在不修改程式、不解除鎖定、不重跑正式環境的前提下,獨立重跑本分支當時 commit `1b47373`(57 項離線測試)並用離線假 client 額外探測,於 [PR #5](https://github.com/hsia07/binance-perp-scanner/pull/5) 提出 7 項「Review blockers」。該審查者明確聲明:**它拿不到、也無法獨立驗證本文件所引用的 `bingx-vst-test` 真實去識別化紀錄**——這份文件先前的證據分級是單向的(只有這個分支的作者查證過那份紀錄),第二位審查者的角度更保守,只信任「靜態程式碼實際會怎麼構造請求」與它自己重跑測試/假 client 探測到的行為,這點如實記錄於此,不代表那份紀錄本身失去效力,只代表它未被交叉驗證。
+
+7 項全數已修正,並各自補上「修正前必定失敗、修正後必定通過」的回歸測試(commit 待補,見本文件版本履歷):
+
+| # | 問題 | 修正 |
+|---|---|---|
+| 1 | `assert_vst_origin` 只檢查字串是否含有 "vst" 子字串,`https://example.invalid/?vst` 也會通過;且只在建構時檢查一次 | 改為解析 URL、要求 scheme+host **完全**等於常數 `VST_ORIGIN`(不得有額外 path/query/fragment/userinfo),並在 `client.py::request()` 每次送出前重新檢查一次,不只信任建構時的狀態 |
+| 2 | `account_snapshot`/`open_orders` 把無法辨識的回應形狀靜默轉成空 list,且 `can_trade` 寫死 `True` | 無法辨識的形狀一律 `raise ValueError`,不再假裝「空倉」;`can_trade` 改為 `Optional[bool]`,查無實據時明確回傳 `None`,呼叫端必須把 `None` 當作「不能交易」處理 |
+| 3 | `cancel_order_by_id` 只要取消呼叫沒有拋例外就直接判定 `CANCELED`(離線 `{"code":0,"data":{}}` 就能重現) | 只有取消回應本身或事後的 `query_order` 查詢**明確**回傳終結狀態時才回報該狀態,其餘一律維持 `UNKNOWN` |
+| 4 | `create_order` 完全忽略 `request.close_position=True`,靜默轉發成普通反向單 | 呼叫前檢查 `capabilities.close_position_flag`(目前為 `False`),不支援就直接 `raise`,絕不送出任何請求 |
+| 5 | 帳本有 `unresolved()` 但沒人真的檢查它;`mark_reconciled` 不需要任何證據;對帳可能誤認第一筆同標的掛單 | 新增 `bingx_execution/coordinator.py::Coordinator`:`submit()` 送單前一定先查 `unresolved(symbol)`,鎖住就直接拒絕、零副作用;`Ledger.mark_reconciled` 現在**強制**要求非空 `evidence` 字串;`reconcile_unknown()` 用 side/positionSide/quantity 比對 `open_orders()`,零筆或多筆相符都視為 `AmbiguousReconciliation`,絕不猜測挑第一筆;`Coordinator` 建構時驗證 adapter 的 `account_fingerprint`/`environment` 與 `Ledger` 綁定一致(`Ledger` 本身現在也把這兩個欄位寫進 meta,重開檔案時不符就拒絕) |
+| 6 | 風控數值比較(`<= 0` 等)對 NaN 一律回傳 `False`,NaN 會靜默通過;reward/risk 檢查只看距離比值,不看方向,entry=100/stop=99/target=98 這種「target 與 stop 同側」的情況會通過 | 新增 `_require_finite()`,`size_position`/`check_reward_risk`/`check_spread`/`check_quote_freshness` 一律先擋非有限值;`check_reward_risk` 依 stop 相對 entry 的方向推斷多空,target 必須在正確的獲利方向,否則 `TARGET_WRONG_SIDE_OF_ENTRY`;`mark_price`/`best_bid_ask` 改回傳 `TimestampedPrice`/`TimestampedQuote`(帶 `observed_ms`),讓 `check_quote_freshness` 真的有東西可以檢查 |
+| 7 | `owned_client_order_id=False` 的理由寫成「BingX 不接受」,但證據只顯示舊版程式**沒有使用**過這個欄位;`atomic_sl_tp_attach=True` 的理由只是「請求參數被接受」,不是「保護真的是原子的」 | `Capabilities` 新增 `sl_tp_attach_request_accepted`(對應「請求參數被接受」這個較弱的、有證據的宣稱),`atomic_sl_tp_attach` 改回 `False`(未驗證);`owned_client_order_id` 的註解改為「未使用不等於不支援」,維持 `False` 是 fail-closed 預設,不是「已證實不支援」的宣稱 |
+
 ## 已實作(本分支,非只有設計)
 
 - `exchange_core/`:交易所中立介面(`ExchangeAdapter` ABC、`Capabilities`、`OrderRequest`/`OrderResult`/`AccountSnapshot`/`SymbolRules`、`exchange_core.errors` 中立錯誤分類)。
 - `bingx_execution/client.py`:BingX VST 低階簽名 REST client——VST 網域拒絕、端點白名單、時鐘同步、字母序簽名、無 recvWindow。
 - `bingx_execution/adapter.py`:把 client 橋接到中立介面,能力宣告(`BINGX_VST_CAPABILITIES`)嚴格對齊上表證據,未驗證能力一律 `False` 並在呼叫時明確拒絕(`NeutralOrdersLocked`/`ValueError`),不猜測回應欄位形狀(找不到預期欄位就回 `UNKNOWN` 或直接 raise,不編造)。
-- `bingx_execution/state.py`:SQLite 意圖帳本——意圖先落盤才能發送、逾時進 `UNKNOWN` 並鎖住該 symbol 直到人工核對、code_fingerprint 不符拒絕沿用舊帳本。
-- `bingx_execution/risk.py`:下單前風控——止損距離反推倉位(向下取整,不為湊最小量加風險)、單筆止損成本上限 0.5%、名目上限 equity 20%/available 80%、價差/報價新鮮度檢查。數字沿用 Binance 草稿文件已寫定的保守值,邏輯依 BingX 自己的 `symbol_rules()` 重算,不是照抄 Binance 的計算路徑。
-- 57 項離線測試(`qa_bingx/`,純標準庫 `unittest`,零網路呼叫,Windows 可跑),含 3 個真正的故障情境測試:create_order 逾時→標記 UNKNOWN→鎖住該 symbol→之後靠 `open_orders()` 查到真實掛單才能人工核對解鎖(不自動重送);重複送單防呆(靠 ledger 的 `unresolved()` 檢查,不是靠交易所端保證);未知回應形狀時 fail-closed 而非崩潰或亂猜。
+- `bingx_execution/state.py`:SQLite 意圖帳本——意圖先落盤才能發送、逾時進 `UNKNOWN` 並鎖住該 symbol 直到人工核對、code_fingerprint/account_fingerprint/environment 三者任一不符都拒絕沿用舊帳本、生命週期轉換限制在一個固定的狀態機內(`InvalidTransition`)、`mark_reconciled` 強制要求證據字串。
+- `bingx_execution/coordinator.py`(PR #5 blocker 5 新增):真正接線的送單協調器——`submit()` 送單前檢查 `unresolved(symbol)` 並在鎖住時零副作用拒絕;`reconcile_unknown()` 用 side/positionSide/quantity 比對 `open_orders()`,零筆或多筆相符一律 `AmbiguousReconciliation`,絕不猜測;建構時驗證 adapter 與 ledger 的 account/environment 綁定一致。
+- `bingx_execution/risk.py`:下單前風控——止損距離反推倉位(向下取整,不為湊最小量加風險)、單筆止損成本上限 0.5%、名目上限 equity 20%/available 80%、價差/報價新鮮度檢查、非有限值(NaN/inf)一律拒絕、reward/risk 檢查方向感知(target 必須在止損的反方向)。數字沿用 Binance 草稿文件已寫定的保守值,邏輯依 BingX 自己的 `symbol_rules()` 重算,不是照抄 Binance 的計算路徑。
+- 107 項離線測試(`qa_bingx/`,純標準庫 `unittest`,零網路呼叫,Windows 可跑,CI 見 `.github/workflows/qa_bingx.yml`),含故障情境測試:create_order 逾時→標記 UNKNOWN→鎖住該 symbol→之後靠 `open_orders()` 查到真實掛單才能人工核對解鎖(不自動重送);重複送單防呆(靠 coordinator 的 `unresolved()` 強制檢查,不是靠交易所端保證);未知回應形狀時 fail-closed 而非崩潰或亂猜;PR #5 七項 blocker 各自的「修正前必失敗、修正後通過」回歸測試(已對 commit `1b47373` 實測驗證過失敗,見本文件版本履歷)。
 
 ## 本輪修正的一個真實錯誤(過程揭露,不是事後包裝)
 
@@ -61,7 +78,9 @@
 
 ## 尚未開始(誠實列出,不是忘記)
 
-- `execution_lab/controller.py` 等級的完整狀態機(reconciliation gate、SL/TP 掛單後的確認流程、部分成交/撤單競態的完整處理)——本輪只做到 `state.py` 的意圖帳本 + risk 檢查這一層,**尚未串成完整的下單→保護→平倉→清理流程**。
+- `execution_lab/controller.py` 等級的完整狀態機(SL/TP 掛單後的確認流程、部分成交/撤單競態的完整處理、重啟後的完整對帳流程)——`coordinator.py` 只做到「送單 + 鎖 symbol + 證據式對帳」這一層,**尚未串成完整的下單→保護→平倉→清理→重啟恢復流程**。
 - BingX 版的 `feed.py`(串接 `trading_core.models.Market`)。
+- 策略接線(重用既有的 breakout-retest 策略函式)。
+- 完整離線生命週期測試(signal→風控→下單→部分成交→SL/TP→平倉→重啟對帳)與故障注入測試(逾時/重複事件/止損拒絕/斷線/精度錯誤/未知持倉)。
 - 對應 `TESTNET_EXECUTION_GUIDE.md` 等級的完整操作文件(本檔案是現況/證據記錄,不是操作手冊)。
 - 任何真實或模擬的線上連線驗證——明確排除在本次授權之外。

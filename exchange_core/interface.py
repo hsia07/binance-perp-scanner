@@ -32,7 +32,17 @@ class Capabilities:
     close_position_flag: bool = False          # exchange supports "close the whole position" semantics distinct from reduce-only
     stop_market_order: bool = False
     take_profit_market_order: bool = False
-    atomic_sl_tp_attach: bool = False          # exchange can attach SL/TP to an entry order atomically at fill time
+    # sl_tp_attach_request_accepted vs atomic_sl_tp_attach are deliberately
+    # separate, differently-strong claims - conflating them was a real
+    # mistake caught in external review (see docs/BINGX_ADAPTER_STATUS.md).
+    # "request accepted" only means the create-order endpoint does not
+    # reject a stopLoss/takeProfit parameter attached to an entry order.
+    # "atomic attach" means there is actual evidence of no unprotected
+    # window between fill and SL/TP becoming active - a caller needing
+    # genuine atomic protection must check atomic_sl_tp_attach, never
+    # infer it from sl_tp_attach_request_accepted alone.
+    sl_tp_attach_request_accepted: bool = False
+    atomic_sl_tp_attach: bool = False
     conditional_orders_are_separate_book: bool = False  # exchange tracks stop/algo orders in a separate query/cancel surface from regular orders
     owned_client_order_id: bool = False        # exchange accepts and echoes back a caller-supplied client order id
     order_query_by_client_id: bool = False
@@ -56,11 +66,29 @@ class SymbolRules:
 
 
 @dataclass(frozen=True)
+class TimestampedPrice:
+    """observed_ms is when THIS adapter retrieved the value (its own local
+    clock), not necessarily an exchange-supplied per-quote timestamp
+    (whether an exchange even returns one is adapter/evidence-specific -
+    see the owning adapter's module docstring). Still sufficient for a
+    freshness check against local wall-clock elapsed time."""
+    observed_ms: int
+    price: float
+
+
+@dataclass(frozen=True)
+class TimestampedQuote:
+    observed_ms: int
+    bid: float
+    ask: float
+
+
+@dataclass(frozen=True)
 class AccountSnapshot:
     observed_ms: int
     equity: float
     available: float
-    can_trade: bool
+    can_trade: Optional[bool]       # None = permission to trade could not be independently confirmed from any response field - caller must treat None as "cannot verify", never as True
     hedge_mode: Optional[bool]      # None = adapter could not determine this (never guess)
     positions: Tuple[dict, ...]     # raw, adapter-native position rows - caller must not assume a Binance shape
     open_orders: Tuple[dict, ...]
@@ -142,12 +170,12 @@ class ExchangeAdapter(ABC):
         ...
 
     @abstractmethod
-    def mark_price(self, symbol: str) -> float:
+    def mark_price(self, symbol: str) -> TimestampedPrice:
         ...
 
     @abstractmethod
-    def best_bid_ask(self, symbol: str) -> Tuple[float, float]:
-        """Returns (bid, ask)."""
+    def best_bid_ask(self, symbol: str) -> TimestampedQuote:
+        ...
 
     @abstractmethod
     def create_order(self, request: OrderRequest) -> OrderResult:
