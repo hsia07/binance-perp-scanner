@@ -335,5 +335,150 @@ class TestRealAdapterConstructsOverFakeTransport(unittest.TestCase):
         self.assertEqual(result.status, "NEW")
 
 
+class TestEquityAvailableNoTruthinessFallback(unittest.TestCase):
+    """Independent second-round review: `x.get("equity") or x.get("balance")
+    or 0` silently replaces a genuine, meaningful equity of 0.0 with
+    whatever OTHER field happens to be truthy, because 0.0 is falsy in
+    Python - "really is zero" and "field is absent" were indistinguishable."""
+
+    def test_equity_of_exactly_zero_is_not_replaced_by_balance_field(self):
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"equity": 0.0, "balance": 999.0, "availableMargin": "10"}}},
+            positions={"data": []},
+            open_orders={"data": []},
+        )
+        adapter = BingXVstAdapter(low)
+        snap = adapter.account_snapshot()
+        self.assertEqual(snap.equity, 0.0)  # must NOT silently become 999.0
+
+    def test_available_of_exactly_zero_is_not_replaced_by_available_field(self):
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"equity": "10", "availableMargin": 0.0, "available": 999.0}}},
+            positions={"data": []},
+            open_orders={"data": []},
+        )
+        adapter = BingXVstAdapter(low)
+        snap = adapter.account_snapshot()
+        self.assertEqual(snap.available, 0.0)
+
+    def test_both_equity_fields_missing_raises_rather_than_defaults_to_zero(self):
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"availableMargin": "10"}}},
+            positions={"data": []},
+            open_orders={"data": []},
+        )
+        adapter = BingXVstAdapter(low)
+        with self.assertRaises(ValueError):
+            adapter.account_snapshot()
+
+    def test_non_finite_equity_rejected(self):
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"equity": "nan", "availableMargin": "10"}}},
+            positions={"data": []},
+            open_orders={"data": []},
+        )
+        adapter = BingXVstAdapter(low)
+        with self.assertRaises(ValueError):
+            adapter.account_snapshot()
+
+
+class TestPositionRowFieldValidation(unittest.TestCase):
+    """Independent second-round review: `[{}]` (a row with no recognizable
+    fields at all) passed through silently - only "symbol" is the field
+    this package's evidence actually confirms for a position row."""
+
+    def test_empty_dict_position_row_rejected(self):
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"equity": "100", "availableMargin": "80"}}},
+            positions={"data": [{}]},
+            open_orders={"data": []},
+        )
+        adapter = BingXVstAdapter(low)
+        with self.assertRaises(ValueError):
+            adapter.account_snapshot()
+
+    def test_position_row_missing_symbol_rejected(self):
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"equity": "100", "availableMargin": "80"}}},
+            positions={"data": [{"positionAmt": "0.5"}]},
+            open_orders={"data": []},
+        )
+        adapter = BingXVstAdapter(low)
+        with self.assertRaises(ValueError):
+            adapter.account_snapshot()
+
+    def test_well_formed_position_row_accepted(self):
+        low = FakeLowLevelClient(
+            server_time_ms=1000,
+            balance={"data": {"balance": {"equity": "100", "availableMargin": "80"}}},
+            positions={"data": [{"symbol": "BTC-USDT", "positionAmt": "0.5"}]},
+            open_orders={"data": []},
+        )
+        adapter = BingXVstAdapter(low)
+        snap = adapter.account_snapshot()
+        self.assertEqual(len(snap.positions), 1)
+
+
+class TestFillConsistency(unittest.TestCase):
+    """Independent second-round review: an unparseable/non-finite fill
+    quantity was silently coerced to 0.0 ("couldn't parse" treated as
+    "confirmed zero"), and status/filled_qty were never cross-checked for
+    mutual consistency (e.g. status=FILLED with filled_qty=0)."""
+
+    def test_unparseable_executed_qty_never_becomes_zero(self):
+        low = FakeLowLevelClient(query_order={"data": {"order": {"orderId": 1, "status": "PARTIALLY_FILLED", "executedQty": "not-a-number"}}})
+        adapter = BingXVstAdapter(low)
+        result = adapter.query_order_by_id("BTC-USDT", "1")
+        self.assertEqual(result.status, "UNKNOWN")
+        self.assertEqual(result.filled_qty, 0.0)
+
+    def test_non_finite_executed_qty_never_becomes_zero(self):
+        low = FakeLowLevelClient(query_order={"data": {"order": {"orderId": 1, "status": "FILLED", "executedQty": "nan"}}})
+        adapter = BingXVstAdapter(low)
+        result = adapter.query_order_by_id("BTC-USDT", "1")
+        self.assertEqual(result.status, "UNKNOWN")
+
+    def test_negative_executed_qty_rejected(self):
+        low = FakeLowLevelClient(query_order={"data": {"order": {"orderId": 1, "status": "PARTIALLY_FILLED", "executedQty": "-1"}}})
+        adapter = BingXVstAdapter(low)
+        result = adapter.query_order_by_id("BTC-USDT", "1")
+        self.assertEqual(result.status, "UNKNOWN")
+
+    def test_filled_status_with_zero_quantity_is_contradictory_and_unknown(self):
+        low = FakeLowLevelClient(query_order={"data": {"order": {"orderId": 1, "status": "FILLED", "executedQty": "0"}}})
+        adapter = BingXVstAdapter(low)
+        result = adapter.query_order_by_id("BTC-USDT", "1")
+        self.assertEqual(result.status, "UNKNOWN")
+
+    def test_new_status_with_nonzero_quantity_is_contradictory_and_unknown(self):
+        low = FakeLowLevelClient(query_order={"data": {"order": {"orderId": 1, "status": "NEW", "executedQty": "0.5"}}})
+        adapter = BingXVstAdapter(low)
+        result = adapter.query_order_by_id("BTC-USDT", "1")
+        self.assertEqual(result.status, "UNKNOWN")
+
+    def test_consistent_partial_fill_accepted(self):
+        low = FakeLowLevelClient(query_order={"data": {"order": {"orderId": 1, "status": "PARTIALLY_FILLED", "executedQty": "0.4"}}})
+        adapter = BingXVstAdapter(low)
+        result = adapter.query_order_by_id("BTC-USDT", "1")
+        self.assertEqual(result.status, "PARTIALLY_FILLED")
+        self.assertEqual(result.filled_qty, 0.4)
+
+    def test_canceled_with_nonzero_prior_fill_accepted_as_is(self):
+        """CANCELED with a nonzero executedQty is a real, non-contradictory
+        shape (canceled after partially filling) - must NOT be forced to
+        UNKNOWN the way FILLED+0 or NEW+nonzero are."""
+        low = FakeLowLevelClient(query_order={"data": {"order": {"orderId": 1, "status": "CANCELED", "executedQty": "0.3"}}})
+        adapter = BingXVstAdapter(low)
+        result = adapter.query_order_by_id("BTC-USDT", "1")
+        self.assertEqual(result.status, "CANCELED")
+        self.assertEqual(result.filled_qty, 0.3)
+
+
 if __name__ == "__main__":
     unittest.main()

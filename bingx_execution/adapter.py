@@ -7,6 +7,7 @@ defensively probes for a small set of plausible field-name shapes and
 raises rather than guesses when none match. Nothing here invents a
 Binance-shaped field name for BingX.
 """
+import math
 from typing import Optional, Tuple
 
 from exchange_core.interface import (
@@ -80,27 +81,60 @@ def _extract_order_id(body: dict) -> Optional[str]:
 def _extract_fill(body: dict) -> Tuple[str, float, Optional[float]]:
     """Returns (neutral_status, filled_qty, avg_price). Falls back to
     UNKNOWN/0.0/None rather than inventing a fill that wasn't confirmed in
-    the response."""
+    the response.
+
+    Independent review found this previously silently coerced an
+    unparseable or non-finite filled quantity into 0.0 (via a bare
+    `except: filled_qty = 0.0`) - "couldn't parse" is NOT the same fact as
+    "confirmed zero", and treating a garbage quantity as a confirmed zero
+    fill could badly under-report real exposure. It also never checked
+    that `status` and `filled_qty` were mutually consistent (e.g. a
+    response literally claiming status=FILLED with filled_qty=0, or
+    status=NEW with a nonzero filled_qty) - such a response is
+    self-contradictory and must not be silently accepted as either fact."""
     data = body.get("data") if isinstance(body, dict) else None
     order = data.get("order") if isinstance(data, dict) else (data if isinstance(data, dict) else None)
     if not isinstance(order, dict):
         return "UNKNOWN", 0.0, None
     native_status = order.get("status")
-    filled_qty = order.get("executedQty") or order.get("filledQty") or 0
-    avg_price = order.get("avgPrice")
-    try:
-        filled_qty = float(filled_qty)
-    except (TypeError, ValueError):
-        filled_qty = 0.0
-    try:
-        avg_price = float(avg_price) if avg_price not in (None, "", "0") else None
-    except (TypeError, ValueError):
-        avg_price = None
     status_map = {
         "FILLED": "FILLED", "PARTIALLY_FILLED": "PARTIALLY_FILLED", "NEW": "NEW",
         "CANCELED": "CANCELED", "PENDING": "NEW", "FAILED": "REJECTED",
     }
-    return status_map.get(native_status, "UNKNOWN"), filled_qty, avg_price
+    status = status_map.get(native_status, "UNKNOWN")
+
+    raw_filled = order.get("executedQty", order.get("filledQty"))
+    if raw_filled is None:
+        filled_qty = 0.0
+    else:
+        try:
+            filled_qty = float(raw_filled)
+        except (TypeError, ValueError):
+            filled_qty = None
+        else:
+            if not math.isfinite(filled_qty) or filled_qty < 0:
+                filled_qty = None
+    if filled_qty is None:
+        # Unparseable/non-finite/negative - fail closed to UNKNOWN
+        # regardless of what `status` claimed; never treat "couldn't
+        # parse" as "confirmed zero".
+        return "UNKNOWN", 0.0, None
+    if status in ("FILLED", "PARTIALLY_FILLED") and filled_qty <= 0:
+        # Self-contradictory: a fill status with no actual quantity.
+        return "UNKNOWN", 0.0, None
+    if status == "NEW" and filled_qty > 0:
+        # Self-contradictory: NEW normally means zero fill.
+        return "UNKNOWN", 0.0, None
+
+    avg_price = order.get("avgPrice")
+    try:
+        avg_price = float(avg_price) if avg_price not in (None, "", "0") else None
+    except (TypeError, ValueError):
+        avg_price = None
+    else:
+        if avg_price is not None and (not math.isfinite(avg_price) or avg_price <= 0):
+            avg_price = None
+    return status, filled_qty, avg_price
 
 
 class BingXVstAdapter(ExchangeAdapter):
@@ -153,8 +187,29 @@ class BingXVstAdapter(ExchangeAdapter):
         bal_row = bal_data.get("balance") if isinstance(bal_data, dict) else bal_data
         if not isinstance(bal_row, dict):
             raise ValueError("unexpected balance response shape - refusing to guess equity")
-        equity = float(bal_row.get("equity") or bal_row.get("balance") or 0)
-        available = float(bal_row.get("availableMargin") or bal_row.get("available") or 0)
+        # Independent review found `x.get("equity") or x.get("balance") or 0`
+        # silently replaces a genuine, meaningful equity of 0.0 with
+        # whichever OTHER field happens to be truthy (0.0 is falsy in
+        # Python, so `or` treats "really is zero" the same as "field is
+        # absent") - a real equity of exactly zero must be reported as
+        # zero, never silently swapped for a possibly-stale `balance`
+        # value. Use explicit presence checks instead.
+        equity_raw = bal_row.get("equity")
+        if equity_raw is None:
+            equity_raw = bal_row.get("balance")
+        if equity_raw is None:
+            raise ValueError("balance response has neither 'equity' nor 'balance' field - refusing to guess")
+        equity = float(equity_raw)
+        if not math.isfinite(equity):
+            raise ValueError(f"non-finite equity in balance response: {equity_raw!r}")
+        available_raw = bal_row.get("availableMargin")
+        if available_raw is None:
+            available_raw = bal_row.get("available")
+        if available_raw is None:
+            raise ValueError("balance response has neither 'availableMargin' nor 'available' field - refusing to guess")
+        available = float(available_raw)
+        if not math.isfinite(available):
+            raise ValueError(f"non-finite available balance in balance response: {available_raw!r}")
         # PR #5 blocker 2: malformed/absent positions or open-orders data
         # must be REJECTED, never quietly turned into an empty account -
         # a caller that can't tell "verified empty" from "response was
@@ -163,6 +218,14 @@ class BingXVstAdapter(ExchangeAdapter):
         pos_rows = positions.get("data") if isinstance(positions, dict) else positions
         if not isinstance(pos_rows, list):
             raise ValueError("unexpected positions response shape - refusing to treat as an empty position list")
+        for row in pos_rows:
+            # Independent review found `[{}]` (a row with no recognizable
+            # fields at all) passed through silently - the only field this
+            # package's evidence actually confirms for a position row is
+            # "symbol" (see client.py's docstring); a row missing even
+            # that is not a position this code can reason about at all.
+            if not isinstance(row, dict) or "symbol" not in row:
+                raise ValueError(f"unexpected position row shape - refusing to silently accept: {row!r}")
         order_rows = orders.get("data") if isinstance(orders, dict) else orders
         if isinstance(order_rows, dict):
             order_rows = order_rows.get("orders")

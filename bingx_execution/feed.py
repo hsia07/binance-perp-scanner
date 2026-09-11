@@ -14,10 +14,15 @@ against the exchange it will actually execute on - never trusting
 Binance-side prices for BingX-side risk math.
 """
 from dataclasses import dataclass
+import time
 
 from exchange_core.interface import SymbolRules, TimestampedPrice, TimestampedQuote
 
 from . import risk
+
+
+def _default_clock() -> int:
+    return int(time.time() * 1000)
 
 
 class StaleOrInvalidQuote(RuntimeError):
@@ -40,7 +45,7 @@ def fetch_execution_snapshot(
     adapter,
     bingx_symbol: str,
     *,
-    now_ms: int,
+    clock=None,
     max_quote_age_ms: int = 10_000,
     max_spread_bps: float = 10.0,
 ) -> ExecutionSnapshot:
@@ -50,13 +55,21 @@ def fetch_execution_snapshot(
     StaleOrInvalidQuote or risk.RiskRejected rather than returning data a
     caller might use without realizing it's already unreliable.
 
-    `now_ms` is passed in explicitly (not read from a clock inside this
-    function) so a caller can use the SAME wall-clock reading it will
-    later use for freshness re-checks right before submission - avoiding
-    a second, slightly-later clock read that could mask elapsed time."""
+    Independent review found the previous version took a caller-supplied
+    `now_ms` captured BEFORE these (real, time-consuming) network calls,
+    then compared it against `observed_ms` timestamps stamped AFTER the
+    calls returned - so even a few milliseconds of real network latency
+    made `now_ms - observed_ms` go NEGATIVE, spuriously raising
+    QUOTE_FROM_THE_FUTURE on every call. `clock` is now an injectable
+    callable (default: wall-clock ms) invoked ONCE, immediately AFTER all
+    three calls complete - so the freshness check measures "how old is
+    this data relative to right now", not relative to some earlier
+    instant before the network round-trips even started."""
+    clock = clock or _default_clock
     quote = adapter.best_bid_ask(bingx_symbol)
     mark = adapter.mark_price(bingx_symbol)
     rules = adapter.symbol_rules(bingx_symbol)
+    now_ms = clock()
 
     risk.check_quote_freshness(quote_ms=quote.observed_ms, now_ms=now_ms, max_age_ms=max_quote_age_ms)
     risk.check_quote_freshness(quote_ms=mark.observed_ms, now_ms=now_ms, max_age_ms=max_quote_age_ms)

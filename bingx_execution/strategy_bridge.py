@@ -45,7 +45,7 @@ def translate_signal(
     adapter,
     account_equity: float,
     account_available: float,
-    now_ms: int,
+    clock=None,
     max_deviation_bps: float = 50.0,
     max_quote_age_ms: int = 10_000,
     max_spread_bps: float = 10.0,
@@ -57,7 +57,14 @@ def translate_signal(
     must come from a FRESH adapter.account_snapshot() call the caller
     took itself - passed in explicitly rather than fetched here, so the
     caller controls exactly how fresh that snapshot is (matching this
-    package's existing "explicit, caller-owned freshness" discipline)."""
+    package's existing "explicit, caller-owned freshness" discipline).
+
+    This function's output is NOT trusted at face value by
+    bingx_execution.controller.Controller.start() - see
+    bingx_execution/preflight.py, which independently re-derives and
+    re-validates everything from fresh data right before any order is
+    actually sent, since nothing stops a caller from constructing or
+    mutating a BingxPlan directly without ever calling this function."""
     try:
         bingx_symbol = binance_to_bingx(binance_plan["symbol"])
     except SymbolMappingError as exc:
@@ -69,7 +76,7 @@ def translate_signal(
     order_side = "BUY" if side == "LONG" else "SELL"
 
     snapshot = feed.fetch_execution_snapshot(
-        adapter, bingx_symbol, now_ms=now_ms, max_quote_age_ms=max_quote_age_ms, max_spread_bps=max_spread_bps,
+        adapter, bingx_symbol, clock=clock, max_quote_age_ms=max_quote_age_ms, max_spread_bps=max_spread_bps,
     )
 
     binance_reference_price = float(binance_plan["entry"])
