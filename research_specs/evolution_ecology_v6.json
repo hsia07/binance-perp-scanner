@@ -10,6 +10,7 @@
     "seed": 20260913,
     "islands": 8,
     "carrying_capacity_per_island": 128,
+    "allow_population_holes": true,
     "initial_energy": 100.0,
     "death_energy": 68.0,
     "reproduction_energy": 126.0,
