@@ -1,0 +1,51 @@
+name: PUMP20 Future Validation v1
+
+on:
+  push:
+    branches:
+      - research/pump20-forward-validation-v1
+    paths:
+      - research_specs/pump20_forward_validation_v1.json
+      - scripts/evaluate_pump20_forward_validation_v1.py
+      - .github/workflows/pump20-forward-validation-v1.yml
+  schedule:
+    - cron: '17 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  future-validation:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 90
+    steps:
+      - name: Checkout frozen PUMP20 validation branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump20-forward-validation-v1
+          clean: false
+
+      - name: Reconstruct frozen base candidates
+        run: |
+          PYTHONPATH=. python3.10 scripts/backtest_structure_confluence_v3_2.py \
+            --days 240 \
+            --top-symbols 80 \
+            --min-current-quote-volume 10000000 \
+            --min-event-quote-volume 5000000 \
+            --pump-threshold 0.15 \
+            --dump-threshold 0.15 \
+            --cost-rate 0.001 \
+            --output-dir backtest_results/pump20_forward_validation_v1/raw
+
+      - name: Evaluate future-only PUMP20 gate
+        run: |
+          PYTHONPATH=. python3.10 scripts/evaluate_pump20_forward_validation_v1.py
+
+      - name: Upload PUMP20 validation snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump20-forward-validation-v1
+          path: backtest_results/pump20_forward_validation_v1
+          if-no-files-found: error
+          retention-days: 90
