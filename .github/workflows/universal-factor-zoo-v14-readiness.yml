@@ -1,0 +1,28 @@
+name: Universal Factor Zoo v14 Readiness
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-prereg
+  workflow_dispatch:
+
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v14 prereg branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-prereg
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Audit current data readiness
+        run: python scripts/universal_factor_zoo_v14_readiness_audit.py
+      - name: Upload readiness results
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-readiness
+          path: backtest_results/universal_factor_zoo_v14_readiness/
+          if-no-files-found: error
