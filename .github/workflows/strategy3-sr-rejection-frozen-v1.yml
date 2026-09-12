@@ -1,0 +1,39 @@
+name: Strategy 3 S/R Rejection Frozen Validation v1
+
+on:
+  push:
+    branches:
+      - research/strategy3-sr-rejection-frozen-v1
+    paths:
+      - scripts/validate_strategy3_sr_rejection_frozen_v1.py
+      - .github/workflows/strategy3-sr-rejection-frozen-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strategy3-sr-rejection-frozen-v1
+  cancel-in-progress: false
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests
+      - name: Run frozen Strategy 3 S/R rejection validation
+        run: PYTHONPATH=. python scripts/validate_strategy3_sr_rejection_frozen_v1.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy3-sr-rejection-frozen-v1
+          path: backtest_results/strategy3_sr_rejection_frozen_v1
+          if-no-files-found: warn
+          retention-days: 30
