@@ -34,3 +34,5 @@ jobs:
           name: strategy-evolution-ecology-v5
           path: backtest_results/strategy_evolution_ecology_v5/
           if-no-files-found: error
+
+# trigger: ecology-v5-initial-run
