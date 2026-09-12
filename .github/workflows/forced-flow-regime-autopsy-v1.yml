@@ -1,0 +1,41 @@
+name: Forced Flow Regime Autopsy v1
+
+on:
+  push:
+    branches:
+      - research/forced-flow-regime-autopsy-v1
+    paths:
+      - scripts/autopsy_forced_flow_regime_v1.py
+      - .github/workflows/forced-flow-regime-autopsy-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forced-flow-regime-autopsy-v1
+  cancel-in-progress: false
+
+jobs:
+  autopsy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/forced-flow-regime-autopsy-v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip requests
+      - name: Run forced-flow regime drift autopsy
+        run: PYTHONPATH=. python scripts/autopsy_forced_flow_regime_v1.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forced-flow-regime-autopsy-v1
+          path: backtest_results/forced_flow_regime_autopsy_v1
+          if-no-files-found: warn
+          retention-days: 30
