@@ -1,0 +1,26 @@
+name: Strategy 3 DD6 Half Frozen Validation v1
+on:
+  push:
+    branches: [research/strategy3-dd6-half-frozen-v1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/strategy3-dd6-half-frozen-v1
+          clean: false
+      - name: Run Strategy 3 DD6_HALF frozen validation
+        run: PYTHONPATH=. python3.10 scripts/validate_strategy3_dd6_half_frozen_v1.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy3-dd6-half-frozen-v1
+          path: backtest_results/strategy3_dd6_half_frozen_v1
+          if-no-files-found: warn
+          retention-days: 30
