@@ -1,5 +1,6 @@
 name: Strategy 1 TP0.5 Frozen OOS v1
 
+# Frozen policy: no parameter changes after this trigger.
 on:
   push:
     branches:
