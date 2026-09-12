@@ -1,0 +1,33 @@
+{
+  "version": "bos_disp_forward_validation_v1",
+  "research_only": true,
+  "order_placement": false,
+  "freeze_date_utc": "2026-09-12T22:00:00Z",
+  "hypothesis": "Within frozen Strategy-1 Candidate-A entries (SHORT / FAILED_RECLAIM / pump>=20% / Fib required), entries with causal BOS body displacement >=0.5 ATR have higher future net-R expectancy than entries below 0.5 ATR.",
+  "threshold_frozen": 0.5,
+  "feature": "bos_body_atr",
+  "discovery_source": "Strategy 1 Entry Quality Autopsy v2",
+  "historical_evidence_only": {
+    "discovery": {"trades": 36, "pf": 1.4575385487168764, "avg_r": 0.2813163627177695},
+    "temporal_replication": {"trades": 15, "pf": 1.6043036254113654, "avg_r": 0.34160111625003775},
+    "replication_cost_0020": {"trades": 15, "pf": 1.4671573880273217, "avg_r": 0.2789994107057331}
+  },
+  "future_gate": {
+    "minimum_calendar_days": 90,
+    "minimum_total_future_trades": 50,
+    "minimum_kept_trades": 25,
+    "minimum_vetoed_trades": 15,
+    "kept_pf_min": 1.20,
+    "kept_avg_r_min": 0.10,
+    "kept_minus_vetoed_avg_r_min": 0.05,
+    "bootstrap_probability_delta_gt_zero_min": 0.80,
+    "cost_stress_rate": 0.002,
+    "cost_stress_pf_min": 1.05
+  },
+  "anti_overfit": [
+    "Do not tune 0.5 ATR on future validation data.",
+    "Do not merge this factor into frozen v3.8 during validation.",
+    "Failure is recorded as failure; formulate any new threshold only on a new development sample.",
+    "Passing future validation still requires separately versioned integration/paper validation before live deployment."
+  ]
+}
