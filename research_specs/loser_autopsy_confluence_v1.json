@@ -1,0 +1,56 @@
+{
+  "version": "loser_autopsy_confluence_v1",
+  "research_only": true,
+  "order_placement": false,
+  "source": "backtest_results/structure_v3_7/candidate_trades_v37.csv",
+  "principle": "Diagnostic only. Do not mutate or retune frozen Structure v3.8. Any useful factor must be tested separately before it can affect another strategy.",
+  "cohorts": {
+    "older_history": "segment == older_history",
+    "recent_365d": "segment == recent_365d"
+  },
+  "continuous_features": [
+    "event_return",
+    "target_rr",
+    "risk_pct",
+    "pump_reversal_rate_14d",
+    "breakout_success_rate_14d",
+    "dispersion_24h",
+    "dispersion_7d",
+    "breadth_24h_pos",
+    "breadth_24h_gt3",
+    "median_quotevol_ratio_24h_to_30d",
+    "v37_regime_score"
+  ],
+  "binary_features": [
+    "fib",
+    "fvg",
+    "neckline_retest",
+    "double_pattern",
+    "alt_hot",
+    "high_vol",
+    "risk_off",
+    "strong_btc_momentum"
+  ],
+  "prespecified_vetoes": {
+    "VETO_NO_FVG": "not fvg",
+    "VETO_NO_NECKLINE": "not neckline_retest",
+    "VETO_NO_DOUBLE": "not double_pattern",
+    "VETO_CONF_LT3": "confluence_count < 3",
+    "VETO_HIGH_VOL": "high_vol",
+    "VETO_STRONG_BTC_MOM": "strong_btc_momentum",
+    "VETO_RISK_OFF": "risk_off",
+    "VETO_RR_LT2": "target_rr < 2.0",
+    "VETO_EVENT_LT20": "event_return < 0.20"
+  },
+  "replication_screen": {
+    "min_kept_older": 40,
+    "min_kept_recent": 60,
+    "delta_avg_r_positive_both_segments": true,
+    "pf_not_worse_both_segments": true
+  },
+  "notes": [
+    "This is a retrospective autopsy on already-seen historical data.",
+    "A passing veto is only a hypothesis generator and does not authorize changing v3.8.",
+    "FVG micro-quality, opposing support room, liquidity sweeps and displacement require a separate bar-level causal autopsy and are not inferred from this CSV-only pass."
+  ]
+}
