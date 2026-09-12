@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Triggered after workflow registration; Discovery-only by design.
 """Archive every positive Discovery genome from Strategy Evolution Mega v2.
 
 Research only. Discovery-only rerun: this script NEVER reads Validation or Final
