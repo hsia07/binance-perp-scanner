@@ -1,0 +1,38 @@
+name: BOS Displacement Future Validation v1
+
+on:
+  push:
+    branches:
+      - research/bos-disp-forward-validation-v1
+    paths:
+      - research_specs/bos_disp_forward_validation_v1.json
+      - scripts/bos_disp_forward_validation_v1.py
+      - .github/workflows/bos-disp-forward-validation-v1.yml
+  schedule:
+    - cron: '47 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  future-validation:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 120
+    steps:
+      - name: Checkout frozen BOS validation branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/bos-disp-forward-validation-v1
+          clean: false
+
+      - name: Run future-only BOS displacement validation
+        run: PYTHONPATH=. python3.10 scripts/bos_disp_forward_validation_v1.py
+
+      - name: Upload BOS validation snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: bos-disp-forward-validation-v1
+          path: backtest_results/bos_disp_forward_validation_v1/
+          if-no-files-found: error
+          retention-days: 90
