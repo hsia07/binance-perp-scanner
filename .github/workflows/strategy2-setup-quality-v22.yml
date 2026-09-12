@@ -1,0 +1,39 @@
+name: Strategy 2 Setup Quality v2.2
+
+on:
+  push:
+    branches:
+      - research/strategy2-setup-quality-v22
+    paths:
+      - scripts/research_strategy2_setup_quality_v22.py
+      - .github/workflows/strategy2-setup-quality-v22.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strategy2-setup-quality-v22
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests
+      - name: Run Strategy 2 setup-quality lab
+        run: PYTHONPATH=. python scripts/research_strategy2_setup_quality_v22.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy2-setup-quality-v22
+          path: backtest_results/strategy2_setup_quality_v22
+          if-no-files-found: warn
+          retention-days: 30
