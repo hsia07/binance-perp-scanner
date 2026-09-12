@@ -1,0 +1,35 @@
+name: Forced Flow Edge Lab v1
+
+on:
+  push:
+    branches:
+      - research/forced-flow-v1
+    paths:
+      - scripts/research_forced_flow_edge_v1.py
+      - .github/workflows/forced-flow-edge-lab-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/forced-flow-v1
+          clean: false
+
+      - name: Run forced-flow discovery validation holdout lab
+        run: PYTHONPATH=. python3.10 scripts/research_forced_flow_edge_v1.py
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forced-flow-edge-lab-v1
+          path: backtest_results/forced_flow_edge_v1
+          if-no-files-found: warn
+          retention-days: 30
