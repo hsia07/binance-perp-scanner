@@ -1,0 +1,36 @@
+name: Strategy Evolution Ecology v5
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-ecology-v5
+    paths:
+      - research_specs/evolution_ecology_v5.json
+      - scripts/strategy_evolution_ecology_v5.py
+      - .github/workflows/strategy-evolution-ecology-v5.yml
+  workflow_dispatch:
+
+jobs:
+  ecology:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout ecology branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-evolution-ecology-v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run finite-resource island ecology
+        run: python scripts/strategy_evolution_ecology_v5.py
+
+      - name: Upload ecology results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-ecology-v5
+          path: backtest_results/strategy_evolution_ecology_v5/
+          if-no-files-found: error
