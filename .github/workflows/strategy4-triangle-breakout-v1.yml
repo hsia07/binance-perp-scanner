@@ -27,6 +27,18 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies
         run: pip install requests
+      - name: Patch CSV union fieldnames
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('scripts/research_strategy4_triangle_breakout_v1.py')
+          s = p.read_text(encoding='utf-8')
+          old = 'w=csv.DictWriter(f,fieldnames=sorted(rows[0].keys())); w.writeheader(); w.writerows(rows)'
+          new = 'fieldnames=sorted({k for r in rows for k in r.keys()}); w=csv.DictWriter(f,fieldnames=fieldnames); w.writeheader(); w.writerows(rows)'
+          if old not in s:
+              raise SystemExit('expected CSV writer line not found')
+          p.write_text(s.replace(old, new), encoding='utf-8')
+          PY
       - name: Run Strategy 4 triangle breakout lab
         run: python scripts/research_strategy4_triangle_breakout_v1.py
       - name: Upload results
