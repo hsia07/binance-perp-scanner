@@ -1,0 +1,41 @@
+name: Forward VST Adapter Smoke
+
+on:
+  push:
+    branches:
+      - forward/v1-bingx-cleanroom
+    paths:
+      - bingx_execution/forward_vst.py
+      - scripts/forward_vst_adapter_smoke.py
+      - .github/workflows/forward-vst-adapter-smoke.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forward-vst-adapter-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 10
+    env:
+      BINGX_VST_API_KEY: ${{ secrets.BINGX_VST_API_KEY }}
+      BINGX_VST_API_SECRET: ${{ secrets.BINGX_VST_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: forward/v1-bingx-cleanroom
+          clean: false
+      - name: Run no-exposure adapter smoke
+        run: python3.10 scripts/forward_vst_adapter_smoke.py
+      - name: Upload sanitized smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forward-vst-adapter-smoke
+          path: artifacts/forward_vst_adapter_smoke.json
+          if-no-files-found: warn
+          retention-days: 30
