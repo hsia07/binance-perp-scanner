@@ -1,0 +1,22 @@
+name: Strategy 4 Regime Zscore v2
+on:
+  push:
+    branches: [research/strategy4-regime-zscore-v2]
+  workflow_dispatch:
+jobs:
+  research:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+      - name: Run regime-conditioned BTC Z-score lab
+        run: python3.10 scripts/research_strategy4_regime_zscore_v2.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strategy4-regime-zscore-v2
+          path: backtest_results/strategy4_regime_zscore_v2/
+          if-no-files-found: warn
+          retention-days: 30
