@@ -1,0 +1,41 @@
+name: Strategy 2 Liquidity Fib SR v2
+
+on:
+  push:
+    branches:
+      - research/strategy2-liq-fib-sr-v2
+    paths:
+      - scripts/research_strategy2_liq_fib_sr_v2.py
+      - .github/workflows/strategy2-liq-fib-sr-v2.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strategy2-liq-fib-sr-v2
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/strategy2-liq-fib-sr-v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip requests
+      - name: Run Strategy 2 v2 lab
+        run: PYTHONPATH=. python scripts/research_strategy2_liq_fib_sr_v2.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy2-liq-fib-sr-v2
+          path: backtest_results/strategy2_liq_fib_sr_v2
+          if-no-files-found: warn
+          retention-days: 30
