@@ -110,18 +110,29 @@ def _open_orders(body: dict) -> list[dict]:
     return [{"symbol": r.get("symbol"), "orderId": str(r.get("orderId", "")), "status": r.get("status")} for r in rows if isinstance(r, dict)]
 
 
+def _explicit_bool(value) -> bool:
+    if type(value) is bool:
+        return value
+    if isinstance(value, str) and value.strip().lower() in {"true", "false"}:
+        return value.strip().lower() == "true"
+    raise RuntimeError("UNEXPECTED_BOOLEAN_VALUE")
+
+
 def _dual_mode() -> bool:
     data = _raw("GET", "/openApi/swap/v1/positionSide/dual").get("data")
-    if not isinstance(data, dict) or type(data.get("dualSidePosition")) is not bool:
+    if not isinstance(data, dict) or "dualSidePosition" not in data:
         raise RuntimeError("UNEXPECTED_POSITION_MODE_SHAPE")
-    return data["dualSidePosition"]
+    return _explicit_bool(data["dualSidePosition"])
 
 
 def _margin_mode() -> str:
     data = _raw("GET", "/openApi/swap/v2/trade/marginType", {"symbol": SYMBOL}).get("data")
-    if not isinstance(data, dict) or data.get("marginType") not in {"ISOLATED", "CROSSED", "SEPARATE_ISOLATED"}:
+    if not isinstance(data, dict):
         raise RuntimeError("UNEXPECTED_MARGIN_MODE_SHAPE")
-    return data["marginType"]
+    mode = str(data.get("marginType", "")).upper()
+    if mode not in {"ISOLATED", "CROSSED", "SEPARATE_ISOLATED"}:
+        raise RuntimeError("UNEXPECTED_MARGIN_MODE_SHAPE")
+    return mode
 
 
 def main() -> None:
