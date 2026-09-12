@@ -1,0 +1,37 @@
+name: Strategy 1 Partial Exit Frozen Validation v1
+
+on:
+  push:
+    branches:
+      - research/strategy1-partial-exit-frozen-v1
+    paths:
+      - scripts/validate_strategy1_partial_exit_frozen_v1.py
+      - .github/workflows/strategy1-partial-exit-frozen-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strategy1-partial-exit-frozen-v1
+  cancel-in-progress: false
+
+jobs:
+  validation:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/strategy1-partial-exit-frozen-v1
+          clean: false
+      - name: Run Strategy 1 frozen exit validation
+        run: PYTHONPATH=. python3.10 scripts/validate_strategy1_partial_exit_frozen_v1.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy1-partial-exit-frozen-v1
+          path: backtest_results/strategy1_partial_exit_frozen_v1
+          if-no-files-found: warn
+          retention-days: 30
