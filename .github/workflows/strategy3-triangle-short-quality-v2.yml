@@ -1,0 +1,39 @@
+name: Strategy 3 Triangle SHORT Quality v2
+
+on:
+  push:
+    branches:
+      - research/strategy3-triangle-short-quality-v2
+    paths:
+      - scripts/research_strategy3_triangle_short_quality_v2.py
+      - .github/workflows/strategy3-triangle-short-quality-v2.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strategy3-triangle-short-quality-v2
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests
+      - name: Run Strategy 3 triangle SHORT quality lab
+        run: PYTHONPATH=. python scripts/research_strategy3_triangle_short_quality_v2.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy3-triangle-short-quality-v2
+          path: backtest_results/strategy3_triangle_short_quality_v2
+          if-no-files-found: warn
+          retention-days: 30
