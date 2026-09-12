@@ -1,0 +1,53 @@
+{
+  "version": "strategy1_entry_quality_autopsy_v2",
+  "research_only": true,
+  "order_placement": false,
+  "entry_frozen": {
+    "side": "SHORT",
+    "entry_mode": "FAILED_RECLAIM",
+    "pump_min": 0.20,
+    "must_fib": true,
+    "other_rules": "unchanged Strategy-1 Candidate-A causal entry"
+  },
+  "exit_for_autopsy": "original structural target / original stop / STATIC",
+  "windows": {
+    "temporal_replication": ["2021-09-12T00:00:00Z", "2023-09-12T00:00:00Z"],
+    "exploratory_discovery": ["2023-09-13T00:00:00Z", "2026-09-12T00:00:00Z"]
+  },
+  "bar_level_features": {
+    "opposing_support": "nearest causally confirmed completed-4h pivot low below entry, normalized by initial R",
+    "liquidity_sweep": "15m high sweeps prior 20-bar high then closes back below it before entry",
+    "bos_displacement": "bearish BOS candle body / ATR and close depth below neckline / ATR",
+    "fvg_quality": "latest matching bearish FVG only: width/ATR, displacement/ATR, age, first-touch, fill fraction",
+    "rejection": "retest upper-wick/body and close position",
+    "timing": "1h-confirm lag and retest lag",
+    "bullish_counterstructure": "causal 15m bullish structure flag already used in prior autopsy"
+  },
+  "prespecified_vetoes": [
+    "VETO_BULLISH15",
+    "VETO_SUPPORT_BEFORE_TARGET",
+    "VETO_SUPPORT_LT_1_5R",
+    "VETO_NO_LIQUIDITY_SWEEP",
+    "VETO_BOS_DISP_LT_0_5ATR",
+    "VETO_WEAK_REJECTION",
+    "VETO_SLOW_CONFIRM_GT8",
+    "VETO_SLOW_RETEST_GT8",
+    "VETO_NO_FVG",
+    "VETO_WEAK_FVG",
+    "VETO_FVG_OLD_GT24"
+  ],
+  "candidate_screen": {
+    "min_kept_discovery": 30,
+    "min_kept_replication": 12,
+    "avg_r_delta_positive_both_windows": true,
+    "pf_delta_positive_both_windows": true
+  },
+  "cost_rates": [0.001, 0.002],
+  "methodology_notes": [
+    "All microstructure features must use only bars fully known before entry.",
+    "A 4h pivot is eligible only after its right-side confirmation bars have fully closed before entry.",
+    "The latest matching FVG is selected by a fixed rule; no best-FVG cherry-picking.",
+    "This run identifies candidate vetoes only. It does not authorize changing the frozen v3.8 strategy or live trading.",
+    "Current-universe survivorship bias remains."
+  ]
+}
