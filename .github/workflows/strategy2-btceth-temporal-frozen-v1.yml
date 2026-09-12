@@ -1,0 +1,39 @@
+name: Strategy 2 BTC ETH Temporal Frozen Validation v1
+
+on:
+  push:
+    branches:
+      - research/strategy2-btceth-temporal-frozen-v1
+    paths:
+      - scripts/validate_strategy2_btceth_temporal_frozen_v1.py
+      - .github/workflows/strategy2-btceth-temporal-frozen-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strategy2-btceth-temporal-frozen-v1
+  cancel-in-progress: false
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests
+      - name: Run Strategy 2 BTC ETH temporal frozen validation
+        run: PYTHONPATH=. python scripts/validate_strategy2_btceth_temporal_frozen_v1.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy2-btceth-temporal-frozen-v1
+          path: backtest_results/strategy2_btceth_temporal_frozen_v1
+          if-no-files-found: warn
+          retention-days: 30
