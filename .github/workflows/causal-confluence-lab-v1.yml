@@ -1,0 +1,37 @@
+name: Causal Confluence Lab v1
+
+on:
+  push:
+    branches:
+      - forward/v1-bingx-cleanroom
+    paths:
+      - scripts/causal_confluence_lab_v1.py
+      - .github/workflows/causal-confluence-lab-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: causal-confluence-lab-v1
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: forward/v1-bingx-cleanroom
+          clean: false
+      - name: Run causal entry and confluence lab
+        run: PYTHONPATH=. python3.10 scripts/causal_confluence_lab_v1.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: causal-confluence-lab-v1
+          path: backtest_results/causal_confluence_lab_v1
+          if-no-files-found: warn
+          retention-days: 30
