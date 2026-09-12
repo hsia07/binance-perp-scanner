@@ -16,18 +16,25 @@ permissions:
 
 jobs:
   batch-validation:
-    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - name: Checkout frozen batch branch
         uses: actions/checkout@v4
         with:
           ref: research/strategy-batch-10-v1
-          clean: false
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check requests
 
       - name: Run ten-strategy causal batch
         run: |
-          PYTHONPATH=. python3.10 scripts/strategy_batch_10_v1_fast.py
+          PYTHONPATH=. python scripts/strategy_batch_10_v1_fast.py
 
       - name: Upload batch results
         uses: actions/upload-artifact@v4
