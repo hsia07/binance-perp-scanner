@@ -1,5 +1,6 @@
 name: Strategy 5 Lead-Lag Relative Value v1
 
+# Frozen discovery spec v1; this commit only triggers the workflow.
 on:
   push:
     branches:
