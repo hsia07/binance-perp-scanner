@@ -1,0 +1,39 @@
+name: Strategy 3 Vol15 Body06 Frozen Validation v1
+
+on:
+  push:
+    branches:
+      - research/strategy3-triangle-short-quality-v2
+    paths:
+      - scripts/validate_strategy3_vol15_body06_frozen_v1.py
+      - .github/workflows/strategy3-vol15-body06-frozen-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strategy3-vol15-body06-frozen-v1
+  cancel-in-progress: false
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests
+      - name: Run frozen Strategy 3 validation
+        run: PYTHONPATH=. python scripts/validate_strategy3_vol15_body06_frozen_v1.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy3-vol15-body06-frozen-v1
+          path: backtest_results/strategy3_vol15_body06_frozen_v1
+          if-no-files-found: warn
+          retention-days: 30
