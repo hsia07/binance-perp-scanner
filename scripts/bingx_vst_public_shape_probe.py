@@ -18,12 +18,17 @@ def get(path: str, params: dict | None = None):
         return json.load(resp)
 
 
-def describe(value):
+def describe(value, depth=0):
     if isinstance(value, dict):
-        return {"type": "dict", "keys": sorted(value.keys()), "sample_types": {k: type(v).__name__ for k, v in value.items()}}
+        out = {"type": "dict", "keys": sorted(value.keys()), "sample_types": {k: type(v).__name__ for k, v in value.items()}}
+        if depth < 1:
+            nested = {k: describe(v, depth + 1) for k, v in value.items() if isinstance(v, (dict, list))}
+            if nested:
+                out["nested"] = nested
+        return out
     if isinstance(value, list):
         first = value[0] if value else None
-        return {"type": "list", "length": len(value), "first": describe(first) if first is not None else None}
+        return {"type": "list", "length": len(value), "first": describe(first, depth + 1) if first is not None else None}
     return {"type": type(value).__name__}
 
 
