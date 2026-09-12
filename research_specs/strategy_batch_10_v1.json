@@ -1,0 +1,50 @@
+{
+  "version": "strategy_batch_10_v1",
+  "research_only": true,
+  "order_placement": false,
+  "principle": "Ten distinct hypotheses, not ten parameter variants. No retuning after results. Discovery and validation must both pass before final holdout is revealed.",
+  "data": {
+    "market": "Binance USDT perpetuals",
+    "bar_interval": "1h",
+    "top_n_current_quote_volume": 30,
+    "minimum_current_quote_volume": 20000000,
+    "history_start_utc": "2023-08-01T00:00:00Z",
+    "end_exclusive_utc": "2026-09-12T00:00:00Z"
+  },
+  "splits": {
+    "discovery": ["2023-09-13T00:00:00Z", "2024-09-13T00:00:00Z"],
+    "validation": ["2024-09-13T00:00:00Z", "2025-09-13T00:00:00Z"],
+    "final_holdout": ["2025-09-13T00:00:00Z", "2026-09-12T00:00:00Z"]
+  },
+  "preliminary_gate": {
+    "minimum_trades_each_discovery_and_validation": 40,
+    "minimum_pf_each": 1.10,
+    "minimum_avg_r_each": 0.02,
+    "final_holdout_revealed_only_if_preliminary_gate_passes": true
+  },
+  "final_gate": {
+    "minimum_trades": 30,
+    "minimum_pf": 1.10,
+    "minimum_avg_r": 0.02,
+    "cost_stress_0_0015_pf_min": 1.00,
+    "promotion": "research shortlist only; still requires forward paper"
+  },
+  "strategies": [
+    {"id": "S01_LEAD_LAG_CATCHUP", "family": "relative_value", "idea": "BTC 4h impulse; correlated alt under-reacts versus causal beta; beta-hedged catch-up."},
+    {"id": "S02_LEAD_LAG_OVERREACTION_FADE", "family": "relative_value", "idea": "BTC 4h impulse; correlated alt materially over-reacts versus causal beta; beta-hedged fade."},
+    {"id": "S03_LIQUIDITY_SWEEP_RECLAIM", "family": "liquidity", "idea": "Sweep 20d extreme and close back inside with rejection; trade reversal."},
+    {"id": "S04_DONCHIAN_VOLUME_BREAKOUT", "family": "breakout", "idea": "20d breakout with volume expansion and aligned 7d trend; trade continuation."},
+    {"id": "S05_EMA_STRETCH_REVERSION", "family": "mean_reversion", "idea": "Extreme ATR-normalized distance from 7d EMA plus rejection; fade toward mean."},
+    {"id": "S06_VOL_COMPRESSION_EXPANSION", "family": "volatility", "idea": "Low 7d realized volatility followed by 48h range break; trade expansion."},
+    {"id": "S07_VOLUME_CLIMAX_REVERSAL", "family": "event_reversal", "idea": "Extreme hourly quote-volume climax plus long rejection wick; fade the climax."},
+    {"id": "S08_FUNDING_EXTREME_CONTRARIAN", "family": "funding", "idea": "Extreme funding print; fade crowded side for the following window."},
+    {"id": "S09_FUNDING_PRICE_DIVERGENCE", "family": "funding_divergence", "idea": "Large 8h price move aligned with extreme funding; fade when crowding and price stretch agree."},
+    {"id": "S10_CROSS_SECTIONAL_DISPERSION_FADE", "family": "market_neutral_cross_section", "idea": "Daily long laggards / short leaders after extreme 24h dispersion, equal-weight market-neutral basket."}
+  ],
+  "known_limitations": [
+    "Current-universe survivorship bias remains.",
+    "Hourly bars cannot fully resolve intrahour stop/target ordering; directional tests use adverse-first high/low logic.",
+    "Funding cashflows themselves are excluded from v1 PnL; funding is signal-only.",
+    "Passing this batch does not authorize live trading."
+  ]
+}
