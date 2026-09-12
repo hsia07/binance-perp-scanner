@@ -1,0 +1,35 @@
+name: Strategy Evolution Lab v1
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-lab-v1
+    paths:
+      - 'scripts/strategy_evolution_lab_v1.py'
+      - 'research_specs/strategy_evolution_lab_v1.json'
+      - '.github/workflows/strategy-evolution-lab-v1.yml'
+  workflow_dispatch:
+
+jobs:
+  evolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout evolution branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run evolutionary search
+        run: |
+          python scripts/strategy_evolution_lab_v1.py
+
+      - name: Upload evolution results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-lab-v1
+          path: backtest_results/strategy_evolution_lab_v1/
+          if-no-files-found: error
