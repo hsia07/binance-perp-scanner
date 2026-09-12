@@ -1,5 +1,6 @@
 name: Strategy 1 TP2 BE Comparison v1
 
+# Frozen exploratory TP2 break-even comparison; this comment-only change triggers Actions.
 on:
   push:
     branches:
