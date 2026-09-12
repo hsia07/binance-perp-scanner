@@ -1,0 +1,36 @@
+name: Strategy 5 Lead-Lag Relative Value v1
+
+on:
+  push:
+    branches:
+      - research/strategy5-lead-lag-relative-value-v1
+    paths:
+      - scripts/strategy5_lead_lag_relative_value_v1.py
+      - .github/workflows/strategy5-lead-lag-relative-value-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discovery:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Strategy 5 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy5-lead-lag-relative-value-v1
+          clean: false
+
+      - name: Run lead-lag relative-value discovery
+        run: |
+          PYTHONPATH=. python3.10 scripts/strategy5_lead_lag_relative_value_v1.py
+
+      - name: Upload Strategy 5 research results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy5-lead-lag-relative-value-v1
+          path: backtest_results/strategy5_lead_lag_relative_value_v1
+          if-no-files-found: error
+          retention-days: 90
