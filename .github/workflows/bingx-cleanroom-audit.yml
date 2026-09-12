@@ -1,0 +1,103 @@
+name: BingX Cleanroom Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ops/bingx-cleanroom-audit
+    paths:
+      - .github/workflows/bingx-cleanroom-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ops/bingx-cleanroom-audit
+          clean: false
+
+      - name: Inspect possible trading processes without reading secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          OUT=artifacts/bingx_cleanroom_audit.txt
+          {
+            echo "# BingX cleanroom audit"
+            echo "time=$(date -Is)"
+            echo "host=$(hostname)"
+            echo "user=$(id -un)"
+            echo
+            echo "## Candidate processes"
+            python3 - <<'PY'
+          import os, re
+          secret = re.compile(r'(api.?key|secret|token|password|passwd|auth)', re.I)
+          keywords = ('bingx','trading','execution','bot','scanner','crypto','paper')
+          for name in sorted((x for x in os.listdir('/proc') if x.isdigit()), key=int):
+              p = '/proc/' + name
+              try:
+                  comm = open(p + '/comm', errors='ignore').read().strip()
+                  raw = open(p + '/cmdline','rb').read().split(b'\0')
+                  toks = [x.decode('utf-8','replace') for x in raw if x]
+                  low = ' '.join(toks).lower()
+                  if not (comm.lower().startswith(('python','node','bash','sh')) or any(k in low for k in keywords)):
+                      continue
+                  status = open(p + '/status', errors='ignore').read()
+                  m = re.search(r'^PPid:\s*(\d+)', status, re.M)
+                  ppid = m.group(1) if m else '?'
+                  try: cwd = os.readlink(p + '/cwd')
+                  except Exception: cwd = '?'
+                  shown=[]
+                  for tok in toks[:6]:
+                      if secret.search(tok):
+                          shown.append('<redacted>')
+                      elif '=' in tok and secret.search(tok.split('=',1)[0]):
+                          shown.append(tok.split('=',1)[0] + '=<redacted>')
+                      elif len(tok) > 160:
+                          shown.append('<long-arg-redacted>')
+                      else:
+                          shown.append(tok)
+                  print(f"pid={name} ppid={ppid} comm={comm} cwd={cwd} cmd={' '.join(shown)}")
+              except Exception:
+                  pass
+          PY
+            echo
+            echo "## User systemd services"
+            systemctl --user list-units --type=service --state=running --no-pager 2>&1 || true
+            echo
+            echo "## System services possibly related"
+            systemctl list-units --type=service --state=running --no-pager 2>&1 | grep -Ei 'bingx|trad|bot|scanner|crypto|python|runner|gmgn' || true
+            echo
+            echo "## User crontab"
+            crontab -l 2>&1 || true
+            echo
+            echo "## /etc/cron.d entries"
+            ls -la /etc/cron.d 2>&1 || true
+            echo
+            echo "## tmux"
+            tmux ls 2>&1 || true
+            echo
+            echo "## screen"
+            screen -ls 2>&1 || true
+            echo
+            echo "## Docker"
+            docker ps --format 'id={{.ID}} image={{.Image}} name={{.Names}} status={{.Status}}' 2>&1 || true
+            echo
+            echo "## PM2"
+            pm2 jlist 2>&1 | python3 -c 'import sys,json;\ntry:\n d=json.load(sys.stdin); print("\\n".join(f"name={x.get(\"name\")} pid={x.get(\"pid\")} status={x.get(\"pm2_env\",{}).get(\"status\")}" for x in d))\nexcept Exception as e: print("pm2 unavailable or unreadable")' || true
+          } > "$OUT"
+          cat "$OUT"
+
+      - name: Upload audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: bingx-cleanroom-audit
+          path: artifacts/bingx_cleanroom_audit.txt
+          if-no-files-found: error
+          retention-days: 7
