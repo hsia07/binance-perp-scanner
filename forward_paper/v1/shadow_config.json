@@ -1,0 +1,18 @@
+{
+  "version": "v38_shadow_account_v1",
+  "starting_equity_usdt": 1000.0,
+  "full_risk_pct": 0.01,
+  "fixed_full_risk_usdt": 10.0,
+  "accounting_mode": "fixed_reference_risk",
+  "exchange_account_equity_policy": "IGNORE_FOR_SIZING_AND_PERFORMANCE",
+  "net_r_semantics": "allocated_R_net_of_fees_slippage_funding",
+  "raw_r_display_rule": "net_r / risk_weight_r when risk_weight_r > 0",
+  "compounded_equity_is_display_only": true,
+  "research_only": true,
+  "order_placement": false,
+  "notes": [
+    "The exchange/VST account may contain more than 1000 USDT. v3.8 sizing and performance never use that balance.",
+    "One full allocated R is fixed at 1% of the 1000 USDT reference account = 10 USDT for the primary research curve.",
+    "A secondary compounded curve may be displayed for intuition, but it is not used by the frozen promotion gate."
+  ]
+}
