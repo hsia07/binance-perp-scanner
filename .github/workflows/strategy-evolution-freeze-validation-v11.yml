@@ -1,0 +1,36 @@
+name: Strategy Evolution Freeze Validation v11
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-freeze-validation-v11
+    paths:
+      - 'scripts/strategy_evolution_freeze_validation_v11.py'
+      - 'research_specs/strategy_evolution_freeze_validation_v11.json'
+      - '.github/workflows/strategy-evolution-freeze-validation-v11.yml'
+  workflow_dispatch:
+
+jobs:
+  evolution-freeze-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout frozen v11 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-evolution-freeze-validation-v11
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run 30 real + 30 null freeze-validation worlds
+        run: python scripts/strategy_evolution_freeze_validation_v11.py
+
+      - name: Upload v11 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-freeze-validation-v11
+          path: backtest_results/strategy_evolution_freeze_validation_v11/
+          if-no-files-found: error
