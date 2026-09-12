@@ -1,0 +1,91 @@
+{
+  "avg_r_per_allocated_r": null,
+  "bad_signal_time_rows": 0,
+  "calendar_days": 0,
+  "checks": {
+    "avg_r_per_allocated_r": {
+      "pass": false,
+      "threshold": 0.15,
+      "value": null
+    },
+    "critical_execution_integrity_failures": {
+      "pass": true,
+      "threshold_max": 0,
+      "value": 0
+    },
+    "favorable_raw_pf": {
+      "checkable": false,
+      "n": 0,
+      "pass": true,
+      "threshold": 1.2,
+      "value": null
+    },
+    "fill_observation_coverage": {
+      "pass": false,
+      "threshold": 0.98,
+      "value": 0.0
+    },
+    "high_score_minus_low_score": {
+      "pass": false,
+      "value": null
+    },
+    "market_data_completeness": {
+      "pass": false,
+      "threshold": 0.995,
+      "value": 0.0
+    },
+    "max_drawdown_r": {
+      "pass": false,
+      "threshold_max": 10.0,
+      "value": null
+    },
+    "minimum_calendar_days": {
+      "pass": false,
+      "threshold": 90,
+      "value": 0
+    },
+    "minimum_closed_trades": {
+      "pass": false,
+      "threshold": 75,
+      "value": 0
+    },
+    "net_pf": {
+      "pass": false,
+      "threshold": 1.25,
+      "value": null
+    },
+    "strong_avg_r": {
+      "checkable": false,
+      "n": 0,
+      "pass": true,
+      "threshold": 0.0,
+      "value": null
+    }
+  },
+  "closed_trades": 0,
+  "eligible_post_freeze_rows": 0,
+  "exposure_r": 0,
+  "favorable": {
+    "n": 0
+  },
+  "freeze_date_utc": "2026-09-12T00:00:00Z",
+  "high_minus_low_avg_r": null,
+  "high_score": {
+    "n": 0
+  },
+  "low_score": {
+    "n": 0
+  },
+  "metrics_net_of_fees_slippage_funding": {
+    "n": 0
+  },
+  "note": "A pass permits only a tiny-capital guarded live pilot. It is not unrestricted autonomous-trading approval.",
+  "prefreeze_rows_rejected": 0,
+  "promotion_evaluable": false,
+  "promotion_meaning": "Passing permits tiny-capital guarded live pilot only; it does not authorize unrestricted autonomous trading.",
+  "promotion_pass": false,
+  "strong": {
+    "n": 0
+  },
+  "total_journal_rows": 0
+}
