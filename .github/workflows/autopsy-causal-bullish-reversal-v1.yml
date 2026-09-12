@@ -1,0 +1,48 @@
+name: Causal Bullish Reversal Autopsy v1
+
+on:
+  push:
+    branches:
+      - forward/v1-bingx-cleanroom
+    paths:
+      - scripts/autopsy_causal_bullish_reversal_v1.py
+      - .github/workflows/autopsy-causal-bullish-reversal-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: causal-bullish-reversal-autopsy-v1
+  cancel-in-progress: false
+
+jobs:
+  autopsy:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: forward/v1-bingx-cleanroom
+          clean: false
+
+      - name: Download exact causal-v1 source trades
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-a-causal-v1
+          path: source_artifact
+          run-id: 34689815157
+          github-token: ${{ github.token }}
+
+      - name: Run fully causal bullish-reversal loser autopsy
+        run: PYTHONPATH=. python3.10 scripts/autopsy_causal_bullish_reversal_v1.py
+
+      - name: Upload autopsy results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: causal-bullish-reversal-autopsy-v1
+          path: backtest_results/causal_bullish_reversal_autopsy_v1
+          if-no-files-found: warn
+          retention-days: 30
