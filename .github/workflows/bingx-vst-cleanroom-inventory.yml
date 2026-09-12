@@ -2,9 +2,6 @@ name: BingX VST Cleanroom Inventory
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - forward/v1-bingx-cleanroom
 
 permissions:
   contents: read
@@ -23,7 +20,6 @@ jobs:
           ref: forward/v1-bingx-cleanroom
           clean: false
 
-      # Standalone read-only checker: no dependency on the old execution adapter.
       - name: Read-only VST inventory
         run: python3.10 scripts/bingx_vst_cleanroom_inventory.py
 
