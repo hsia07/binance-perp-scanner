@@ -1,0 +1,587 @@
+{
+  "baseline": {
+    "active_trades": 498,
+    "avg_r_per_allocated_r": 0.07301768432885154,
+    "avg_r_per_signal": 0.07301768432885143,
+    "exposure_r": 498.0,
+    "full_risk_equivalent_trades": 498.0,
+    "max_dd_r": 47.0955190645111,
+    "max_losing_streak": 9,
+    "pf": 1.108007207816251,
+    "signals": 498,
+    "sum_r": 36.362806795768066,
+    "weighted_win_rate": 0.3654618473895582
+  },
+  "baseline_splits": {
+    "by_segment": {
+      "older_history": {
+        "active_trades": 203,
+        "avg_r_per_allocated_r": -0.20914218606759843,
+        "avg_r_per_signal": -0.20914218606759852,
+        "exposure_r": 203.0,
+        "full_risk_equivalent_trades": 203.0,
+        "max_dd_r": 47.0955190645111,
+        "max_losing_streak": 9,
+        "pf": 0.7280639372334069,
+        "signals": 203,
+        "sum_r": -42.455863771722484,
+        "weighted_win_rate": 0.28078817733990147
+      },
+      "recent_365d": {
+        "active_trades": 295,
+        "avg_r_per_allocated_r": 0.2671819341270866,
+        "avg_r_per_signal": 0.2671819341270865,
+        "exposure_r": 295.0,
+        "full_risk_equivalent_trades": 295.0,
+        "max_dd_r": 10.281132674119533,
+        "max_losing_streak": 9,
+        "pf": 1.4365578769307976,
+        "signals": 295,
+        "sum_r": 78.81867056749054,
+        "weighted_win_rate": 0.423728813559322
+      }
+    },
+    "by_year": {
+      "2023": {
+        "active_trades": 21,
+        "avg_r_per_allocated_r": -0.13292575067073256,
+        "avg_r_per_signal": -0.13292575067073256,
+        "exposure_r": 21.0,
+        "full_risk_equivalent_trades": 21.0,
+        "max_dd_r": 5.610577666353139,
+        "max_losing_streak": 4,
+        "pf": 0.8125182731420145,
+        "signals": 21,
+        "sum_r": -2.7914407640853836,
+        "weighted_win_rate": 0.3333333333333333
+      },
+      "2024": {
+        "active_trades": 121,
+        "avg_r_per_allocated_r": -0.1975027472959351,
+        "avg_r_per_signal": -0.19750274729593525,
+        "exposure_r": 121.0,
+        "full_risk_equivalent_trades": 121.0,
+        "max_dd_r": 30.590898986647474,
+        "max_losing_streak": 9,
+        "pf": 0.7425287400573783,
+        "signals": 121,
+        "sum_r": -23.897832422808147,
+        "weighted_win_rate": 0.2809917355371901
+      },
+      "2025": {
+        "active_trades": 146,
+        "avg_r_per_allocated_r": 0.06995657550354802,
+        "avg_r_per_signal": 0.069956575503548,
+        "exposure_r": 146.0,
+        "full_risk_equivalent_trades": 146.0,
+        "max_dd_r": 18.263650460099125,
+        "max_losing_streak": 8,
+        "pf": 1.1025947617223044,
+        "signals": 146,
+        "sum_r": 10.21366002351801,
+        "weighted_win_rate": 0.363013698630137
+      },
+      "2026": {
+        "active_trades": 210,
+        "avg_r_per_allocated_r": 0.25161152361496925,
+        "avg_r_per_signal": 0.2516115236149693,
+        "exposure_r": 210.0,
+        "full_risk_equivalent_trades": 210.0,
+        "max_dd_r": 10.28113267411953,
+        "max_losing_streak": 9,
+        "pf": 1.4083019773568302,
+        "signals": 210,
+        "sum_r": 52.83841995914354,
+        "weighted_win_rate": 0.41904761904761906
+      }
+    }
+  },
+  "frozen_diagnostic_decision": {
+    "hard_pass": false,
+    "interpretation": "PASS only means the frozen allocation is worth a separate untouched/forward validation. It is not live-trading approval.",
+    "soft_pass": false
+  },
+  "hard_filter": {
+    "bootstrap_kept_minus_excluded": {
+      "excluded_n": 397,
+      "iterations": 10000,
+      "kept_n": 101,
+      "observed_diff_r": 0.4227720670291768,
+      "p2_5": 0.06845291082134675,
+      "p50": 0.42386140815447715,
+      "p97_5": 0.7796788714832605
+    },
+    "by_segment": {
+      "older_history": {
+        "avg_r": 0.33282121519732455,
+        "max_dd_r": 6.411278332765087,
+        "median_r": -1.0508157008448014,
+        "pf": 1.5589845642488125,
+        "sum_r": 5.990781873551841,
+        "trades": 18,
+        "win_rate": 0.4444444444444444
+      },
+      "recent_365d": {
+        "avg_r": 0.42679454408024037,
+        "max_dd_r": 7.786353584170769,
+        "median_r": -1.0357709985473078,
+        "pf": 1.757378097807063,
+        "sum_r": 35.42394715865994,
+        "trades": 83,
+        "win_rate": 0.46987951807228917
+      }
+    },
+    "by_year": {
+      "2023": {
+        "avg_r": -1.0486375622619397,
+        "max_dd_r": 1.0486375622619397,
+        "median_r": -1.0486375622619397,
+        "pf": 0.0,
+        "sum_r": -1.0486375622619397,
+        "trades": 1,
+        "win_rate": 0.0
+      },
+      "2024": {
+        "avg_r": -0.21992709786240086,
+        "max_dd_r": 5.362640770503147,
+        "median_r": -1.0630792383694299,
+        "pf": 0.7129232124768327,
+        "sum_r": -1.5394896850368065,
+        "trades": 7,
+        "win_rate": 0.2857142857142857
+      },
+      "2025": {
+        "avg_r": 1.051544727062975,
+        "max_dd_r": 2.1461093198804937,
+        "median_r": 1.6961227480389505,
+        "pf": 3.736099974439716,
+        "sum_r": 26.288618176574374,
+        "trades": 25,
+        "win_rate": 0.64
+      },
+      "2026": {
+        "avg_r": 0.2605035015137671,
+        "max_dd_r": 7.786353584170767,
+        "median_r": -1.0377157289038617,
+        "pf": 1.4271606670599073,
+        "sum_r": 17.71423810293616,
+        "trades": 68,
+        "win_rate": 0.4264705882352941
+      }
+    },
+    "overall": {
+      "avg_r": 0.4100468221011068,
+      "max_dd_r": 7.786353584170765,
+      "median_r": -1.0369700471339516,
+      "pf": 1.7203930734971078,
+      "sum_r": 41.41472903221178,
+      "trades": 101,
+      "win_rate": 0.46534653465346537
+    }
+  },
+  "meta": {
+    "hard_gate": "40 <= behavior_event_n < 100 AND pump_reversal_rate >= 0.35 AND btc_7d_range <= 0.20",
+    "input": "backtest_results/structure_v3_4/candidate_trades_behavior.csv",
+    "rules_frozen_before_run": true,
+    "same_sample_warning": "v3.5 thresholds were motivated by v3.4 using this same historical sample. This is not an untouched validation and cannot by itself justify live promotion.",
+    "signals": 498,
+    "soft_rule": {
+      "activity": {
+        "20_40": 0.25,
+        "40_100": 1.0,
+        "gte100": 0.5,
+        "lt20": 0.1
+      },
+      "btc_7d_range": {
+        "gt0.20": 0.25,
+        "otherwise": 1.0
+      },
+      "combine": "minimum",
+      "reversal": {
+        "0.35_0.45": 0.75,
+        "gte0.45": 1.0,
+        "lt0.35": 0.25
+      },
+      "zero_weight_signals": 0
+    },
+    "survivorship_warning": "The underlying v3.2/v3.4 universe is selected from today's currently-trading/liquid perpetuals; delisted historical contracts remain missing."
+  },
+  "six_month_windows": {
+    "2023-H2": {
+      "baseline": {
+        "active_trades": 21,
+        "avg_r_per_allocated_r": -0.13292575067073256,
+        "avg_r_per_signal": -0.13292575067073256,
+        "exposure_r": 21.0,
+        "full_risk_equivalent_trades": 21.0,
+        "max_dd_r": 5.610577666353139,
+        "max_losing_streak": 4,
+        "pf": 0.8125182731420145,
+        "signals": 21,
+        "sum_r": -2.7914407640853836,
+        "weighted_win_rate": 0.3333333333333333
+      },
+      "hard": {
+        "avg_r": -1.0486375622619397,
+        "max_dd_r": 1.0486375622619397,
+        "median_r": -1.0486375622619397,
+        "pf": 0.0,
+        "sum_r": -1.0486375622619397,
+        "trades": 1,
+        "win_rate": 0.0
+      },
+      "soft": {
+        "active_trades": 21,
+        "avg_r_per_allocated_r": -0.23054654617528433,
+        "avg_r_per_signal": -0.053245273759529956,
+        "exposure_r": 4.85,
+        "full_risk_equivalent_trades": 4.85,
+        "max_dd_r": 2.175595393881304,
+        "max_losing_streak": 4,
+        "pf": 0.6904832522481956,
+        "signals": 21,
+        "sum_r": -1.118150748950129,
+        "weighted_win_rate": 0.2989690721649485
+      }
+    },
+    "2024-H1": {
+      "baseline": {
+        "active_trades": 71,
+        "avg_r_per_allocated_r": -0.18137290999139907,
+        "avg_r_per_signal": -0.18137290999139918,
+        "exposure_r": 71.0,
+        "full_risk_equivalent_trades": 71.0,
+        "max_dd_r": 18.90940108772227,
+        "max_losing_streak": 9,
+        "pf": 0.7584716983842461,
+        "signals": 71,
+        "sum_r": -12.877476609389333,
+        "weighted_win_rate": 0.29577464788732394
+      },
+      "hard": {
+        "avg_r": -0.21992709786240086,
+        "max_dd_r": 5.362640770503147,
+        "median_r": -1.0630792383694299,
+        "pf": 0.7129232124768327,
+        "sum_r": -1.5394896850368065,
+        "trades": 7,
+        "win_rate": 0.2857142857142857
+      },
+      "soft": {
+        "active_trades": 71,
+        "avg_r_per_allocated_r": -0.12984001002853843,
+        "avg_r_per_signal": -0.039866369276368156,
+        "exposure_r": 21.800000000000004,
+        "full_risk_equivalent_trades": 21.800000000000004,
+        "max_dd_r": 5.896093804636668,
+        "max_losing_streak": 9,
+        "pf": 0.8226218292508574,
+        "signals": 71,
+        "sum_r": -2.8305122186221383,
+        "weighted_win_rate": 0.3142201834862385
+      }
+    },
+    "2024-H2": {
+      "baseline": {
+        "active_trades": 50,
+        "avg_r_per_allocated_r": -0.22040711626837656,
+        "avg_r_per_signal": -0.22040711626837653,
+        "exposure_r": 50.0,
+        "full_risk_equivalent_trades": 50.0,
+        "max_dd_r": 17.713422377258155,
+        "max_losing_streak": 9,
+        "pf": 0.7210095793979303,
+        "signals": 50,
+        "sum_r": -11.020355813418828,
+        "weighted_win_rate": 0.26
+      },
+      "hard": {
+        "trades": 0
+      },
+      "soft": {
+        "active_trades": 50,
+        "avg_r_per_allocated_r": -0.2361638949022514,
+        "avg_r_per_signal": -0.08879762448324655,
+        "exposure_r": 18.8,
+        "full_risk_equivalent_trades": 18.8,
+        "max_dd_r": 7.113629479530028,
+        "max_losing_streak": 9,
+        "pf": 0.7032868810201856,
+        "signals": 50,
+        "sum_r": -4.439881224162327,
+        "weighted_win_rate": 0.2526595744680851
+      }
+    },
+    "2025-H1": {
+      "baseline": {
+        "active_trades": 47,
+        "avg_r_per_allocated_r": -0.270574026157622,
+        "avg_r_per_signal": -0.270574026157622,
+        "exposure_r": 47.0,
+        "full_risk_equivalent_trades": 47.0,
+        "max_dd_r": 15.393954733624616,
+        "max_losing_streak": 8,
+        "pf": 0.6622844261737061,
+        "signals": 47,
+        "sum_r": -12.716979229408233,
+        "weighted_win_rate": 0.2553191489361702
+      },
+      "hard": {
+        "avg_r": 0.8578909120850587,
+        "max_dd_r": 2.1461093198804937,
+        "median_r": 1.5731705259007587,
+        "pf": 2.9923245107924163,
+        "sum_r": 8.578909120850588,
+        "trades": 10,
+        "win_rate": 0.6
+      },
+      "soft": {
+        "active_trades": 47,
+        "avg_r_per_allocated_r": 0.1423319186329297,
+        "avg_r_per_signal": 0.05329876101999073,
+        "exposure_r": 17.6,
+        "full_risk_equivalent_trades": 17.6,
+        "max_dd_r": 2.959953776423744,
+        "max_losing_streak": 8,
+        "pf": 1.2146389754177607,
+        "signals": 47,
+        "sum_r": 2.5050417679395633,
+        "weighted_win_rate": 0.38352272727272724
+      }
+    },
+    "2025-H2": {
+      "baseline": {
+        "active_trades": 99,
+        "avg_r_per_allocated_r": 0.23162261871642675,
+        "avg_r_per_signal": 0.2316226187164267,
+        "exposure_r": 99.0,
+        "full_risk_equivalent_trades": 99.0,
+        "max_dd_r": 8.508034997144227,
+        "max_losing_streak": 8,
+        "pf": 1.3704612384569466,
+        "signals": 99,
+        "sum_r": 22.930639252926248,
+        "weighted_win_rate": 0.41414141414141414
+      },
+      "hard": {
+        "avg_r": 1.1806472703815856,
+        "max_dd_r": 2.144647209387916,
+        "median_r": 1.7545204094527858,
+        "pf": 4.340142314796298,
+        "sum_r": 17.709709055723785,
+        "trades": 15,
+        "win_rate": 0.6666666666666666
+      },
+      "soft": {
+        "active_trades": 99,
+        "avg_r_per_allocated_r": 0.46858293039142185,
+        "avg_r_per_signal": 0.16211076127177984,
+        "exposure_r": 34.25,
+        "full_risk_equivalent_trades": 34.25,
+        "max_dd_r": 2.671355378293086,
+        "max_losing_streak": 8,
+        "pf": 1.8480036248897016,
+        "signals": 99,
+        "sum_r": 16.0489653659062,
+        "weighted_win_rate": 0.48175182481751827
+      }
+    },
+    "2026-H1": {
+      "baseline": {
+        "active_trades": 140,
+        "avg_r_per_allocated_r": 0.14432316280343796,
+        "avg_r_per_signal": 0.14432316280343804,
+        "exposure_r": 140.0,
+        "full_risk_equivalent_trades": 140.0,
+        "max_dd_r": 10.28113267411953,
+        "max_losing_streak": 9,
+        "pf": 1.2268735371614465,
+        "signals": 140,
+        "sum_r": 20.205242792481314,
+        "weighted_win_rate": 0.4
+      },
+      "hard": {
+        "avg_r": 0.2742587243831478,
+        "max_dd_r": 7.786353584170767,
+        "median_r": -1.0370269872664564,
+        "pf": 1.456071186372031,
+        "sum_r": 14.535712392306833,
+        "trades": 53,
+        "win_rate": 0.4339622641509434
+      },
+      "soft": {
+        "active_trades": 140,
+        "avg_r_per_allocated_r": 0.20711563524932436,
+        "avg_r_per_signal": 0.09874977609208861,
+        "exposure_r": 66.75,
+        "full_risk_equivalent_trades": 66.75,
+        "max_dd_r": 4.924966054456215,
+        "max_losing_streak": 9,
+        "pf": 1.3360650422629305,
+        "signals": 140,
+        "sum_r": 13.824968652892402,
+        "weighted_win_rate": 0.41947565543071164
+      }
+    },
+    "2026-H2": {
+      "baseline": {
+        "active_trades": 70,
+        "avg_r_per_allocated_r": 0.46618824523803193,
+        "avg_r_per_signal": 0.4661882452380319,
+        "exposure_r": 70.0,
+        "full_risk_equivalent_trades": 70.0,
+        "max_dd_r": 8.524250272974877,
+        "max_losing_streak": 8,
+        "pf": 1.8087397349178744,
+        "signals": 70,
+        "sum_r": 32.633177166662236,
+        "weighted_win_rate": 0.45714285714285713
+      },
+      "hard": {
+        "avg_r": 0.21190171404195543,
+        "max_dd_r": 6.375619361453532,
+        "median_r": -1.053412644407575,
+        "pf": 1.3311604329950013,
+        "sum_r": 3.178525710629332,
+        "trades": 15,
+        "win_rate": 0.4
+      },
+      "soft": {
+        "active_trades": 70,
+        "avg_r_per_allocated_r": 0.3606852185300441,
+        "avg_r_per_signal": 0.14040960292776714,
+        "exposure_r": 27.25,
+        "full_risk_equivalent_trades": 27.25,
+        "max_dd_r": 5.583755369067493,
+        "max_losing_streak": 8,
+        "pf": 1.5967158963877217,
+        "signals": 70,
+        "sum_r": 9.828672204943702,
+        "weighted_win_rate": 0.43119266055045874
+      }
+    }
+  },
+  "soft_allocation": {
+    "bootstrap": {
+      "allocated_expectancy_minus_baseline_mean": {
+        "p2_5": 0.020961585831673055,
+        "p50": 0.10299311608657863,
+        "p97_5": 0.18640341275171146
+      },
+      "allocated_r_expectancy": {
+        "p2_5": 0.012868854736410291,
+        "p50": 0.17631090223994714,
+        "p97_5": 0.34177191191915324
+      },
+      "iterations": 10000,
+      "n": 498,
+      "realized_r_per_signal": {
+        "p2_5": 0.004885520360264058,
+        "p50": 0.06782453456522115,
+        "p97_5": 0.1327568558161486
+      }
+    },
+    "by_segment": {
+      "older_history": {
+        "active_trades": 203,
+        "avg_r_per_allocated_r": -0.09986333978437581,
+        "avg_r_per_signal": -0.03273844956970547,
+        "exposure_r": 66.55000000000001,
+        "full_risk_equivalent_trades": 66.55000000000001,
+        "max_dd_r": 11.753784664944934,
+        "max_losing_streak": 9,
+        "pf": 0.8640781785692366,
+        "signals": 203,
+        "sum_r": -6.645905262650211,
+        "weighted_win_rate": 0.31254695717505626
+      },
+      "recent_365d": {
+        "active_trades": 295,
+        "avg_r_per_allocated_r": 0.32436881012102176,
+        "avg_r_per_signal": 0.13716952224609316,
+        "exposure_r": 124.75,
+        "full_risk_equivalent_trades": 124.75,
+        "max_dd_r": 5.583755369067497,
+        "max_losing_streak": 9,
+        "pf": 1.5479785019897725,
+        "signals": 295,
+        "sum_r": 40.46500906259747,
+        "weighted_win_rate": 0.44288577154308617
+      }
+    },
+    "by_year": {
+      "2023": {
+        "active_trades": 21,
+        "avg_r_per_allocated_r": -0.23054654617528433,
+        "avg_r_per_signal": -0.053245273759529956,
+        "exposure_r": 4.85,
+        "full_risk_equivalent_trades": 4.85,
+        "max_dd_r": 2.175595393881304,
+        "max_losing_streak": 4,
+        "pf": 0.6904832522481956,
+        "signals": 21,
+        "sum_r": -1.118150748950129,
+        "weighted_win_rate": 0.2989690721649485
+      },
+      "2024": {
+        "active_trades": 121,
+        "avg_r_per_allocated_r": -0.17907373011784397,
+        "avg_r_per_signal": -0.06008589622135923,
+        "exposure_r": 40.60000000000001,
+        "full_risk_equivalent_trades": 40.60000000000001,
+        "max_dd_r": 9.57818927106363,
+        "max_losing_streak": 9,
+        "pf": 0.7648723553753961,
+        "signals": 121,
+        "sum_r": -7.270393442784466,
+        "weighted_win_rate": 0.28571428571428564
+      },
+      "2025": {
+        "active_trades": 146,
+        "avg_r_per_allocated_r": 0.35784006044061256,
+        "avg_r_per_signal": 0.12708224064277923,
+        "exposure_r": 51.85,
+        "full_risk_equivalent_trades": 51.85,
+        "max_dd_r": 3.3781019132507097,
+        "max_losing_streak": 8,
+        "pf": 1.6064086593500733,
+        "signals": 146,
+        "sum_r": 18.55400713384576,
+        "weighted_win_rate": 0.4484088717454195
+      },
+      "2026": {
+        "active_trades": 210,
+        "avg_r_per_allocated_r": 0.2516344772110224,
+        "avg_r_per_signal": 0.11263638503731478,
+        "exposure_r": 94.0,
+        "full_risk_equivalent_trades": 94.0,
+        "max_dd_r": 5.5837553690674895,
+        "max_losing_streak": 9,
+        "pf": 1.410588957408739,
+        "signals": 210,
+        "sum_r": 23.653640857836105,
+        "weighted_win_rate": 0.4228723404255319
+      }
+    },
+    "overall": {
+      "active_trades": 498,
+      "avg_r_per_allocated_r": 0.17678569681101564,
+      "avg_r_per_signal": 0.06790984698784594,
+      "exposure_r": 191.3,
+      "full_risk_equivalent_trades": 191.3,
+      "max_dd_r": 11.753784664944934,
+      "max_losing_streak": 9,
+      "pf": 1.2755362636227532,
+      "signals": 498,
+      "sum_r": 33.81910379994729,
+      "weighted_win_rate": 0.39754312598013586
+    },
+    "weight_counts": {
+      "0.10": 13,
+      "0.25": 327,
+      "0.50": 57,
+      "0.75": 85,
+      "1.00": 16
+    }
+  }
+}
