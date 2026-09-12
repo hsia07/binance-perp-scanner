@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from exchange_core.interface import SymbolRules
 from .client import BingXVstClient, valid_symbol
 from .adapter import BingXVstAdapter
 
@@ -135,16 +136,52 @@ class ForwardVstAdapter(BingXVstAdapter):
     def leverage_snapshot(self, symbol: str) -> dict:
         return self._translate_errors(self._client.leverage, symbol)
 
-    def symbol_rules(self, symbol: str):
+    @staticmethod
+    def _api_open(value) -> bool:
+        if type(value) is bool:
+            return value
+        if isinstance(value, str) and value.strip().lower() in {"true", "false"}:
+            return value.strip().lower() == "true"
+        raise ValueError("unexpected apiStateOpen value")
+
+    def symbol_rules(self, symbol: str) -> SymbolRules:
         # The execution core calls symbol_rules both during translation and again in
-        # preflight. On this forward-only adapter that call also acts as a live
-        # margin-mode invariant check, so a prepared symbol cannot silently drift to
-        # cross margin between setup and submission.
+        # preflight. Here it also re-checks the actual per-symbol margin mode, so a
+        # prepared symbol cannot silently drift back to cross margin.
         if symbol not in self._prepared_short_symbols:
             raise ValueError("symbol has not passed forward VST preparation")
         if self.margin_mode(symbol) != "ISOLATED":
             raise ValueError("prepared symbol is no longer ISOLATED")
-        return super().symbol_rules(symbol)
+        body = self._translate_errors(self._client.contracts)
+        rows = body.get("data") if isinstance(body, dict) else None
+        if not isinstance(rows, list):
+            raise ValueError("unexpected contracts response shape")
+        matches = [r for r in rows if isinstance(r, dict) and r.get("symbol") == symbol]
+        if len(matches) != 1:
+            raise ValueError(f"symbol {symbol!r} missing or ambiguous in contracts response")
+        row = matches[0]
+        try:
+            price_precision = int(row["pricePrecision"])
+            quantity_precision = int(row["quantityPrecision"])
+            tick_size = 10.0 ** (-price_precision)
+            step_size = 10.0 ** (-quantity_precision)
+            min_qty = float(row["tradeMinQuantity"])
+            min_notional = float(row["tradeMinUSDT"])
+            tradable = int(row["status"]) == 1 and self._api_open(row["apiStateOpen"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"invalid current BingX contract schema for {symbol}: {exc}") from exc
+        if tick_size <= 0 or step_size <= 0 or min_qty < 0 or min_notional < 0:
+            raise ValueError("invalid non-positive contract rule")
+        return SymbolRules(
+            symbol=symbol,
+            tick_size=tick_size,
+            step_size=step_size,
+            min_qty=min_qty,
+            min_notional=min_notional,
+            quote_asset=str(row.get("currency") or ""),
+            contract_type="PERPETUAL",
+            tradable=tradable,
+        )
 
     def prepare_short_symbol(self, symbol: str, *, leverage: int = 3) -> dict:
         """Fail-closed VST setup for one SHORT candidate.
