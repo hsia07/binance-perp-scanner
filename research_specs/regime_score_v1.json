@@ -1,0 +1,73 @@
+{
+  "version": "regime_score_v1",
+  "status": "FROZEN_FOR_DIAGNOSTIC",
+  "discovery_source": "v3.6 2024 Regime Autopsy",
+  "validation_status": "NOT_UNTOUCHED_VALIDATION",
+  "principle": "Score market suitability for SHORT-after-pump mean reversion. Do not modify entry, SL, TP, fees, or frozen trade outcomes.",
+  "normalization": {
+    "method": "causal_trailing_percentile_at_candidate_times",
+    "lookback_days": 180,
+    "minimum_prior_observations": 20,
+    "current_observation_excluded": true,
+    "future_observations_excluded": true,
+    "percentile_method": "midrank"
+  },
+  "components": {
+    "pump_quality": {
+      "weight": 0.40,
+      "subfeatures": {
+        "pump_reversal_rate_14d": {"weight": 0.60, "direction": "higher_is_better"},
+        "median_pump_return_14d": {"weight": 0.40, "direction": "higher_is_better"}
+      }
+    },
+    "dispersion": {
+      "weight": 0.30,
+      "subfeatures": {
+        "dispersion_24h": {"weight": 0.50, "direction": "higher_is_better"},
+        "dispersion_7d": {"weight": 0.50, "direction": "higher_is_better"}
+      }
+    },
+    "breadth": {
+      "weight": 0.20,
+      "subfeatures": {
+        "breadth_24h_pos": {"weight": 0.60, "direction": "higher_is_better"},
+        "breadth_24h_gt3": {"weight": 0.40, "direction": "higher_is_better"}
+      }
+    },
+    "volume_activity": {
+      "weight": 0.10,
+      "subfeatures": {
+        "median_quotevol_ratio_24h_to_30d": {
+          "weight": 1.00,
+          "direction": "moderate_percentile_is_better",
+          "transform": "1 - 2 * abs(percentile - 0.5), clipped to [0,1]"
+        }
+      }
+    }
+  },
+  "excluded_from_v1": {
+    "pump_continuation_rate_14d": "Direction was not coherent enough across exploratory analyses.",
+    "pump_top10pct_symbol_share_14d": "Large year-separation effect but insufficiently coherent outcome relationship across years.",
+    "pump_symbol_hhi_14d": "Same reason as concentration share; retain for monitoring only.",
+    "median_alt_corr_btc_7d": "Descriptive year separator, not yet stable enough as a causal gate.",
+    "median_alt_beta_7d": "Descriptive year separator, not yet stable enough as a causal gate.",
+    "funding_and_open_interest": "Excluded because full-history coverage is incomplete and would contaminate cross-year comparison."
+  },
+  "risk_tiers": [
+    {"score_min": 0.75, "score_max": 1.01, "risk_r": 1.00, "label": "STRONG"},
+    {"score_min": 0.55, "score_max": 0.75, "risk_r": 0.50, "label": "FAVORABLE"},
+    {"score_min": 0.35, "score_max": 0.55, "risk_r": 0.25, "label": "NEUTRAL"},
+    {"score_min": 0.00, "score_max": 0.35, "risk_r": 0.10, "label": "HOSTILE"}
+  ],
+  "warmup": {
+    "risk_r": 0.25,
+    "label": "WARMUP",
+    "reason": "Fewer than 20 causal prior candidate-context observations inside the 180-day normalization window."
+  },
+  "research_warnings": [
+    "v3.7 reuses the same historical trade sample that informed v3.6 discovery; retrospective performance is diagnostic only.",
+    "Percentiles are causal in time but are estimated only at candidate-trade timestamps, not from a continuous market-state series.",
+    "Current-universe survivorship bias remains because delisted historical perpetuals are not fully represented.",
+    "No v3.7 result can approve live trading; promotion requires separate walk-forward/untouched and forward-paper validation."
+  ]
+}

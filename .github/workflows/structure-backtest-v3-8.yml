@@ -1,0 +1,72 @@
+name: Structure Confluence Backtest v3.8 Locked Validation
+
+on:
+  push:
+    branches:
+      - research/structure-backtest-v3-8
+    paths:
+      - scripts/evaluate_regime_score_v3_8_locked.py
+      - scripts/evaluate_forward_paper_gate_v1.py
+      - research_specs/v38_validation_plan.json
+      - research_specs/forward_paper_trade_v1.schema.json
+      - backtest_results/structure_v3_7/candidate_trades_v37.csv
+      - forward_paper/v1/forward_trades.csv
+      - .github/workflows/structure-backtest-v3-8.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  locked-validation:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout v3.8 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/structure-backtest-v3-8
+          fetch-depth: 0
+          clean: false
+
+      - name: Verify Python
+        run: |
+          python3.10 --version
+
+      - name: Run locked temporal stability diagnostic
+        run: |
+          python3.10 scripts/evaluate_regime_score_v3_8_locked.py \
+            --input backtest_results/structure_v3_7/candidate_trades_v37.csv \
+            --plan research_specs/v38_validation_plan.json \
+            --output-dir backtest_results/structure_v3_8
+
+      - name: Evaluate frozen forward-paper gate
+        run: |
+          python3.10 scripts/evaluate_forward_paper_gate_v1.py \
+            --journal forward_paper/v1/forward_trades.csv \
+            --plan research_specs/v38_validation_plan.json \
+            --output forward_paper/v1/gate_status.json
+
+      - name: Commit reproducible v3.8 results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backtest_results/structure_v3_8 forward_paper/v1/gate_status.json
+          if git diff --cached --quiet; then
+            echo "No result changes to commit"
+          else
+            git commit -m "Record v3.8 locked validation results [skip ci]"
+            git push origin HEAD:research/structure-backtest-v3-8
+          fi
+
+      - name: Upload v3.8 research artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-backtest-v3-8-locked-validation
+          path: |
+            backtest_results/structure_v3_8
+            forward_paper/v1/gate_status.json
+            research_specs/v38_validation_plan.json
+            research_specs/forward_paper_trade_v1.schema.json
+          if-no-files-found: error
+          retention-days: 90

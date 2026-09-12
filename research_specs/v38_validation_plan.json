@@ -1,0 +1,60 @@
+{
+  "version": "v3.8_locked_validation_plan_v1",
+  "frozen_score_source": "backtest_results/structure_v3_7/REGIME_SCORE_V1_FREEZE.json",
+  "historical_status": "LOCKED_TEMPORAL_STABILITY_DIAGNOSTIC_ONLY",
+  "untouched_status": "NOT_UNTOUCHED_HISTORICAL_VALIDATION",
+  "principle": "Do not retune the v3.7 score, risk tiers, Candidate A entry, SL, TP, or fees. Historical work may only test temporal stability. True promotion evidence begins with data generated after the 2026-09-12 freeze date.",
+  "audit": {
+    "strict_future_timestamp_leakage_must_equal": 0,
+    "same_timestamp_candidate_pairs_are_not_future_leakage": true,
+    "same_timestamp_candidates_must_not_enter_each_others_percentile_history": true
+  },
+  "historical_windows": {
+    "calendar_quarter": {
+      "minimum_signals": 10
+    },
+    "rolling_180d": {
+      "step_days": 30,
+      "minimum_signals": 20
+    },
+    "calendar_year": true,
+    "older_vs_recent365": true
+  },
+  "retrospective_sanity_checks": {
+    "overall_allocated_pf_min": 1.20,
+    "overall_dd_ratio_vs_baseline_max": 0.35,
+    "rolling_180d_positive_allocated_sum_fraction_min": 0.60,
+    "rolling_180d_high_score_minus_low_score_positive_fraction_min": 0.60,
+    "core_years_favorable_raw_positive_count_min": 2,
+    "core_years": [2024, 2025, 2026],
+    "note": "These checks only decide whether the frozen score is worth forward validation. They cannot approve live trading because the same history influenced v3.6 discovery."
+  },
+  "score_groups": {
+    "high": ["FAVORABLE", "STRONG"],
+    "low": ["NEUTRAL", "HOSTILE"],
+    "strong_anomaly_policy": "Do not retune STRONG based on v3.7. Track it separately. If future STRONG reaches at least 25 closed trades and remains negative expectancy, the frozen score must fail review rather than silently change thresholds."
+  },
+  "forward_paper_freeze_date_utc": "2026-09-12T00:00:00Z",
+  "forward_paper_gate": {
+    "minimum_closed_trades": 75,
+    "minimum_calendar_days": 90,
+    "net_pf_min": 1.25,
+    "avg_r_per_allocated_r_min": 0.15,
+    "max_drawdown_r_max": 10.0,
+    "fill_observation_coverage_min": 0.98,
+    "market_data_completeness_min": 0.995,
+    "critical_execution_integrity_failures_max": 0,
+    "high_score_minus_low_score_observed_avg_r_must_be_positive": true,
+    "favorable_min_closed_trades_for_check": 25,
+    "favorable_raw_pf_min_when_checkable": 1.20,
+    "strong_min_closed_trades_for_check": 25,
+    "strong_avg_r_min_when_checkable": 0.0,
+    "all_metrics_net_of": ["fees", "slippage", "funding"],
+    "promotion_meaning": "Passing permits tiny-capital guarded live pilot only; it does not authorize unrestricted autonomous trading."
+  },
+  "known_limitations": [
+    "Current-universe survivorship bias remains in historical results because delisted historical perpetuals are not fully represented.",
+    "Funding and open interest remain excluded from the frozen v1 score because full-history coverage is incomplete.",
+    "Historical v3.8 windows are stability diagnostics, not untouched validation, because v3.6 discovery inspected the same overall period."
+  ]
+}
