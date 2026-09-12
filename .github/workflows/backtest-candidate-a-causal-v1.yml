@@ -1,0 +1,37 @@
+name: Candidate A Causal v1 Backtest
+
+on:
+  push:
+    branches:
+      - forward/v1-bingx-cleanroom
+    paths:
+      - scripts/backtest_candidate_a_causal_v1.py
+      - .github/workflows/backtest-candidate-a-causal-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-a-causal-v1-backtest
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: forward/v1-bingx-cleanroom
+          clean: false
+      - name: Run fully causal 3-year backtest
+        run: PYTHONPATH=. python3.10 scripts/backtest_candidate_a_causal_v1.py
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-a-causal-v1
+          path: backtest_results/candidate_a_causal_v1
+          if-no-files-found: warn
+          retention-days: 30
