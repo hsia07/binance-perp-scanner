@@ -1,0 +1,36 @@
+name: Strategy 1 TP0.5 Frozen OOS v1
+
+on:
+  push:
+    branches:
+      - research/strategy1-tp05-frozen-oos-v1
+    paths:
+      - scripts/validate_strategy1_tp05_frozen_oos_v1.py
+      - .github/workflows/strategy1-tp05-frozen-oos-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout frozen TP0.5 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy1-tp05-frozen-oos-v1
+          clean: false
+
+      - name: Run Strategy 1 TP0.5 frozen OOS validation
+        run: |
+          PYTHONPATH=. python3.10 scripts/validate_strategy1_tp05_frozen_oos_v1.py
+
+      - name: Upload frozen OOS results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy1-tp05-frozen-oos-v1
+          path: backtest_results/strategy1_tp05_frozen_oos_v1
+          if-no-files-found: error
+          retention-days: 90
