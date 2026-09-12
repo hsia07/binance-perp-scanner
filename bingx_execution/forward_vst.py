@@ -8,8 +8,9 @@ can_trade=True after a successful no-fill /order/test probe in this process.
 from __future__ import annotations
 
 from dataclasses import replace
+import math
 
-from exchange_core.interface import SymbolRules
+from exchange_core.interface import SymbolRules, TimestampedPrice, TimestampedQuote
 from .client import BingXVstClient, valid_symbol
 from .adapter import BingXVstAdapter
 
@@ -145,9 +146,6 @@ class ForwardVstAdapter(BingXVstAdapter):
         raise ValueError("unexpected apiStateOpen value")
 
     def symbol_rules(self, symbol: str) -> SymbolRules:
-        # The execution core calls symbol_rules both during translation and again in
-        # preflight. Here it also re-checks the actual per-symbol margin mode, so a
-        # prepared symbol cannot silently drift back to cross margin.
         if symbol not in self._prepared_short_symbols:
             raise ValueError("symbol has not passed forward VST preparation")
         if self.margin_mode(symbol) != "ISOLATED":
@@ -183,13 +181,38 @@ class ForwardVstAdapter(BingXVstAdapter):
             tradable=tradable,
         )
 
-    def prepare_short_symbol(self, symbol: str, *, leverage: int = 3) -> dict:
-        """Fail-closed VST setup for one SHORT candidate.
+    def mark_price(self, symbol: str) -> TimestampedPrice:
+        body = self._translate_errors(self._client.premium_index, symbol)
+        data = body.get("data") if isinstance(body, dict) else None
+        if not isinstance(data, dict) or data.get("symbol") != symbol:
+            raise ValueError("unexpected premium-index response shape/symbol")
+        try:
+            price = float(data["markPrice"])
+            observed_ms = int(data["updateTime"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"invalid premium-index fields: {exc}") from exc
+        if not math.isfinite(price) or price <= 0 or observed_ms <= 0:
+            raise ValueError("invalid premium-index price/timestamp")
+        return TimestampedPrice(observed_ms=observed_ms, price=price)
 
-        Requires hedge mode. Refuses to change margin mode if the symbol already has
-        any open order or non-zero position. Sets ISOLATED and the SHORT leverage to
-        a fixed value for reproducible forward-paper execution.
-        """
+    def best_bid_ask(self, symbol: str) -> TimestampedQuote:
+        body = self._translate_errors(self._client.book_ticker, symbol)
+        data = body.get("data") if isinstance(body, dict) else None
+        ticker = data.get("book_ticker") if isinstance(data, dict) else None
+        if not isinstance(ticker, dict) or ticker.get("symbol") != symbol:
+            raise ValueError("unexpected bookTicker response shape/symbol")
+        try:
+            bid = float(ticker["bid_price"])
+            ask = float(ticker["ask_price"])
+            observed_ms = int(ticker["time"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"invalid bookTicker fields: {exc}") from exc
+        if not all(math.isfinite(x) and x > 0 for x in (bid, ask)) or bid > ask or observed_ms <= 0:
+            raise ValueError("invalid bookTicker quote/timestamp")
+        return TimestampedQuote(observed_ms=observed_ms, bid=bid, ask=ask)
+
+    def prepare_short_symbol(self, symbol: str, *, leverage: int = 3) -> dict:
+        """Fail-closed VST setup for one SHORT candidate."""
         if not self._client.trade_permission_verified:
             raise ValueError("VST trade permission has not been verified in this process")
         if not self._translate_errors(self._client.position_mode):
