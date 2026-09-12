@@ -1,0 +1,36 @@
+name: Strategy 1 Profit Protection Lab v3
+
+on:
+  push:
+    branches:
+      - research/strategy1-profit-protection-lab-v3
+    paths:
+      - scripts/strategy1_profit_protection_lab_v3.py
+      - .github/workflows/strategy1-profit-protection-lab-v3.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout profit-protection branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy1-profit-protection-lab-v3
+          clean: false
+
+      - name: Run Strategy 1 profit-protection lab
+        run: |
+          PYTHONPATH=. python3.10 scripts/strategy1_profit_protection_lab_v3.py
+
+      - name: Upload profit-protection results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy1-profit-protection-lab-v3
+          path: backtest_results/strategy1_profit_protection_lab_v3
+          if-no-files-found: error
+          retention-days: 90
