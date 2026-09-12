@@ -2,6 +2,9 @@ name: BingX VST Cleanroom Inventory
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - forward/v1-bingx-cleanroom
 
 permissions:
   contents: read
