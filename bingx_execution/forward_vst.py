@@ -116,6 +116,10 @@ class ForwardVstClient(BingXVstClient):
 class ForwardVstAdapter(BingXVstAdapter):
     """BingXVstAdapter with empirically verified VST permission/mode state."""
 
+    def __init__(self, low_level_client):
+        super().__init__(low_level_client)
+        self._prepared_short_symbols: set[str] = set()
+
     def account_snapshot(self):
         snap = super().account_snapshot()
         hedge = self._translate_errors(self._client.position_mode)
@@ -131,6 +135,17 @@ class ForwardVstAdapter(BingXVstAdapter):
     def leverage_snapshot(self, symbol: str) -> dict:
         return self._translate_errors(self._client.leverage, symbol)
 
+    def symbol_rules(self, symbol: str):
+        # The execution core calls symbol_rules both during translation and again in
+        # preflight. On this forward-only adapter that call also acts as a live
+        # margin-mode invariant check, so a prepared symbol cannot silently drift to
+        # cross margin between setup and submission.
+        if symbol not in self._prepared_short_symbols:
+            raise ValueError("symbol has not passed forward VST preparation")
+        if self.margin_mode(symbol) != "ISOLATED":
+            raise ValueError("prepared symbol is no longer ISOLATED")
+        return super().symbol_rules(symbol)
+
     def prepare_short_symbol(self, symbol: str, *, leverage: int = 3) -> dict:
         """Fail-closed VST setup for one SHORT candidate.
 
@@ -138,9 +153,11 @@ class ForwardVstAdapter(BingXVstAdapter):
         any open order or non-zero position. Sets ISOLATED and the SHORT leverage to
         a fixed value for reproducible forward-paper execution.
         """
+        if not self._client.trade_permission_verified:
+            raise ValueError("VST trade permission has not been verified in this process")
         if not self._translate_errors(self._client.position_mode):
             raise ValueError("BingX VST account is not in hedge mode")
-        orders = self.open_orders(symbol)
+        orders = super().open_orders(symbol)
         snap = self.account_snapshot()
         active = []
         for row in snap.positions:
@@ -164,4 +181,5 @@ class ForwardVstAdapter(BingXVstAdapter):
         lev = self.leverage_snapshot(symbol)
         if int(lev.get("shortLeverage", -1)) != leverage:
             raise ValueError("failed to confirm requested SHORT leverage")
+        self._prepared_short_symbols.add(symbol)
         return {"margin_type": mode, "short_leverage": leverage}
