@@ -1,0 +1,24 @@
+name: BingX VST Public Shape Probe
+
+on:
+  push:
+    branches:
+      - forward/v1-bingx-cleanroom
+    paths:
+      - scripts/bingx_vst_public_shape_probe.py
+      - .github/workflows/bingx-vst-public-shape-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: forward/v1-bingx-cleanroom
+          clean: false
+      - run: python3.10 scripts/bingx_vst_public_shape_probe.py
