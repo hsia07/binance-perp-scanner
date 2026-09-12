@@ -6,7 +6,6 @@ on:
       - forward/v1-bingx-cleanroom
     paths:
       - scripts/causal_confluence_lab_v1.py
-      - .github/workflows/causal-confluence-lab-v1.yml
   workflow_dispatch:
 
 permissions:
@@ -18,15 +17,19 @@ concurrency:
 
 jobs:
   lab:
-    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           ref: forward/v1-bingx-cleanroom
-          clean: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install research dependencies
+        run: python -m pip install --upgrade pip requests
       - name: Run causal entry and confluence lab
-        run: PYTHONPATH=. python3.10 scripts/causal_confluence_lab_v1.py
+        run: PYTHONPATH=. python scripts/causal_confluence_lab_v1.py
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
