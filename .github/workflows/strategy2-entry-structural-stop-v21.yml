@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: pip install requests
       - name: Run Strategy 2.1 execution lab
-        run: python scripts/research_strategy2_entry_structural_stop_v21.py
+        run: PYTHONPATH=. python scripts/research_strategy2_entry_structural_stop_v21.py
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
