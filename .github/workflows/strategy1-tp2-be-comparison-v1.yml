@@ -1,0 +1,36 @@
+name: Strategy 1 TP2 BE Comparison v1
+
+on:
+  push:
+    branches:
+      - research/strategy1-tp2-be-comparison-v1
+    paths:
+      - scripts/strategy1_tp2_be_comparison_v1.py
+      - .github/workflows/strategy1-tp2-be-comparison-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 60
+    steps:
+      - name: Checkout TP2 comparison branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy1-tp2-be-comparison-v1
+          clean: false
+
+      - name: Run Strategy 1 TP2 break-even comparison
+        run: |
+          PYTHONPATH=. python3.10 scripts/strategy1_tp2_be_comparison_v1.py
+
+      - name: Upload TP2 comparison results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy1-tp2-be-comparison-v1
+          path: backtest_results/strategy1_tp2_be_comparison_v1
+          if-no-files-found: error
+          retention-days: 90
