@@ -1,0 +1,37 @@
+name: Strategy Batch 10 v1
+
+on:
+  push:
+    branches:
+      - research/strategy-batch-10-v1
+    paths:
+      - scripts/strategy_batch_10_v1.py
+      - research_specs/strategy_batch_10_v1.json
+      - .github/workflows/strategy-batch-10-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  batch-validation:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 60
+    steps:
+      - name: Checkout frozen batch branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-batch-10-v1
+          clean: false
+
+      - name: Run ten-strategy causal batch
+        run: |
+          PYTHONPATH=. python3.10 scripts/strategy_batch_10_v1.py
+
+      - name: Upload batch results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-batch-10-v1
+          path: backtest_results/strategy_batch_10_v1
+          if-no-files-found: error
+          retention-days: 90
