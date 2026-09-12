@@ -1,0 +1,74 @@
+{
+  "version": "universal_factor_zoo_v14_prereg",
+  "status": "PREREGISTRATION_ONLY_DO_NOT_RUN_FACTOR_EVOLUTION_YET",
+  "purpose": "Define data-readiness and anti-overfit rules before adding a large factor zoo.",
+  "locked_final_holdout_start_utc": "2025-09-13T00:00:00Z",
+  "data_readiness": {
+    "minimum_total_effective_market_event_blocks": 1000,
+    "minimum_effective_blocks_per_major_regime": 100,
+    "minimum_distinct_calendar_months": 36,
+    "maximum_single_symbol_share": 0.10,
+    "maximum_single_event_block_share": 0.02,
+    "require_point_in_time_symbol_universe": true,
+    "require_as_known_timestamps_for_external_factors": true,
+    "require_delisted_and_failed_assets_in_history": true
+  },
+  "selection": {
+    "mode": "pareto_frontier",
+    "objectives_maximize": ["lcb_expectancy", "effective_n", "regime_stability", "cost_robustness"],
+    "objectives_minimize": ["portfolio_drawdown", "complexity", "concentration", "factor_family_redundancy"],
+    "fixed_weight_scalar_score_role": "tie_break_only"
+  },
+  "ecology": {
+    "selection_cadence": "evidence_triggered_or_quarterly_not_fixed_monthly",
+    "parent_eligibility": "minimum_effective_n_not_raw_trade_count",
+    "mutation_model": "poisson_gene_edits",
+    "target_mutations_per_child_mean": 2.0,
+    "crossover_model": "module_level",
+    "modules": ["event_context", "entry", "risk_stop", "target_exit", "management", "regime_filters"],
+    "phenotype_deduplication": true,
+    "trade_set_similarity_penalty": true,
+    "exact_clone_limit": 1
+  },
+  "factor_zoo": {
+    "primitive_factor_target_range": [100, 300],
+    "families": ["price_structure", "volume_liquidity", "derivatives", "cross_sectional", "regime", "macro", "on_chain", "calendar_microstructure"],
+    "allowed_transforms": ["zscore", "percentile", "slope", "change", "ratio", "interaction", "multi_timeframe"],
+    "family_aware_complexity_penalty": true,
+    "synthetic_decoy_genes": 100,
+    "decoy_requirement": "decoy survival must remain near null expectation and materially below real-factor survival"
+  },
+  "effective_evidence": {
+    "unit": "market_event_block",
+    "fixed_six_hour_bucket_is_provisional_only": true,
+    "target_method": "event_clustering_plus_block_bootstrap",
+    "correlated_symbols_within_same_event_are_not_independent": true
+  },
+  "portfolio_simulation": {
+    "required": true,
+    "concurrent_position_limits": true,
+    "shared_capital": true,
+    "fees": true,
+    "slippage": true,
+    "funding": true,
+    "portfolio_level_drawdown": true
+  },
+  "null_families": [
+    "event_block_shuffle",
+    "within_regime_event_permutation",
+    "circular_time_shift"
+  ],
+  "null_requirement": "champion must beat the hardest preregistered null family, not a selected favorable null",
+  "benchmark": {
+    "equal_compute_random_search": true,
+    "same_genome_evaluation_budget": true,
+    "evolution_must_outperform_random_search_on_frozen_validation": true
+  },
+  "validation": {
+    "development_2023_2025_is_not_final_oos": true,
+    "factor_engine_and_all_hyperparameters_freeze_before_final_holdout": true,
+    "final_holdout_open_once": true,
+    "no_retuning_after_final_holdout": true
+  },
+  "promotion_rule": "Do not begin universal factor evolution unless data_readiness passes and v13 core engine certification is interpretable."
+}
