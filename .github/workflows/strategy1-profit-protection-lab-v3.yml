@@ -1,5 +1,6 @@
 name: Strategy 1 Profit Protection Lab v3
 
+# Frozen exploratory management set v3; this comment-only change triggers Actions.
 on:
   push:
     branches:
