@@ -1,0 +1,96 @@
+{
+  "version": "strategy_evolution_champion_v12",
+  "research_only": true,
+  "order_placement": false,
+  "engine_frozen_before_first_result": true,
+  "source": "backtest_results/structure_v3_7/candidate_trades_v37.csv",
+  "evolution_start_utc": "2023-09-13T00:00:00Z",
+  "freeze_utc": "2024-09-13T00:00:00Z",
+  "validation_end_utc": "2025-09-13T00:00:00Z",
+  "locked_final_holdout_start_utc": "2025-09-13T00:00:00Z",
+  "worlds": {
+    "real_seed_count": 30,
+    "null_seed_count": 100,
+    "base_seed": 20260913,
+    "null_method": "shuffle net_r within each UTC calendar month across evolution+validation development rows; preserve feature rows and each month's exact return distribution"
+  },
+  "ecology": {
+    "islands": 8,
+    "population_per_island": 64,
+    "grace_seasons": 3,
+    "cull_fraction_per_season": 0.25,
+    "crossover_probability": 0.50,
+    "mutation_probability_per_gene": 0.08,
+    "migration_every_seasons": 4,
+    "migrants_per_island": 1,
+    "elite_parent_fraction": 0.50,
+    "minimum_parent_trades": 5,
+    "maximum_exact_clones_per_island": 1
+  },
+  "champion_fitness": {
+    "cluster_hours": 6,
+    "prior_effective_clusters": 8,
+    "confidence_half_life_effective_n": 12,
+    "lcb_z": 1.0,
+    "pf_cap": 3.0,
+    "lcb_weight": 0.55,
+    "confidence_expectancy_weight": 0.20,
+    "confidence_log_pf_weight": 0.10,
+    "confidence_stability_weight": 0.10,
+    "confidence_bonus_weight": 0.05,
+    "drawdown_penalty": 0.020,
+    "complexity_penalty": 0.010
+  },
+  "freeze_selection": {
+    "minimum_evolution_trades": 5,
+    "minimum_age_seasons": 4,
+    "preselect_unique_genomes_per_world": 64,
+    "minimum_effective_n_for_champion_pool": 3,
+    "top_champions_per_world": 20
+  },
+  "validation_evidence_gate": {
+    "minimum_validation_trades": 10,
+    "minimum_effective_n": 6,
+    "minimum_avg_r": 0.0,
+    "minimum_pf": 1.0,
+    "maximum_drawdown_r": 12.0
+  },
+  "champion_certification": {
+    "null_percentile": 0.99,
+    "maximum_empirical_p": 0.01
+  },
+  "genome": {
+    "event_return_min": [0.15, 0.175, 0.20, 0.225, 0.25, 0.30],
+    "target_rr_min": [1.50, 1.75, 2.00, 2.25, 2.50],
+    "risk_pct_max": [0.015, 0.020, 0.025, 0.030],
+    "confluence_min": [0, 2, 3, 4],
+    "require_fib": [false, true],
+    "require_fvg": [false, true],
+    "require_neckline_retest": [false, true],
+    "require_double_pattern": [false, true],
+    "require_one_hour_confirm": [false, true],
+    "require_four_hour_ok": [false, true],
+    "veto_risk_off": [false, true],
+    "veto_strong_btc_momentum": [false, true],
+    "require_alt_hot": [false, true],
+    "veto_high_vol": [false, true],
+    "veto_deep_drawdown": [false, true],
+    "require_v37_ready": [false, true],
+    "behavior_event_n_min": [0, 5, 10, 20],
+    "pump_reversal_rate_min": [0.0, 0.2, 0.3, 0.4, 0.5],
+    "btc_7d_range_max": [999.0, 0.10, 0.20, 0.30]
+  },
+  "anti_overfit": [
+    "v12 is a new major protocol after v11; v11 remains an immutable failed/diagnostic baseline.",
+    "Evolution and frozen validation are temporally separated; no DNA changes are allowed after freeze_utc.",
+    "Win rate is not rewarded alone: it combines with average win and average loss into expectancy.",
+    "Trade count affects confidence, not raw profitability; effective N clusters correlated trades into six-hour market-event buckets.",
+    "Small samples are shrunk toward zero and penalized through a lower-confidence-bound expectancy estimate.",
+    "Every organism sees every matching evolution trade; there is no random execution-slot advantage.",
+    "Each world freezes a fixed-size mature top champion pool so real genomes are not blocked from validation by a training-period pass/fail gate.",
+    "The same frozen engine is run on 30 real worlds and 100 monthly-shuffled null worlds.",
+    "A certified champion must pass frozen-validation evidence gates and beat the 99th percentile of null-world champions with empirical p <= 0.01.",
+    "2025-09-13 onward remains locked and unread.",
+    "Do not retune v12 after observing results; any redesign requires a new major research version."
+  ]
+}
