@@ -1,0 +1,37 @@
+name: Candidate A Forward Shadow
+
+on:
+  push:
+    branches:
+      - forward/v1-bingx-cleanroom
+    paths:
+      - scripts/forward_candidate_a_shadow.py
+      - .github/workflows/forward-candidate-a-shadow.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-a-forward-shadow
+  cancel-in-progress: false
+
+jobs:
+  shadow:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: forward/v1-bingx-cleanroom
+          clean: false
+      - name: Run causal no-order shadow scan
+        run: PYTHONPATH=. python3.10 scripts/forward_candidate_a_shadow.py
+      - name: Upload shadow report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-a-forward-shadow
+          path: artifacts/forward_candidate_a_shadow.json
+          if-no-files-found: warn
+          retention-days: 30
