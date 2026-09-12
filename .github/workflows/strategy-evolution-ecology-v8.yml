@@ -1,0 +1,35 @@
+name: Strategy Evolution Ecology v8
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-ecology-v8
+    paths:
+      - research_specs/evolution_ecology_v8.json
+      - scripts/strategy_evolution_ecology_v8.py
+      - scripts/strategy_evolution_ecology_v6.py
+      - .github/workflows/strategy-evolution-ecology-v8.yml
+  workflow_dispatch:
+
+jobs:
+  ecology-v8:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout ecology v8 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-evolution-ecology-v8
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Run viable scarce-resource island ecology
+        run: python scripts/strategy_evolution_ecology_v8.py
+      - name: Upload ecology v8 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-ecology-v8
+          path: backtest_results/strategy_evolution_ecology_v8/
+          if-no-files-found: error
+          retention-days: 90
