@@ -1,0 +1,49 @@
+name: v3.8 Paper Dashboard Smoke
+
+on:
+  push:
+    branches:
+      - research/v38-paper-dashboard-v1
+    paths:
+      - 'scripts/v38_paper_dashboard.py'
+      - 'scripts/v38_decision_log.py'
+      - 'forward_paper/v1/shadow_config.json'
+      - '.github/workflows/v38-paper-dashboard-smoke.yml'
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile dashboard and logger
+        run: |
+          python3 -m py_compile scripts/v38_paper_dashboard.py scripts/v38_decision_log.py
+      - name: Validate shadow snapshot
+        run: |
+          python3 - <<'PY'
+          import json
+          from scripts.v38_paper_dashboard import snapshot
+          s = snapshot()
+          assert s['summary']['starting_equity_usdt'] == 1000.0
+          assert s['summary']['fixed_full_risk_usdt'] == 10.0
+          assert s['summary']['exchange_equity_used_for_sizing'] is False
+          print(json.dumps(s['summary'], indent=2, sort_keys=True))
+          PY
+      - name: Validate decision logger without touching real journal
+        run: |
+          tmp="$(mktemp)"
+          python3 scripts/v38_decision_log.py \
+            --symbol TESTUSDT --side SHORT --verdict REJECT \
+            --reason smoke_test_only --regime-score 0.60 \
+            --regime-tier FAVORABLE --risk-weight-r 0.5 \
+            --out "$tmp"
+          python3 - "$tmp" <<'PY'
+          import json, sys
+          rows=[json.loads(x) for x in open(sys.argv[1], encoding='utf-8') if x.strip()]
+          assert len(rows)==1
+          assert rows[0]['shadow_risk_budget_usdt']==5.0
+          assert rows[0]['order_placement'] is False
+          print('decision logger smoke PASS')
+          PY
