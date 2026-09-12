@@ -1,0 +1,36 @@
+name: BingX VST Path Audit
+
+on:
+  push:
+    branches: [ops/bingx-cleanroom-audit]
+    paths: [.github/workflows/bingx-path-audit.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-paths:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ops/bingx-cleanroom-audit
+          clean: false
+      - name: Find candidate paths only
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '# Candidate BingX/VST/trading paths (names only; no file contents)'
+          for root in /home/github-runner /opt /srv /var/lib; do
+            [ -e "$root" ] || continue
+            find "$root" -maxdepth 6 \
+              \( -iname '*bingx*' -o -iname '*vst*' -o -iname '*paper*trad*' -o -iname '*trading*bot*' \) \
+              -printf '%y %p\n' 2>/dev/null || true
+          done
+          echo '# Env-file paths near candidate project roots (names only)'
+          find /home/github-runner -maxdepth 6 -type f \
+            \( -name '.env' -o -name '.env.*' -o -iname '*credential*' \) \
+            -printf '%p\n' 2>/dev/null | head -200 || true
