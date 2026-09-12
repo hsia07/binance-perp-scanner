@@ -1,0 +1,37 @@
+name: Loser Autopsy Confluence v1
+
+on:
+  push:
+    branches:
+      - research/loser-autopsy-confluence-v1
+    paths:
+      - scripts/loser_autopsy_confluence_v1.py
+      - research_specs/loser_autopsy_confluence_v1.json
+      - .github/workflows/loser-autopsy-confluence-v1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  autopsy:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout loser-autopsy branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/loser-autopsy-confluence-v1
+          clean: false
+
+      - name: Run frozen CSV loser autopsy
+        run: |
+          PYTHONPATH=. python3.10 scripts/loser_autopsy_confluence_v1.py
+
+      - name: Upload loser-autopsy results
+        uses: actions/upload-artifact@v4
+        with:
+          name: loser-autopsy-confluence-v1
+          path: backtest_results/loser_autopsy_confluence_v1
+          if-no-files-found: error
+          retention-days: 90
