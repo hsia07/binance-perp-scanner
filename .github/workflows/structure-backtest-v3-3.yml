@@ -1,0 +1,58 @@
+name: Structure Confluence Backtest v3.3 Regime Research
+
+on:
+  push:
+    branches:
+      - research/structure-backtest-v3-3
+    paths:
+      - scripts/backtest_structure_confluence_v2.py
+      - scripts/backtest_structure_confluence_v3_3_regime.py
+      - backtest_results/structure_v3_2/candidate_trades.csv
+      - .github/workflows/structure-backtest-v3-3.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regime-research:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 90
+    steps:
+      - name: Checkout v3.3 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/structure-backtest-v3-3
+          fetch-depth: 0
+          clean: false
+
+      - name: Verify Python
+        run: |
+          python3.10 --version
+          python3.10 -c "import requests; print('requests', requests.__version__)"
+
+      - name: Run causal regime research on frozen v3.2 trades
+        run: |
+          python3.10 scripts/backtest_structure_confluence_v3_3_regime.py \
+            --input backtest_results/structure_v3_2/candidate_trades.csv \
+            --output-dir backtest_results/structure_v3_3
+
+      - name: Commit reproducible v3.3 research results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backtest_results/structure_v3_3
+          if git diff --cached --quiet; then
+            echo "No result changes to commit"
+          else
+            git commit -m "Record v3.3 regime research results [skip ci]"
+            git push origin HEAD:research/structure-backtest-v3-3
+          fi
+
+      - name: Upload v3.3 research artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-backtest-v3-3-regime
+          path: backtest_results/structure_v3_3
+          if-no-files-found: error
+          retention-days: 90
