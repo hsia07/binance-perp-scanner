@@ -1,0 +1,37 @@
+name: Candidate A 1h Causality Audit
+
+on:
+  push:
+    branches:
+      - forward/v1-bingx-cleanroom
+    paths:
+      - scripts/audit_candidate_a_1h_causality.py
+      - .github/workflows/audit-candidate-a-1h-causality.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-a-1h-causality-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: forward/v1-bingx-cleanroom
+          clean: false
+      - name: Run 3-year causal-integrity audit
+        run: PYTHONPATH=. python3.10 scripts/audit_candidate_a_1h_causality.py
+      - name: Upload audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-a-1h-causality-audit
+          path: backtest_results/candidate_a_1h_causality_audit
+          if-no-files-found: warn
+          retention-days: 30
