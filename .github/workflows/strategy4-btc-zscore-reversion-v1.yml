@@ -1,0 +1,22 @@
+name: Strategy 4 BTC Zscore Reversion v1
+on:
+  push:
+    branches: [research/strategy4-btc-zscore-reversion-v1]
+  workflow_dispatch:
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas numpy
+      - name: Run exploratory BTC-only causal lab
+        run: python scripts/research_strategy4_btc_zscore_reversion_v1.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strategy4-btc-zscore-reversion-v1
+          path: backtest_results/strategy4_btc_zscore_reversion_v1/
+          retention-days: 30
