@@ -1,0 +1,71 @@
+name: v15 Retired Final Stress v1
+on:
+  push:
+    branches: [research/v15-retired-final-stress-v1]
+    paths: [.github/workflows/v15-retired-final-stress-v1.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v15-retired-final-stress-v1-single-evaluation
+  cancel-in-progress: false
+jobs:
+  stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PYTHONPATH: '.:scripts'
+      PYTHONHASHSEED: '0'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Enforce preregistration and unchanged inherited code
+        run: |
+          git merge-base --is-ancestor 66f13ec2b4a3af2a648eba9c65a635b92e17c2dc HEAD
+          git diff --exit-code 66f13ec2b4a3af2a648eba9c65a635b92e17c2dc -- research_specs/v15_retired_final_stress_v1.json
+          git diff --exit-code 7e7fa6059dc0ab907ca1f1b4d648beb1b508dc99 -- scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1.py research_specs/universal_factor_zoo_v14_funding_aware_final_holdout_v1.json research_specs/universal_factor_zoo_v15_breeding_generation1.json scripts/universal_evolution_v15_breeding_core_v1.py scripts/universal_evolution_v14_funding_aware_core_v2.py
+      - name: Fail closed on repeated workflow execution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request
+          assert os.environ['GITHUB_RUN_ATTEMPT']=='1','No automatic retry of stress'
+          url='https://api.github.com/repos/hsia07/binance-perp-scanner/actions/workflows/v15-retired-final-stress-v1.yml/runs?per_page=100'
+          req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})
+          with urllib.request.urlopen(req,timeout=30) as r:d=json.load(r)
+          assert d['total_count']==1,'Previous stress run exists; stop for review'
+          assert str(d['workflow_runs'][0]['id'])==os.environ['GITHUB_RUN_ID']
+          print('FIRST_STRESS_RUN_GUARD_PASS')
+          PY
+      - name: Install numerical dependencies
+        run: python -m pip install numpy==2.2.6 pandas==2.3.3
+      - name: Fetch exact Stage1 artifact and verify digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/download_v15_stress_inputs.py --mode stage1
+      - name: Run adverse-case tests without stress inputs
+        run: python -m unittest discover -s tests -p test_v15_retired_final_stress_v1.py -v
+      - name: Download only locked training and retired-window neutral inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/download_v15_stress_inputs.py --mode stress-inputs
+      - name: Evaluate fixed v15 primary and diagnostic siblings - never new Final
+        run: python scripts/run_v15_retired_final_stress_v1.py
+      - name: Preserve result or invalid-run evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-retired-final-stress-v1
+          path: |
+            stress_out/
+            research_specs/v15_retired_final_stress_v1.json
+          if-no-files-found: error
+          retention-days: 90
