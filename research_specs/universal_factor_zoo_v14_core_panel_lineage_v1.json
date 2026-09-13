@@ -1,0 +1,50 @@
+{
+  "version": "universal_factor_zoo_v14_core_panel_lineage_v1",
+  "research_only": true,
+  "strategy_outcomes_read": false,
+  "future_return_labels_read": false,
+  "final_holdout_read": false,
+  "neutral_parent": {
+    "run_id": 34728458722,
+    "head_sha": "811dc99071653ac441a7b38f70b214c947fd9a45",
+    "artifact_id": 10308143016,
+    "artifact_name": "universal-factor-zoo-v14-neutral-panel-v1",
+    "artifact_digest": "sha256:3d7dc2104e1e8a0c0363c24792d5c1613ea1af73697390e7b9786e3228db2f3f",
+    "rows": 806043,
+    "anchors": 2876,
+    "unique_symbols": 565,
+    "integrity_status": "PASS",
+    "missing_cells": 0,
+    "panel_start_utc": "2023-09-13T00:00:00Z",
+    "panel_end_utc_exclusive": "2025-09-01T00:00:00Z"
+  },
+  "derivative_timestamp_audit": {
+    "run_id": 34728427789,
+    "head_sha": "78807c5724f8f366e36f9379ba136d29457a66e9",
+    "artifact_id": 10309125971,
+    "artifact_digest": "sha256:4b69928abf5ed2603454b35d1b167ac7e0c848fd758309676b6fd88808c89b72"
+  },
+  "derivative_coverage_audit": {
+    "run_id": 34728333175,
+    "head_sha": "ce4305ab0306c64569b834d7a83843ef95612796",
+    "artifact_id": 10308416614,
+    "artifact_digest": "sha256:ea4b0df89b0be8161b733dd7d098c4b4c87338af28e62a27b9b99bb9a524bd14"
+  },
+  "derivative_parser_smoke": {
+    "run_id": 34728675160,
+    "head_sha": "192b2fb862d27cffae19ec099d28628e23aa0bfb",
+    "artifact_id": 10308607402,
+    "artifact_digest": "sha256:493c69cf074dee9ef45d494dece1c39ab9b9a869590be755fe74fca9d85e5917",
+    "all_as_known_times_strictly_before_anchor": true
+  },
+  "core_scale_audit": {
+    "run_id": 34728609467,
+    "head_sha": "12a6f7840a33832f29ff9fcb898267a98ddd852c",
+    "artifact_id": 10308996696,
+    "artifact_digest": "sha256:25372711833b9468fd049c444e57fbee9d36b68a76fdb15b7407fb4899ca1622",
+    "compressed_archive_gib": 2.888061729259789,
+    "funding_basis_archive_gib_approx": 0.3957519857212901,
+    "metrics_archive_gib": 2.492309743538499
+  },
+  "lineage_policy": "All downstream v14 factor sidecars must key exactly to this frozen neutral parent. The neutral parent may not be rebuilt or silently substituted. Any replacement requires a new lineage version and new downstream artifacts."
+}
