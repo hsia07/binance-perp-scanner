@@ -1,0 +1,88 @@
+{
+  "version": "universal_factor_zoo_v14_certification_nulls_v1",
+  "status": "PREREGISTERED_BEFORE_CERTIFICATION_NULLS",
+  "research_only": true,
+  "purpose": "Run 200 full-search null worlds under the frozen v14 Universal Evolution rules to test whether the Stage 1 best real candidate remains extreme relative to preregistered null search distributions. Final Holdout remains unopened.",
+  "locked_parent": {
+    "stage1_branch": "research/v14-universal-evolution-v1",
+    "stage1_search_spec_path": "research_specs/universal_factor_zoo_v14_universal_evolution_v1.json",
+    "stage1_search_spec_blob_sha": "d0614a5c89532d778dd3b869e6890e4ada8c9b59",
+    "stage1_aggregate_run_id": 34759747522,
+    "stage1_aggregate_artifact_id": 10318811322,
+    "stage1_aggregate_artifact_digest": "sha256:221bc18113523738261014d5ec039427a5361711970163fbe10d87c1d96f7452",
+    "source_head_sha": "47b59824f9667c583386613a09ccd6bf5749ca70",
+    "factor_artifact_id": 10310887804,
+    "path_artifact_id": 10317632749,
+    "gene_registry_artifact_id": 10316899205,
+    "environment_audit_run_id": 34757284958
+  },
+  "locked_observed_stage1_statistics": {
+    "best_real_validation_score": 0.09053696907076637,
+    "real_median_best_validation_score": -0.3614192085088548,
+    "real_validation_pass_worlds": 3,
+    "real_worlds": 8,
+    "best_real_run_idx": 5,
+    "best_real_side": "short",
+    "best_real_hold_h": 48,
+    "best_real_stop_atr": 3.0,
+    "best_real_tp_atr": 1.5,
+    "best_real_validation_n": 213,
+    "best_real_validation_effective_anchors": 130,
+    "best_real_validation_expectancy_r": 0.10056016158679841,
+    "best_real_validation_profit_factor": 1.4224601519646298,
+    "best_real_validation_lcb_expectancy_r": 0.016838121554797615,
+    "best_real_validation_positive_month_fraction": 1.0,
+    "best_real_validation_max_drawdown_r": 4.698165327310562,
+    "best_real_validation_noise_gene_count": 0
+  },
+  "null_design": {
+    "world_count": 200,
+    "families": {
+      "symbolwise_circular_outcome_shift": 100,
+      "within_month_outcome_permutation": 100
+    },
+    "groups": 20,
+    "worlds_per_group": 10,
+    "seed_base": 340001,
+    "nullmap_seed_offset": 777777,
+    "full_evolution_search_per_world": true,
+    "evaluations_per_world": 1536,
+    "reuse_identical_frozen_search_rules": true,
+    "reuse_identical_candidate_gates": true,
+    "reuse_identical_factor_path_gene_artifacts": true,
+    "no_stage1_discovery_null_seed_reuse": true
+  },
+  "certification_test": {
+    "reference_statistic": "best_real_validation_score",
+    "null_statistic_per_world": "best_validation_score after the same full evolutionary search and frozen validation protocol",
+    "empirical_p_formula": "(1 + count(null_statistic >= observed_reference_statistic)) / (1 + number_of_null_worlds_in_family)",
+    "family_alpha": 0.05,
+    "hardest_preregistered_null_is_binding": true,
+    "binding_empirical_p": "max(family_empirical_p)",
+    "null_certification_pass_if": "every preregistered null family empirical p <= 0.05",
+    "secondary_diagnostics": [
+      "family median best validation score",
+      "family 95th percentile best validation score",
+      "family 99th percentile best validation score",
+      "family maximum best validation score",
+      "family validation-gate pass count"
+    ]
+  },
+  "interpretation": {
+    "pass_label": "NULL_CERTIFICATION_PASS_NOT_DEPLOYMENT_CERTIFIED",
+    "fail_label": "NULL_CERTIFICATION_FAIL_NO_CERTIFIED_EDGE",
+    "passing_200_nulls_does_not_open_final": true,
+    "passing_200_nulls_does_not_certify_deployment": true,
+    "realized_funding_cashflow_must_be_added_and_revalidated_before_deployment_claim": true,
+    "final_holdout_read": false
+  },
+  "anti_overfit": {
+    "do_not_change_stage1_genome_space": true,
+    "do_not_change_stage1_gates": true,
+    "do_not_change_stage1_evaluation_budget": true,
+    "do_not_change_null_families_after_results": true,
+    "do_not_change_alpha_after_results": true,
+    "do_not_open_final_holdout": true,
+    "implementation_bug_fixes_may_preserve_but_not_relax_preregistered_rules": true
+  }
+}
