@@ -1,0 +1,45 @@
+name: v14 Path Substrate Preflight
+
+on:
+  push:
+    branches: [research/v14-path-v1]
+    paths:
+      - 'research_specs/universal_factor_zoo_v14_path_substrate_v1.json'
+      - 'scripts/v14_path_build.py'
+      - '.github/workflows/v14-path-preflight.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Download frozen OI parent
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: parent
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - name: Verify immutable parent and prereg
+        run: |
+          test -f parent/oi_positioning_factor_panel.csv.gz
+          test -f research_specs/universal_factor_zoo_v14_path_substrate_v1.json
+          python - <<'PY'
+          import json
+          x=json.load(open('research_specs/universal_factor_zoo_v14_path_substrate_v1.json'))
+          assert x['parent']['artifact_id']==10310887804
+          assert x['parent']['rows_expected']==806043
+          assert x['final_holdout_read'] is False
+          print('preflight parent lock PASS')
+          PY
+      - name: Initialize path builder
+        run: python scripts/v14_path_build.py
