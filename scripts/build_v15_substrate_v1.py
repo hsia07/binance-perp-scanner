@@ -7,14 +7,14 @@ KEY_CANDIDATES = [("anchor_t", "symbol"), ("timestamp", "symbol")]
 FORBIDDEN_EXACT = {"outcome", "pnl", "profit", "win", "loss", "mfe", "mae", "exit_label", "tp_hit", "sl_hit", "realized_r"}
 FORBIDDEN_PREFIXES = ("future_", "forward_", "outcome_")
 
-def normalize(df, name):
+def parse_time(values):\n    if pd.api.types.is_numeric_dtype(values):\n        nums = pd.to_numeric(values, errors="raise")\n        unit = "ms" if nums.abs().max() > 1e11 else "s"\n        return pd.to_datetime(nums, unit=unit, utc=True, errors="raise")\n    return pd.to_datetime(values, utc=True, errors="raise")\n\ndef normalize(df, name):
     if "anchor_t" not in df.columns:
         if "timestamp" not in df.columns:
             raise ValueError(f"{name}: missing anchor_t/timestamp")
         df = df.rename(columns={"timestamp": "anchor_t"})
     if "symbol" not in df.columns:
         raise ValueError(f"{name}: missing symbol")
-    df["anchor_t"] = pd.to_datetime(df["anchor_t"], utc=True, errors="raise")
+    df["anchor_t"] = parse_time(df["anchor_t"])
     if df[["anchor_t", "symbol"]].duplicated().any():
         raise ValueError(f"{name}: duplicate anchor_t/symbol")
     return df
@@ -34,7 +34,7 @@ def check_causal_factor(df, start, end):
         raise ValueError(f"factor: forbidden causal columns {bad}")
     for c in ("input_time_min", "input_time_max"):
         if c in df.columns:
-            t = pd.to_datetime(df[c], utc=True, errors="raise")
+            t = parse_time(df[c])
             if c == "input_time_min":
                 if (t > df["anchor_t"]).any():
                     raise ValueError("factor: future input_time_min")
