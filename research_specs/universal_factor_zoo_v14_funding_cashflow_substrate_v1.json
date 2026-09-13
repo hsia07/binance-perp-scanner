@@ -1,0 +1,66 @@
+{
+  "version": "universal_factor_zoo_v14_funding_cashflow_substrate_v1",
+  "status": "PREREGISTERED_BEFORE_BUILD",
+  "research_only": true,
+  "purpose": "Build a side-neutral realized funding-rate cashflow substrate for the full v14 train/selection/validation research window before any new funding-aware evolutionary search. This is data engineering only; no genome ranking, strategy selection, threshold tuning, or Final Holdout access is allowed.",
+  "locked_parent": {
+    "path_artifact_run_id": 34756702120,
+    "path_artifact_id": 10317632749,
+    "path_artifact_name": "v14-path-substrate-v1-fix1",
+    "path_artifact_digest": "sha256:6f678b8b72afc34d4197ca722df5b4f420b5ae95c53f292d0d8c576b5efe347c",
+    "rows_expected": 806043,
+    "environment_audit_run_id": 34757284958
+  },
+  "source": {
+    "provider": "Binance Vision USD-M",
+    "dataset": "fundingRate",
+    "timestamp_field": "calc_time",
+    "rate_field": "last_funding_rate",
+    "monthly_archives": {
+      "start": "2023-09",
+      "end": "2025-08"
+    },
+    "daily_archives_allowed_after_monthly_boundary": [
+      "2025-09-01",
+      "2025-09-02",
+      "2025-09-03"
+    ],
+    "forbidden_monthly_archives": ["2025-09"]
+  },
+  "cashflow_semantics": {
+    "stored_quantity": "cumulative realized funding rate over (entry_time, exit_time]",
+    "entry_time": "anchor_t / next 15m entry open time used by the frozen Path substrate",
+    "event_interval_rule": "include funding events with calc_time > anchor_t and calc_time <= modeled_exit_time",
+    "accounting_convention": "entry-notional convention frozen from v14 funding revalidation v1; later long funding contribution is -sum(rate), short contribution is +sum(rate), then normalized by stop distance in R",
+    "missing_archive_rule": "fail closed to missing; never impute zero when required archive coverage is absent",
+    "zero_rule": "zero is valid only when required archive coverage exists and no funding event falls in the interval"
+  },
+  "precomputed_endpoints": {
+    "hold_hours": [1, 3, 6, 12, 24, 48],
+    "barrier_directions": ["up", "down"],
+    "barrier_atr_multiples": [0.5, 1.0, 1.5, 2.0, 3.0],
+    "expected_funding_sum_columns": 16,
+    "note": "Every future strategy outcome duration is either a frozen maximum hold endpoint or one of the frozen first-hit barrier endpoints, so these 16 columns are sufficient to reconstruct funding-aware outcome cashflow without future archive access during search."
+  },
+  "archive_boundary": {
+    "final_holdout_start": "2025-09-13T00:00:00Z",
+    "never_read_any_archive_on_or_after_final_holdout_start": true,
+    "final_holdout_read": false
+  },
+  "integrity_gates": {
+    "row_count_must_equal_parent": true,
+    "key_uniqueness_required": true,
+    "funding_sum_columns_exactly": 16,
+    "no_strategy_selection": true,
+    "no_future_return_or_strategy_label_inputs": true,
+    "no_final_holdout_access": true
+  },
+  "anti_overfit": [
+    "This substrate is frozen before any new funding-aware evolutionary search.",
+    "The funding accounting convention is unchanged from the failed frozen-Champion revalidation; it is not modified to rescue the prior candidate.",
+    "No search gates, genome rules, or candidate thresholds are evaluated in this build.",
+    "Missing archive coverage remains missing rather than being converted to favorable zero funding."
+  ],
+  "strategy_selection_performed": false,
+  "final_holdout_read": false
+}
