@@ -1,0 +1,20 @@
+name: v15-prereg-smoke
+
+on:
+  push:
+    branches:
+      - research/v15-universal-factor-zoo-prereg-v1
+  workflow_dispatch:
+
+jobs:
+  prereg-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate frozen prereg
+        run: python scripts/validate_v15_prereg_v1.py
