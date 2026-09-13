@@ -1,0 +1,23 @@
+{
+  "spec_id": "universal-factor-zoo-v15-substrate-prereg-v1",
+  "status": "PREREGISTERED_BEFORE_BUILD",
+  "parent_spec": "research_specs/universal_factor_zoo_v15_prereg_v1.json",
+  "anchor_window": {
+    "start": "2023-09-13T00:00:00Z",
+    "end": "2025-09-01T00:00:00Z",
+    "end_exclusive": true,
+    "cadence": "6h"
+  },
+  "required_columns": [
+    "anchor_t", "symbol", "ret_1h", "ret_6h", "ret_24h",
+    "funding_rate_8h", "oi_change_4h", "positioning_z",
+    "input_time_min", "input_time_max", "feature_availability_mask"
+  ],
+  "causal_rule": "Every feature event timestamp must be <= anchor_t.",
+  "missing_data_rule": "Missing values remain UNKNOWN with an explicit non-empty availability mask; no zero, median, cross-symbol imputation, or forward-fill.",
+  "allowed_causal_prefixes": ["ret_", "atr_", "volume_", "funding_", "oi_", "positioning_", "basis_", "breadth_", "structure_", "fvg_", "pump_", "range_"],
+  "forbidden_exact_columns": ["outcome", "future_return", "forward_return", "pnl", "profit", "win", "loss", "mfe", "mae", "exit_label", "tp_hit", "sl_hit", "realized_r"],
+  "forbidden_prefixes": ["future_", "forward_", "outcome_"],
+  "historical_orderbook_rule": "Without point-in-time historical depth/orderbook coverage, fields remain UNKNOWN and cannot ALLOW a trade.",
+  "final_holdout_read": false
+}
