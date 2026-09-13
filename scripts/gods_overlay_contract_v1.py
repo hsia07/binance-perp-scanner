@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -121,7 +122,11 @@ def _missing_or_wrong_type(
     wrong = [
         field
         for field in numeric
-        if field in x and (isinstance(x[field], bool) or not isinstance(x[field], (int, float)))
+        if field in x and (
+            isinstance(x[field], bool)
+            or not isinstance(x[field], (int, float))
+            or not math.isfinite(x[field])
+        )
     ]
     return missing + [f"{field}_type" for field in wrong]
 
