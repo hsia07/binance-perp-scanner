@@ -1,16 +1,34 @@
 {
-  "version": "universal_factor_zoo_v14_derivative_factor_prereg_v1",
+  "version": "universal_factor_zoo_v14_derivative_factor_prereg_v2",
   "research_only": true,
-  "status": "DISABLED_PENDING_TIMESTAMP_AUDIT",
+  "status": "CORE_ADMITTED_PENDING_NEUTRAL_PARENT_FREEZE",
   "no_strategy_outcomes_seen_for_selection": true,
   "anchor_interval_hours": 6,
-  "availability_rule": "Every raw observation must have an audited as-known timestamp strictly before anchor_t. Currently forming bars and next-funding values are forbidden.",
+  "timestamp_audit": {
+    "run_id": 34728427789,
+    "artifact_id": 10309125971,
+    "artifact_digest": "sha256:4b69928abf5ed2603454b35d1b167ac7e0c848fd758309676b6fd88808c89b72"
+  },
+  "coverage_audit": {
+    "run_id": 34728333175,
+    "artifact_id": 10308416614,
+    "artifact_digest": "sha256:ea4b0df89b0be8161b733dd7d098c4b4c87338af28e62a27b9b99bb9a524bd14",
+    "baseline_symbol_months": 8838,
+    "funding_rate_fraction": 0.9909481783208871,
+    "index_price_fraction": 0.9885720751301199,
+    "mark_price_fraction": 1.0,
+    "premium_index_fraction": 0.9656030776193709,
+    "metrics_any_day_fraction": 0.9463679565512559,
+    "metrics_ge20_days_fraction": 0.9098212265218375
+  },
+  "availability_rule": "Every raw observation must have its audited as-known timestamp strictly before anchor_t. Currently forming bars and next-funding values are forbidden.",
   "standard_windows_hours": [6, 24, 72, 168],
-  "cross_sectional_transform": "percentile rank within the point-in-time eligible universe at the same anchor",
-  "missing_data_rule": "missing stays missing; never forward-fill across listing gaps or delisting; no backfill from later observations",
+  "cross_sectional_transform": "percentile rank within the same-anchor point-in-time eligible universe, computed only among rows with that factor available",
+  "missing_data_rule": "Missing stays missing. Never encode unavailable as zero, never forward-fill across listing gaps or delisting, and never backfill from later observations. Every derivative family emits an explicit availability mask.",
   "families": {
     "funding_basis": {
-      "enabled": false,
+      "construction_enabled": true,
+      "strategy_use_enabled": false,
       "candidate_sources": ["fundingRate", "premiumIndexKlines", "markPriceKlines", "indexPriceKlines"],
       "features": [
         "latest_realized_funding",
@@ -22,11 +40,13 @@
         "premium_z_7d",
         "mark_minus_index_pct_last_completed",
         "funding_percentile",
-        "premium_percentile"
+        "premium_percentile",
+        "funding_basis_available"
       ]
     },
     "open_interest_positioning": {
-      "enabled": false,
+      "construction_enabled": true,
+      "strategy_use_enabled": false,
       "candidate_sources": ["metrics"],
       "features": [
         "open_interest_change_6h",
@@ -36,11 +56,14 @@
         "top_trader_long_short_ratio_last",
         "global_long_short_ratio_last",
         "taker_long_short_ratio_last",
-        "oi_change_24h_percentile"
+        "oi_change_24h_percentile",
+        "open_interest_positioning_available"
       ]
     },
     "aggressive_flow": {
-      "enabled": false,
+      "construction_enabled": false,
+      "strategy_use_enabled": false,
+      "deferred_reason": "timestamp-safe but high-volume; requires a separate scale audit",
       "candidate_sources": ["aggTrades", "trades"],
       "features": [
         "taker_buy_quote_share_6h",
@@ -52,7 +75,9 @@
       ]
     },
     "spread_depth": {
-      "enabled": false,
+      "construction_enabled": false,
+      "strategy_use_enabled": false,
+      "deferred_reason": "timestamp-safe but high-volume; requires a separate scale audit",
       "candidate_sources": ["bookTicker", "bookDepth"],
       "features": [
         "median_spread_bps_1h",
@@ -66,9 +91,10 @@
     }
   },
   "anti_overfit": [
-    "Factor names and trailing windows are frozen before any strategy performance is evaluated with these families.",
-    "A source family may enter the factor zoo only after the timestamp audit confirms a causal cutoff rule.",
+    "Factor names and trailing windows were frozen before any strategy performance was evaluated with these families.",
+    "Timestamp audit and source coverage were completed before enabling core factor construction.",
     "No threshold, sign, or direction is selected from factor-vs-return plots at this stage.",
+    "Construction enabled does not mean strategy use enabled; strategy evolution stays disabled until the neutral parent panel is frozen and integrity-validated.",
     "Noise genes and null-world tests remain mandatory in later evolution.",
     "Final Holdout remains unopened by this data-engineering stage."
   ]
