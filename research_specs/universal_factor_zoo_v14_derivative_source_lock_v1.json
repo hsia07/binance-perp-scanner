@@ -1,11 +1,11 @@
 {
-  "version": "universal_factor_zoo_v14_derivative_source_lock_v1",
+  "version": "universal_factor_zoo_v14_derivative_source_lock_v2",
   "research_only": true,
-  "source_audit_run_id": 34728240188,
-  "source_audit_head_sha": "77f5d924da2ab7d521a60d159827933759a8d60b",
-  "artifact_id": 10308621675,
+  "source_audit_run_id": 34728427789,
+  "source_audit_head_sha": "78807c5724f8f366e36f9379ba136d29457a66e9",
+  "artifact_id": 10309125971,
   "artifact_name": "universal-factor-zoo-v14-derivative-timestamp-audit-targeted",
-  "artifact_digest": "sha256:e1f2c858e30dee23965d98894295cd3a76bc56926a792d05db7336a892315661",
+  "artifact_digest": "sha256:4b69928abf5ed2603454b35d1b167ac7e0c848fd758309676b6fd88808c89b72",
   "final_holdout_read": false,
   "causal_source_families": [
     "fundingRate",
@@ -31,5 +31,16 @@
     "bookDepth",
     "bookTicker"
   ],
+  "timestamp_rules": {
+    "fundingRate": "calc_time < anchor_t",
+    "indexPriceKlines": "close_time < anchor_t",
+    "markPriceKlines": "close_time < anchor_t",
+    "premiumIndexKlines": "close_time < anchor_t",
+    "metrics": "create_time < anchor_t; never backfill",
+    "aggTrades": "transact_time < anchor_t",
+    "trades": "time < anchor_t",
+    "bookDepth": "timestamp < anchor_t",
+    "bookTicker": "event_time < anchor_t; update_id is an identifier and must never be interpreted as a timestamp"
+  },
   "policy": "Core sources may be engineered only with observations whose audited as-known timestamps are strictly before each 6h anchor. Deferred high-volume sources require a separate scale audit before inclusion."
 }
