@@ -81,6 +81,11 @@ class GodsContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate(BASE, future_ctx)
 
+    def test_non_finite_numeric_input_is_unknown(self):
+        result = evaluate(dict(BASE, depth_usd=float("nan")), CTX)
+        self.assertEqual(result["decision"], "NO_TRADE")
+        self.assertIn("LiquidityFlowAI", result["unknown_agents"])
+
     def test_reports_are_auditable(self):
         result = evaluate(BASE, CTX)
         self.assertEqual(len(result["reports"]), 6)
