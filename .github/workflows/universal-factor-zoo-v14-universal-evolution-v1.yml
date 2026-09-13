@@ -2,12 +2,13 @@ name: Universal Factor Zoo v14 Universal Evolution v1
 
 on:
   push:
-    branches: [research/v14-universal-evolution-v1]
+    branches:
+      - research/v14-universal-evolution-v1
     paths:
-      - 'research_specs/universal_factor_zoo_v14_universal_evolution_v1.json'
-      - 'scripts/universal_evolution_v14_core.py'
-      - 'scripts/run_universal_factor_zoo_v14_universal_evolution_v1.py'
-      - '.github/workflows/universal-factor-zoo-v14-universal-evolution-v1.yml'
+      - research_specs/universal_factor_zoo_v14_universal_evolution_v1.json
+      - scripts/universal_evolution_v14_core.py
+      - scripts/run_universal_factor_zoo_v14_universal_evolution_v1.py
+      - .github/workflows/universal-factor-zoo-v14-universal-evolution-v1.yml
   workflow_dispatch:
 
 permissions:
@@ -49,7 +50,7 @@ jobs:
           assert spec['evolution']['evaluations_per_world']==1536
           assert spec['controls']['discovery_nulls']['world_count']==40
           p=glob.glob('audit/**/summary.json',recursive=True)
-          assert p, 'audit summary missing'
+          assert p
           a=json.load(open(p[0]))
           assert a['status']=='PASS' and a['errors']==[]
           assert a['final_holdout_read'] is False
@@ -65,7 +66,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
       - name: Download factor parent
         uses: actions/download-artifact@v4
         with:
@@ -100,81 +102,144 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [0, 1]
+        group:
+          - 0
+          - 1
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.10'}
-      - run: python -m pip install --disable-pip-version-check -q numpy pandas
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
       - uses: actions/download-artifact@v4
-        with: {name: universal-factor-zoo-v14-oi-positioning-panel-v1, path: factor, run-id: 34732834772, github-token: '${{ github.token }}'}
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
-        with: {name: v14-path-substrate-v1-fix1, path: path, run-id: 34756702120, github-token: '${{ github.token }}'}
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
-        with: {name: universal-factor-zoo-v14-gene-registry-v1-fix1, path: genes, run-id: 34756780487, github-token: '${{ github.token }}'}
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
       - name: Run real Evolution worlds
         run: python scripts/run_universal_factor_zoo_v14_universal_evolution_v1.py --mode real --group ${{ matrix.group }} --out out
       - uses: actions/upload-artifact@v4
-        with: {name: v14-evolution-real-${{ matrix.group }}, path: out/, if-no-files-found: error}
+        with:
+          name: v14-evolution-real-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
 
   random:
     needs: smoke
     strategy:
       fail-fast: false
       matrix:
-        group: [0, 1]
+        group:
+          - 0
+          - 1
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.10'}
-      - run: python -m pip install --disable-pip-version-check -q numpy pandas
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
       - uses: actions/download-artifact@v4
-        with: {name: universal-factor-zoo-v14-oi-positioning-panel-v1, path: factor, run-id: 34732834772, github-token: '${{ github.token }}'}
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
-        with: {name: v14-path-substrate-v1-fix1, path: path, run-id: 34756702120, github-token: '${{ github.token }}'}
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
-        with: {name: universal-factor-zoo-v14-gene-registry-v1-fix1, path: genes, run-id: 34756780487, github-token: '${{ github.token }}'}
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
       - name: Run equal-budget Random Search worlds
         run: python scripts/run_universal_factor_zoo_v14_universal_evolution_v1.py --mode random --group ${{ matrix.group }} --out out
       - uses: actions/upload-artifact@v4
-        with: {name: v14-evolution-random-${{ matrix.group }}, path: out/, if-no-files-found: error}
+        with:
+          name: v14-evolution-random-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
 
   null:
     needs: smoke
     strategy:
       fail-fast: false
       matrix:
-        group: [0, 1, 2, 3]
+        group:
+          - 0
+          - 1
+          - 2
+          - 3
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.10'}
-      - run: python -m pip install --disable-pip-version-check -q numpy pandas
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
       - uses: actions/download-artifact@v4
-        with: {name: universal-factor-zoo-v14-oi-positioning-panel-v1, path: factor, run-id: 34732834772, github-token: '${{ github.token }}'}
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
-        with: {name: v14-path-substrate-v1-fix1, path: path, run-id: 34756702120, github-token: '${{ github.token }}'}
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
-        with: {name: universal-factor-zoo-v14-gene-registry-v1-fix1, path: genes, run-id: 34756780487, github-token: '${{ github.token }}'}
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
       - name: Run preregistered discovery Null worlds
         run: python scripts/run_universal_factor_zoo_v14_universal_evolution_v1.py --mode null --group ${{ matrix.group }} --out out
       - uses: actions/upload-artifact@v4
-        with: {name: v14-evolution-null-${{ matrix.group }}, path: out/, if-no-files-found: error}
+        with:
+          name: v14-evolution-null-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
 
   aggregate:
-    needs: [real, random, null]
+    needs:
+      - real
+      - random
+      - null
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.10'}
+        with:
+          python-version: '3.10'
       - name: Download all Stage 1 parts
         uses: actions/download-artifact@v4
         with:
