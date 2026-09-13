@@ -1,0 +1,119 @@
+{
+  "version": "universal_factor_zoo_v14_neutral_environment_prereg_v1",
+  "research_only": true,
+  "order_placement": false,
+  "environment_frozen_before_factor_zoo_results": true,
+  "development_start_utc": "2023-09-13T00:00:00Z",
+  "locked_final_holdout_start_utc": "2025-09-13T00:00:00Z",
+  "mother_population": {
+    "unit_of_environment_time": "6h_market_anchor",
+    "anchor_hours_utc": [0, 6, 12, 18],
+    "reason": "one cross-sectional market time block counts as one ecological opportunity; simultaneous correlated altcoin moves are not treated as independent evidence",
+    "maximum_forward_simulation_hours": 72,
+    "require_full_forward_window_before_final_holdout": true
+  },
+  "point_in_time_universe": {
+    "source": "Binance Vision historical USD-M archive directories + causal trailing bars",
+    "current_exchange_info_for_membership": false,
+    "symbol_type": "perpetual stable-quote USD-M; exclude dated-delivery symbols containing underscore",
+    "stable_quotes": ["USDT", "USDC", "BUSD"],
+    "minimum_causal_history_days": 7,
+    "minimum_trailing_7d_bar_completeness": 0.95,
+    "liquidity_measure": "median UTC daily quote volume over the trailing 7 completed days",
+    "minimum_median_daily_quote_volume_usd": 1000000,
+    "maximum_symbols_per_anchor": 300,
+    "ranking_when_over_cap": "descending trailing-7d median daily quote volume using only bars closed before anchor",
+    "delisted_historical_symbols_retained": true,
+    "new_listings_become_eligible_only_after_history_requirement": true
+  },
+  "market_data": {
+    "provider": "Binance official public data archive",
+    "base": "https://data.binance.vision/data/futures/um",
+    "decision_interval": "6h anchors",
+    "execution_interval": "15m",
+    "boundary_month_policy": "never download a monthly archive containing locked Final Holdout bytes; use pre-cutoff daily archives for partial boundary month",
+    "raw_bars_not_committed_to_repo": true,
+    "checksums_preferred": true
+  },
+  "factor_panel_rules": {
+    "features_must_be_as_known_at_anchor": true,
+    "no_future_filled_features": true,
+    "point_in_time_cross_section_only": true,
+    "missing_factor_policy": "missing is explicit; organism may not treat unavailable future data as zero unless zero is economically defined",
+    "initial_factor_families": [
+      "price_return_trend_reversal",
+      "realized_volatility_range_compression",
+      "volume_quote_volume_liquidity",
+      "cross_sectional_relative_strength_breadth_dispersion",
+      "structure_breakout_sweep_fvg_bos",
+      "calendar_session_funding_clock"
+    ],
+    "later_factor_families_require_timestamp_audit": [
+      "funding_basis_open_interest_liquidations",
+      "macro_rates_fx_equity_volatility",
+      "on_chain_flows_supply_activity",
+      "sentiment_news_social"
+    ]
+  },
+  "portfolio_environment": {
+    "starting_equity_units": 100.0,
+    "one_r_equity_fraction": 0.01,
+    "maximum_concurrent_positions": 5,
+    "maximum_new_positions_per_anchor": 3,
+    "maximum_open_risk_r": 5.0,
+    "maximum_single_symbol_position": 1,
+    "maximum_holding_hours": 48,
+    "same_bar_ambiguity": "adverse_first",
+    "entries_from_close_based_signals": "next_15m_open_only",
+    "base_round_trip_cost_rate": 0.001,
+    "cost_stress_rates": [0.0015, 0.002],
+    "funding_required_before_any_deployability_claim": true
+  },
+  "evolution_protocol": {
+    "selection": "pareto_frontier",
+    "pareto_objectives_maximize": [
+      "lower_confidence_bound_expectancy",
+      "effective_market_block_coverage",
+      "cost_stress_robustness",
+      "regime_stability"
+    ],
+    "pareto_objectives_minimize": [
+      "portfolio_max_drawdown_r",
+      "factor_family_complexity",
+      "winner_concentration",
+      "regime_dependence"
+    ],
+    "mutation": "Poisson-like 1-3 module/gene edits per child; never percentage-of-hundreds-of-genes mutation",
+    "crossover": "module-level crossover preserving coherent Entry/Context/Stop/Target/Management blocks",
+    "exact_clone_limit": 1,
+    "phenotype_similarity_deduplication": true,
+    "selection_cadence": "evidence-triggered or quarterly; not forced monthly killing after too little information"
+  },
+  "controls": {
+    "synthetic_decoy_gene_families_required": true,
+    "equal_compute_random_search_required": true,
+    "null_families": [
+      "market_event_block_permutation",
+      "within_regime_block_permutation",
+      "causal_factor_circular_time_shift"
+    ],
+    "minimum_null_worlds": 200,
+    "preferred_null_worlds": 500,
+    "certification_reference": "hardest preregistered null family, not the easiest null",
+    "final_holdout_openings_allowed": 0
+  },
+  "development_evaluation": {
+    "status": "development_lab_only",
+    "reason": "2023-2025 results have already informed engine design and are no longer pristine OOS",
+    "walk_forward_required": true,
+    "real_vs_null_required": true,
+    "claims_before_post_2025_09_13_future_validation": "engine-research only; no confirmed trading edge"
+  },
+  "anti_overfit": [
+    "The Universal mother population is neutral 6h market anchors, not pump events.",
+    "A market anchor is the effective ecological opportunity; correlated simultaneous symbol trades do not inflate sample count.",
+    "Historical archive membership plus causal trailing liquidity determines symbol eligibility, retaining delisted contracts and avoiding today's exchangeInfo survivorship bias.",
+    "Environment and portfolio constraints are frozen before broad factor search begins.",
+    "The locked Final Holdout beginning 2025-09-13 remains unread by v14 development work."
+  ]
+}
