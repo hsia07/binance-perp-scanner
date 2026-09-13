@@ -58,7 +58,8 @@
     "maximum_unique_parents": 16,
     "retired_Final_outcomes_forbidden_from_parent_ranking": true,
     "failed_v14_Final_champion_has_no_special_weight": true,
-    "null_parent_source": "matched-family prior certification-null worlds; each null breeding world receives parents from a deterministic prior null world in the same family",
+    "null_parent_source": "the same frozen real parent pool is reused unchanged in every current-generation null world; the null test is conditional on the already-frozen inherited lineage and randomizes only current-generation outcomes",
+    "null_interpretation": "conditional incremental-generation null; prior lineage selection already passed its own 200-world certification before this generation",
     "random_search_parent_source": "none"
   },
   "initial_population_breeding": {
@@ -146,13 +147,13 @@
         "symbolwise_circular_outcome_shift": 20,
         "within_month_outcome_permutation": 20
       },
-      "matched_null_lineage_required": true,
+      "same_frozen_real_parent_pool_as_real_worlds": true,
       "diagnostic_only": true
     },
     "certification_nulls_if_stage1_and_stress_pass": {
       "minimum_world_count": 200,
       "hardest_family_empirical_p_must_be_lte": 0.05,
-      "same_breeding_algorithm_required_in_null_worlds": true
+      "same_breeding_algorithm_and_same_frozen_parent_pool_required_in_null_worlds": true
     }
   },
   "stage1_decision_rule": {
