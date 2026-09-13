@@ -1,0 +1,75 @@
+name: Universal Factor Zoo v14 Gene Registry v1
+
+on:
+  push:
+    branches: [research/v14-gene-registry-v1]
+    paths:
+      - 'research_specs/universal_factor_zoo_v14_gene_registry_v1.json'
+      - 'scripts/build_universal_factor_zoo_v14_gene_registry_v1.py'
+      - '.github/workflows/universal-factor-zoo-v14-gene-registry-v1.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Download frozen causal factor parent
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: parent
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - name: Verify parent and prereg
+        run: |
+          test -f parent/oi_positioning_factor_panel.csv.gz
+          python - <<'PY'
+          import json
+          spec=json.load(open('research_specs/universal_factor_zoo_v14_gene_registry_v1.json'))
+          s=json.load(open('parent/summary.json'))
+          assert spec['status']=='PREREGISTERED_BEFORE_BUILD'
+          assert spec['parents']['factor_artifact_id']==10310887804
+          assert spec['parents']['factor_rows_expected']==806043
+          assert s['rows']==806043
+          assert s['final_holdout_read'] is False
+          assert s['future_labels_read'] is False
+          assert s['outcomes_read'] is False
+          print('parent and prereg PASS')
+          PY
+      - name: Build gene registry
+        run: python scripts/build_universal_factor_zoo_v14_gene_registry_v1.py
+      - name: Validate registry
+        run: |
+          python - <<'PY'
+          import csv,json
+          d='backtest_results/universal_factor_zoo_v14_gene_registry_v1'
+          s=json.load(open(f'{d}/summary.json'))
+          assert s['status']=='PASS'
+          assert s['rows']==806043
+          assert s['enabled_primitives']>0
+          assert s['materialized_template_count']>s['enabled_primitives']
+          assert s['potential_total_template_count']>1000
+          assert s['path_substrate_read'] is False
+          assert s['strategy_selection'] is False
+          assert s['future_labels_read'] is False
+          assert s['outcomes_read'] is False
+          assert s['final_holdout_read'] is False
+          rows=list(csv.DictReader(open(f'{d}/gene_registry.csv')))
+          assert len(rows)==s['primitive_candidates']
+          assert not any(r['source_column'] in {'anchor_t','symbol','funding_basis_available','open_interest_positioning_available'} for r in rows)
+          print({'status':'PASS','enabled':s['enabled_primitives'],'templates':s['potential_total_template_count']})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1
+          path: backtest_results/universal_factor_zoo_v14_gene_registry_v1/
+          if-no-files-found: error
