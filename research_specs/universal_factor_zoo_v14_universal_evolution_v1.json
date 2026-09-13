@@ -49,7 +49,14 @@
       "count": 8,
       "source": "deterministic hash(anchor_t,symbol,noise_id)",
       "may_participate_in_search": true,
-      "champion_using_noise_cannot_be_certified": true
+      "champion_using_noise_cannot_be_certified": true,
+      "clause_sampling_probability": 0.05
+    },
+    "market_template_sampling": {
+      "family_sampling": "equal_probability_across_unary_threshold_pairwise",
+      "unary_template_sampling": "uniform_within_unary_family",
+      "threshold_template_sampling": "uniform_within_threshold_family",
+      "pairwise_operator_sampling": "uniform_across_rank_difference_predicate_and_predicate_or_then_uniform_pair"
     }
   },
   "genome": {
