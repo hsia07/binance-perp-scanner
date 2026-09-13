@@ -1,0 +1,93 @@
+name: v14 Path Substrate Build
+
+on:
+  push:
+    branches: [research/v14-path-v1]
+    paths:
+      - 'scripts/v14_path_build.py'
+      - '.github/workflows/v14-path-build.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  shard:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Download frozen OI parent
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: parent
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - name: Verify parent
+        run: |
+          test -f parent/oi_positioning_factor_panel.csv.gz
+          python - <<'PY'
+          import json
+          s=json.load(open('parent/summary.json'))
+          assert s['rows']==806043
+          assert s['final_holdout_read'] is False
+          print('parent PASS')
+          PY
+      - name: Build price path shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python scripts/v14_path_build.py
+      - name: Validate shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python - <<'PY'
+          import gzip,csv,json,os
+          s=os.environ['SHARD']; d='backtest_results/v14_path_substrate_v1'
+          x=json.load(open(f'{d}/summary_shard_{s}.json'))
+          assert x['rows']>0 and x['final_holdout_read'] is False
+          n=0
+          with gzip.open(f'{d}/path_shard_{s}.csv.gz','rt') as f:
+              for _ in csv.DictReader(f): n+=1
+          assert n==x['rows']
+          print({'status':'PASS','shard':s,'rows':n,'complete':x['complete_48h_fraction']})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-path-shard-${{ matrix.shard }}
+          path: backtest_results/v14_path_substrate_v1/
+          if-no-files-found: error
+
+  freeze:
+    needs: shard
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v14-path-shard-*
+          path: frozen
+          merge-multiple: true
+      - name: Validate frozen substrate
+        run: |
+          python - <<'PY'
+          import glob,json
+          ss=[json.load(open(p)) for p in sorted(glob.glob('frozen/summary_shard_*.json'))]
+          assert len(ss)==4
+          assert sum(x['rows'] for x in ss)==806043
+          assert all(x['final_holdout_read'] is False for x in ss)
+          print({'status':'PASS','rows':sum(x['rows'] for x in ss),'complete_rows':sum(x['complete_48h_rows'] for x in ss)})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-path-substrate-v1
+          path: frozen/
+          if-no-files-found: error
