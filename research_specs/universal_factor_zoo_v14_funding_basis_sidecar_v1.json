@@ -1,0 +1,47 @@
+{
+  "version": "universal_factor_zoo_v14_funding_basis_sidecar_v1",
+  "research_only": true,
+  "parent_lineage": "research_specs/universal_factor_zoo_v14_core_panel_lineage_v1.json",
+  "strategy_use_enabled": false,
+  "future_return_labels_read": false,
+  "final_holdout_read": false,
+  "anchor_interval_hours": 6,
+  "sources": {
+    "fundingRate": {"timestamp": "calc_time", "cutoff": "calc_time < anchor_t", "latest_max_age_hours": 9},
+    "premiumIndexKlines": {"interval": "1h", "timestamp": "close_time", "cutoff": "close_time < anchor_t", "latest_max_age_hours": 2},
+    "markPriceKlines": {"interval": "1h", "timestamp": "close_time", "cutoff": "close_time < anchor_t", "latest_max_age_hours": 2},
+    "indexPriceKlines": {"interval": "1h", "timestamp": "close_time", "cutoff": "close_time < anchor_t", "latest_max_age_hours": 2}
+  },
+  "window_completeness": {
+    "premium_mean_6h_min_bars": 6,
+    "premium_mean_24h_min_bars": 23,
+    "premium_z_7d_min_bars": 160
+  },
+  "features": [
+    "latest_realized_funding",
+    "realized_funding_sum_24h",
+    "realized_funding_sum_72h",
+    "premium_last_completed",
+    "premium_mean_6h",
+    "premium_mean_24h",
+    "premium_z_7d",
+    "mark_minus_index_pct_last_completed",
+    "funding_percentile",
+    "premium_percentile",
+    "funding_basis_available"
+  ],
+  "availability_gate": {
+    "role": "data_quality_only_not_alpha",
+    "overall_min_fraction": 0.90,
+    "monthly_min_fraction": 0.80,
+    "missing_values": "remain missing and never become zero"
+  },
+  "output_contract": "Exactly one sidecar row for every neutral-parent anchor_t,symbol key in the same order. Sidecar contains only keys, preregistered factors, availability, and causal audit timestamps.",
+  "anti_overfit": [
+    "No strategy outcomes are read during construction or validation.",
+    "Availability is a data-quality gate and may not be used as a standalone directional gene.",
+    "Percentiles are computed within the same-anchor neutral-parent universe among rows where that primitive factor is available.",
+    "No threshold or sign is selected from returns.",
+    "Final Holdout remains unopened."
+  ]
+}
