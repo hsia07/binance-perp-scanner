@@ -1,0 +1,256 @@
+{
+  "version": "universal_factor_zoo_v16_gods_overlay_prereg_v1",
+  "status": "PREREGISTERED_DESIGN_ONLY",
+  "research_only": true,
+  "purpose": "Define a deterministic six-agent environment overlay for a future v16 comparison. It cannot alter v15 results or reopen any prior Final.",
+  "provenance": {
+    "parent_generation": "v15",
+    "parent_status": "V15_RETIRED_WINDOW_STRESS_FAIL_STOP_GENERATION",
+    "v15_stress_run_id": 34771539096,
+    "v15_stress_artifact_id": 10321727995,
+    "source_head": "114d7f809e96d9ec58b83c390d5fe7212e12364",
+    "uses_v15_outcomes_for_rule_fitting": false
+  },
+  "agents": {
+    "MarketRegimeAI": {
+      "role": "classify market state and tradeability",
+      "inputs": [
+        "point-in-time symbol quotes",
+        "BTC/ETH returns",
+        "market breadth",
+        "realized volatility",
+        "cross-sectional dispersion"
+      ],
+      "outputs": [
+        "BULL",
+        "BEAR",
+        "NEUTRAL",
+        "HOSTILE",
+        "UNKNOWN"
+      ],
+      "rules": {
+        "breadth_bull_gt": 0.6,
+        "breadth_bear_lt": 0.4,
+        "hostile_if": "volatility or correlation shock exceeds preregistered fixed limit; exact limit must be supplied by frozen data spec before run",
+        "unknown_if": "missing or stale breadth/regime inputs"
+      },
+      "veto": "UNKNOWN or HOSTILE"
+    },
+    "TechnicalStructureAI": {
+      "role": "check candidate direction against multi-timeframe structure",
+      "inputs": [
+        "candidate bars",
+        "1h/4h structure",
+        "ATR",
+        "support/resistance",
+        "FVG/BOS features"
+      ],
+      "outputs": [
+        "ALLOW",
+        "VETO",
+        "UNKNOWN"
+      ],
+      "veto": [
+        "direction_conflict",
+        "entry_in_range_middle",
+        "stop_or_target_inside_nearest_structural_barrier",
+        "required_structure_field_missing"
+      ]
+    },
+    "LiquidityFlowAI": {
+      "role": "check tradability and whether flow supports the setup",
+      "inputs": [
+        "causal quote volume",
+        "spread/depth proxy",
+        "volume anomaly",
+        "liquidity sweep features"
+      ],
+      "outputs": [
+        "ALLOW",
+        "VETO",
+        "UNKNOWN"
+      ],
+      "veto": [
+        "insufficient_liquidity",
+        "estimated_slippage_above_fixed_limit",
+        "single_bar_volume_anomaly_without_confirmation",
+        "required_flow_field_missing"
+      ]
+    },
+    "RiskGuardAI": {
+      "role": "enforce portfolio and trade risk",
+      "hard_veto": true,
+      "inputs": [
+        "ATR",
+        "entry/stop/target",
+        "cost model",
+        "active positions",
+        "portfolio drawdown"
+      ],
+      "outputs": [
+        "ALLOW",
+        "VETO",
+        "UNKNOWN"
+      ],
+      "veto": [
+        "risk_budget_exceeded",
+        "stop_distance_invalid",
+        "cost_adjusted_expectancy_nonpositive_under_locked_scenario",
+        "portfolio_concurrency_exceeded",
+        "stale_risk_snapshot"
+      ]
+    },
+    "FuturesPositionAI": {
+      "role": "check funding/OI/basis positioning context",
+      "hard_veto": true,
+      "inputs": [
+        "realized funding",
+        "OI change",
+        "basis/premium",
+        "long-short positioning"
+      ],
+      "outputs": [
+        "ALLOW",
+        "VETO",
+        "UNKNOWN"
+      ],
+      "veto": [
+        "required_funding_missing",
+        "required_OI_or_basis_missing",
+        "positioning_conflict_above_fixed_limit",
+        "funding_cost_exceeds_locked_budget"
+      ]
+    },
+    "StrategyReviewAI": {
+      "role": "audit rule identity and evidence before execution",
+      "hard_veto": true,
+      "inputs": [
+        "candidate genome hash",
+        "strategy version",
+        "all five agent reports",
+        "causal timestamps",
+        "data hashes"
+      ],
+      "outputs": [
+        "ALLOW",
+        "VETO",
+        "UNKNOWN"
+      ],
+      "veto": [
+        "genome_hash_mismatch",
+        "unregistered_rule",
+        "agent_report_missing",
+        "timestamp_violation",
+        "input_hash_mismatch"
+      ]
+    }
+  },
+  "common_contract": {
+    "decision_enum": [
+      "ALLOW",
+      "VETO",
+      "UNKNOWN"
+    ],
+    "unknown_is_blocking": true,
+    "all_inputs_must_be_as_known_at_anchor": true,
+    "stale_data_is_unknown": true,
+    "every_report_fields": [
+      "agent",
+      "spec_version",
+      "decision",
+      "hard_veto",
+      "reasons",
+      "input_time_bounds",
+      "input_sha256",
+      "generated_at"
+    ],
+    "no_free_text_decision": true
+  },
+  "arbitration": {
+    "name": "deterministic_local_arbitrator_v1",
+    "order": [
+      "any_hard_veto",
+      "any_unknown",
+      "two_or_more_soft_vetoes",
+      "one_soft_veto_review_only",
+      "all_allow"
+    ],
+    "actions": {
+      "any_hard_veto": "NO_TRADE",
+      "any_unknown": "NO_TRADE",
+      "two_or_more_soft_vetoes": "NO_TRADE",
+      "one_soft_veto_review_only": "NO_TRADE_IN_RESEARCH_BASELINE; retain reason",
+      "all_allow": "ALLOW"
+    },
+    "tie_break": "none; no majority can override hard veto or UNKNOWN",
+    "audit": "persist all six reports and final decision"
+  },
+  "execution_overlay": {
+    "baseline_signal_required": true,
+    "agents_cannot_create_new_entries": true,
+    "agents_cannot_change_genome": true,
+    "agents_cannot_change_stop_tp": true,
+    "agents_only_allow_or_block": true,
+    "position_size": "baseline risk budget unchanged",
+    "missing_data": "fail_closed"
+  },
+  "comparison_design": {
+    "arms": [
+      {
+        "name": "EVOLUTION_ONLY",
+        "gods_enabled": false,
+        "random_overlay": false
+      },
+      {
+        "name": "EVOLUTION_PLUS_GODS",
+        "gods_enabled": true,
+        "random_overlay": false
+      },
+      {
+        "name": "FAKE_GODS_CONTROL",
+        "gods_enabled": true,
+        "random_overlay": true,
+        "randomization": "pre-registered deterministic label permutation within causal month/regime blocks; same block counts and compute budget"
+      }
+    ],
+    "same_universe": true,
+    "same_costs": true,
+    "same_candidate_budget": true,
+    "same_holdout_partitions": true,
+    "arm_selection_before_outcomes": true
+  },
+  "gates": {
+    "overlay_candidate_level": {
+      "minimum_trades": 100,
+      "minimum_effective_anchors": 60,
+      "minimum_expectancy_r": 0.03,
+      "minimum_profit_factor": 1.1,
+      "maximum_drawdown_r": 20,
+      "minimum_positive_month_fraction": 0.55,
+      "maximum_symbol_trade_share": 0.2
+    },
+    "incremental_requirements": [
+      "EVOLUTION_PLUS_GODS must outperform EVOLUTION_ONLY on expectancy and PF without reducing effective anchors below 60% of baseline",
+      "improvement must exceed FAKE_GODS_CONTROL",
+      "no-trade fraction must be <=0.70 unless pre-registered as a separate sparse-trading arm",
+      "benefit must appear in at least two independent months and two market states"
+    ]
+  },
+  "anti_overfit": {
+    "freeze_before_v16_search": true,
+    "no_v15_rescue": true,
+    "no_v15_final_reopen": true,
+    "no_rule_changes_after_arm_results": true,
+    "no_threshold_fit_on_stress_or_final": true,
+    "no_manual_override": true,
+    "if_all_arms_fail": "stop and report; do not weaken gates",
+    "fresh_final_required_after_v16_validation": true
+  },
+  "implementation_status": {
+    "roles_conceptually_defined": true,
+    "deterministic_engine_implemented": false,
+    "production_frozen": false,
+    "live_trading_enabled": false
+  },
+  "next_step": "Implement schema and deterministic evaluator; run unit tests and causal smoke only. Do not run v16 evolution or open a Final until this spec is independently reviewed and frozen."
+}
