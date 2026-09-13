@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse, copy, json, sys\nfrom collections import OrderedDict
+import argparse, copy, json, sys
+from collections import OrderedDict
 from pathlib import Path
 import numpy as np
 import pandas as pd
