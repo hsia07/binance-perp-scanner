@@ -1,0 +1,44 @@
+{
+  "version": "universal_factor_zoo_v14_oi_positioning_sidecar_v1",
+  "research_only": true,
+  "parent_lineage": "research_specs/universal_factor_zoo_v14_core_panel_lineage_v1.json",
+  "strategy_use_enabled": false,
+  "source": "data/futures/um/daily/metrics",
+  "sharding": "one development calendar month per shard with four prior days of overlap for 72h baselines; merge only after every shard passes integrity",
+  "max_parallel_month_shards": 4,
+  "timestamp_rule": "create_time must be strictly before anchor_t for the current snapshot; baseline snapshots must be at or before their target times",
+  "snapshot_max_age_minutes": 10,
+  "features": [
+    "open_interest_change_6h",
+    "open_interest_change_24h",
+    "open_interest_change_72h",
+    "open_interest_value_change_24h",
+    "top_trader_account_long_short_ratio_last",
+    "top_trader_position_long_short_ratio_last",
+    "global_account_long_short_ratio_last",
+    "taker_buy_sell_volume_ratio_last",
+    "oi_change_24h_percentile",
+    "open_interest_positioning_available"
+  ],
+  "archive_column_mapping": {
+    "sum_open_interest": "open interest quantity",
+    "sum_open_interest_value": "open interest notional value",
+    "count_toptrader_long_short_ratio": "top-trader account-count long/short ratio",
+    "sum_toptrader_long_short_ratio": "top-trader position-size long/short ratio",
+    "count_long_short_ratio": "global account-count long/short ratio",
+    "sum_taker_long_short_vol_ratio": "taker buy/sell volume ratio"
+  },
+  "availability_gate": {
+    "role": "data_quality_only_not_alpha",
+    "overall_min_fraction": 0.80,
+    "monthly_min_fraction": 0.70,
+    "missing_values": "remain missing and never become zero"
+  },
+  "anti_overfit": [
+    "Availability masks may not be standalone alpha genes.",
+    "All column semantics, windows, freshness, and coverage gates are frozen before strategy-performance evaluation.",
+    "No later observation may backfill a missing earlier anchor.",
+    "No threshold or sign is chosen from returns.",
+    "Final Holdout remains unopened."
+  ]
+}
