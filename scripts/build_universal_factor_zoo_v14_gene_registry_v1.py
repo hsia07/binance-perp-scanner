@@ -23,7 +23,7 @@ def classify(name: str) -> str:
         return "liquidity"
     if name.startswith(("breadth_", "median_ret_", "dispersion_", "btc_")):
         return "market_context"
-    if name.startswith(("ret_", "realized_vol_", "range_", "distance_to_", "atr14_")):
+    if name.startswith(("ret_", "rv_", "realized_vol_", "range_", "distance_to_", "atr14_")):
         return "price_volatility"
     return "other_causal"
 
@@ -165,14 +165,17 @@ def main() -> None:
         "future_labels_read": False,
         "outcomes_read": False,
         "final_holdout_read": False,
+        "implementation_fix_only": True,
+        "taxonomy_fix": "rv_* classified as price_volatility",
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
     (OUT / "REPORT.md").write_text(
-        "# Universal Factor Zoo v14 Gene Registry v1\n\n"
+        "# Universal Factor Zoo v14 Gene Registry v1 Fix1\n\n"
         f"Status: **PASS**\n\nRows audited: {rows:,}\n\n"
         f"Enabled primitive genes: {len(enabled_cols)}\n\n"
         f"Materialized unary/threshold templates: {len(templates)}\n\n"
         f"Potential pairwise templates: {potential_pairwise_templates}\n\n"
+        "Taxonomy-only implementation fix: `rv_*` belongs to `price_volatility`.\n\n"
         "No strategy outcomes, future-return labels, path outcomes, or Final Holdout were read.\n",
         encoding="utf-8",
     )
