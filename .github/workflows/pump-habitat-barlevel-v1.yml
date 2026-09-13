@@ -7,6 +7,7 @@ on:
     paths:
       - 'research_specs/pump_habitat_barlevel_v1.json'
       - 'scripts/build_pump_habitat_barlevel_v1.py'
+      - 'scripts/build_pump_habitat_barlevel_v1_retry.py'
       - '.github/workflows/pump-habitat-barlevel-v1.yml'
   workflow_dispatch:
 
@@ -26,7 +27,7 @@ jobs:
           python-version: '3.10'
 
       - name: Build development-only bar-level outcome matrix
-        run: python scripts/build_pump_habitat_barlevel_v1.py
+        run: python scripts/build_pump_habitat_barlevel_v1_retry.py
 
       - name: Upload pump habitat artifact
         uses: actions/upload-artifact@v4
