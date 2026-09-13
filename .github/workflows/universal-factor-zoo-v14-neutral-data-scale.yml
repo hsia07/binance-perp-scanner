@@ -1,0 +1,36 @@
+name: Universal Factor Zoo v14 Neutral Data Scale
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-neutral-env-prereg
+    paths:
+      - 'research_specs/universal_factor_zoo_v14_neutral_environment.json'
+      - 'scripts/universal_factor_zoo_v14_neutral_data_scale.py'
+      - '.github/workflows/universal-factor-zoo-v14-neutral-data-scale.yml'
+  workflow_dispatch:
+
+jobs:
+  neutral-scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout frozen neutral-environment prereg branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-neutral-env-prereg
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Estimate historical 15m archive scale
+        run: python scripts/universal_factor_zoo_v14_neutral_data_scale.py
+
+      - name: Upload neutral-scale artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-neutral-data-scale
+          path: backtest_results/universal_factor_zoo_v14_neutral_data_scale/
+          if-no-files-found: error
