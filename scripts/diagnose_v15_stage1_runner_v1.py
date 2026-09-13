@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse, json\nimport numpy as np, random
+import argparse, json
+import numpy as np, random
 from run_universal_factor_zoo_v15_stage1_v1 import V15Env
 
 def main():
