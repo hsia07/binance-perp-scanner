@@ -87,7 +87,7 @@ class GodsContractTests(unittest.TestCase):
         for report in result["reports"]:
             self.assertEqual(report["spec_version"], "universal_factor_zoo_v16_gods_overlay_prereg_v2")
             self.assertTrue(report["input_sha256"])
-            self.assertEqual(report["input_time_bounds"], CTX["input_time_bounds"])
+            self.assertEqual(tuple(report["input_time_bounds"]), tuple(CTX["input_time_bounds"]))
 
 
 if __name__ == "__main__":
