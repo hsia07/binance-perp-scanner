@@ -1,27 +1,65 @@
 #!/usr/bin/env python3
-"""Alignment-only runner for neutral_panel_v1.
+"""Alignment/performance-only runner for neutral_panel_v1.
 
-The preregistered 7d return uses the last completed 1h close at an anchor and the
-completed close 168h earlier. That requires retaining one extra hourly bar for
-the baseline close. No universe rule, feature family, threshold, or selection
-rule is changed here.
+This runner enforces the preregistered true 168h causal history span and keeps
+one extra completed hourly bar for 7d close-to-close return baselines. It also
+caches time indexes and completed-day quote-volume aggregates within each month.
+No universe rule, feature definition, threshold, or selection rule is changed.
 """
 from __future__ import annotations
 
 import math
+import statistics
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
 
 import build_universal_factor_zoo_v14_neutral_panel_v1 as base
 
+_CACHE_MONTH=None
+_TIME_CACHE={}
+_DAY_CACHE={}
+
+
+def _reset_cache_if_needed(anchor):
+    global _CACHE_MONTH,_TIME_CACHE,_DAY_CACHE
+    d=datetime.fromtimestamp(anchor/1000,tz=timezone.utc)
+    key=(d.year,d.month)
+    if key!=_CACHE_MONTH:
+        _CACHE_MONTH=key
+        _TIME_CACHE={}
+        _DAY_CACHE={}
+
+
+def _cached_indexes(sym,bars,anchor):
+    _reset_cache_if_needed(anchor)
+    if sym not in _TIME_CACHE:
+        _TIME_CACHE[sym]=[b.t for b in bars]
+        days=defaultdict(lambda:[0,0.0])
+        for b in bars:
+            d=datetime.fromtimestamp(b.t/1000,tz=timezone.utc).date()
+            days[d][0]+=1; days[d][1]+=b.qv
+        _DAY_CACHE[sym]=dict(days)
+    return _TIME_CACHE[sym],_DAY_CACHE[sym]
+
+
+def _daily_liquidity_cached(daymap,anchor):
+    ad=datetime.fromtimestamp(anchor/1000,tz=timezone.utc).date()
+    sums=[]
+    for days_ago in range(1,8):
+        d=ad-timedelta(days=days_ago)
+        count,total=daymap.get(d,(0,0.0))
+        if count<23: return None
+        sums.append(total)
+    return statistics.median(sums) if len(sums)==7 else None
+
 
 def primitive_row_aligned(sym,bars,anchor):
-    times=[b.t for b in bars]
+    times,daymap=_cached_indexes(sym,bars,anchor)
     w7=base.window(bars,times,anchor,168)
     if len(w7)<160: return None
-    # Preregistered minimum causal history is a true 168h span. The first retained
-    # bar must therefore begin no later than anchor-168h; 95% completeness handles
-    # occasional missing bars inside that span.
+    # Preregistered minimum causal history is a true 168h span.
     if not w7 or w7[0].t>anchor-168*base.HOUR_MS: return None
-    liq=base.daily_liquidity(bars,anchor)
+    liq=_daily_liquidity_cached(daymap,anchor)
     if liq is None: return None
 
     # 169 bars are only for causal close-to-close return baselines; eligibility
