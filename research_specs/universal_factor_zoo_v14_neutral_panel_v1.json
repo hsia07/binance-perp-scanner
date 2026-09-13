@@ -1,0 +1,83 @@
+{
+  "version": "universal_factor_zoo_v14_neutral_panel_v1",
+  "research_only": true,
+  "selection_performed": false,
+  "future_outcomes_computed": false,
+  "development_start_utc": "2023-09-13T00:00:00Z",
+  "panel_end_utc_exclusive": "2025-09-01T00:00:00Z",
+  "locked_final_holdout_start_utc": "2025-09-13T00:00:00Z",
+  "anchor_hours_utc": [0, 6, 12, 18],
+  "bar_source": {
+    "provider": "Binance Vision public USD-M Futures monthly klines",
+    "feature_interval": "1h",
+    "execution_interval_later": "15m",
+    "current_exchange_info_used": false
+  },
+  "universe": {
+    "stable_quotes": ["USDT", "USDC", "BUSD"],
+    "exclude_dated_delivery_symbols": true,
+    "minimum_history_hours": 168,
+    "minimum_trailing_7d_bar_completeness": 0.95,
+    "liquidity": "median quote-volume across the 7 completed UTC days preceding the anchor",
+    "minimum_median_daily_quote_volume_usd": 1000000,
+    "maximum_symbols_per_anchor": 300,
+    "ranking": "descending causal trailing-7d median daily quote volume"
+  },
+  "primitive_features": [
+    "ret_1h",
+    "ret_6h",
+    "ret_24h",
+    "ret_72h",
+    "ret_7d",
+    "realized_vol_24h",
+    "realized_vol_7d",
+    "range_24h",
+    "range_7d",
+    "distance_to_24h_high",
+    "distance_to_24h_low",
+    "distance_to_7d_high",
+    "distance_to_7d_low",
+    "atr14_1h_pct",
+    "quotevol_6h",
+    "quotevol_24h",
+    "quotevol_7d",
+    "quotevol_6h_vs_7d_mean6h",
+    "median_daily_quotevol_7d"
+  ],
+  "cross_sectional_features": [
+    "liquidity_percentile",
+    "ret_6h_percentile",
+    "ret_24h_percentile",
+    "ret_7d_percentile",
+    "rv_24h_percentile",
+    "volume_impulse_percentile"
+  ],
+  "market_features_repeated_on_rows": [
+    "eligible_universe_n",
+    "selected_universe_n",
+    "breadth_24h_positive",
+    "breadth_24h_gt3pct",
+    "breadth_7d_positive",
+    "median_ret_24h",
+    "median_ret_7d",
+    "dispersion_ret_24h",
+    "btc_ret_6h",
+    "btc_ret_24h",
+    "btc_ret_7d",
+    "btc_realized_vol_24h",
+    "btc_range_7d"
+  ],
+  "integrity": {
+    "features_use_only_bars_with_open_time_strictly_before_anchor": true,
+    "liquidity_uses_only_completed_utc_days": true,
+    "delisted_historical_contracts_may_enter_when_archive_and_causal_history_exist": true,
+    "raw_bars_are_streamed_month_by_month_and_not_committed": true,
+    "no_post_2025_09_01_files_needed_for_v1_panel": true
+  },
+  "anti_overfit": [
+    "This build creates features and point-in-time membership only; it does not inspect future return labels or rank strategies.",
+    "All primitive factor definitions and universe rules are frozen before the first full panel is built.",
+    "Cross-sectional percentiles are computed within the causal point-in-time universe at each anchor.",
+    "The panel stops at 2025-09-01, leaving the locked 2025-09-13 Final Holdout untouched and avoiding a partial boundary-month archive."
+  ]
+}
