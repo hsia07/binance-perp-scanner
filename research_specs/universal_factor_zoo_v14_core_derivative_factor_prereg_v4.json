@@ -1,0 +1,63 @@
+{
+  "version": "universal_factor_zoo_v14_core_derivative_factor_prereg_v4",
+  "research_only": true,
+  "strategy_use_enabled": false,
+  "no_strategy_outcomes_seen_for_selection": true,
+  "anchor_interval_hours": 6,
+  "timestamp_rule": "Every raw observation used by a factor must have its audited as-known timestamp strictly before anchor_t. Current/forming bars and next-funding values are forbidden.",
+  "metrics_snapshot_rule": "For a target time, use the latest metrics snapshot at or before that target, maximum age 10 minutes. The current-anchor snapshot must still be strictly before anchor_t. If stale or absent, dependent features remain missing.",
+  "availability_policy": "Availability masks are data-quality gates only and may never be standalone alpha genes. Missing stays missing; unavailable is never encoded as zero and later observations never backfill earlier anchors.",
+  "monthly_coverage_gate": "Any genome using a derivative family must satisfy preregistered overall and monthly availability requirements; missingness itself cannot be exploited as a directional signal.",
+  "funding_basis": {
+    "construction_enabled": true,
+    "sources": ["fundingRate", "premiumIndexKlines", "markPriceKlines", "indexPriceKlines"],
+    "features": [
+      "latest_realized_funding",
+      "realized_funding_sum_24h",
+      "realized_funding_sum_72h",
+      "premium_last_completed",
+      "premium_mean_6h",
+      "premium_mean_24h",
+      "premium_z_7d",
+      "mark_minus_index_pct_last_completed",
+      "funding_percentile",
+      "premium_percentile",
+      "funding_basis_available"
+    ]
+  },
+  "open_interest_positioning": {
+    "construction_enabled": true,
+    "source": "metrics",
+    "archive_column_semantics": {
+      "sum_open_interest": "aggregate open interest quantity",
+      "sum_open_interest_value": "aggregate open interest notional value",
+      "count_toptrader_long_short_ratio": "top-trader account-count long/short ratio",
+      "sum_toptrader_long_short_ratio": "top-trader position-size long/short ratio",
+      "count_long_short_ratio": "global account-count long/short ratio",
+      "sum_taker_long_short_vol_ratio": "taker buy/sell volume ratio"
+    },
+    "features": [
+      "open_interest_change_6h",
+      "open_interest_change_24h",
+      "open_interest_change_72h",
+      "open_interest_value_change_24h",
+      "top_trader_account_long_short_ratio_last",
+      "top_trader_position_long_short_ratio_last",
+      "global_account_long_short_ratio_last",
+      "taker_buy_sell_volume_ratio_last",
+      "oi_change_24h_percentile",
+      "open_interest_positioning_available"
+    ]
+  },
+  "deferred_high_volume_families": {
+    "aggressive_flow": ["aggTrades", "trades"],
+    "spread_depth": ["bookTicker", "bookDepth"]
+  },
+  "anti_overfit": [
+    "Names, windows, timestamp rules, freshness rules, and archive-column semantics are frozen before any strategy-performance evaluation with these factors.",
+    "No threshold, sign, or direction was selected from factor-vs-return plots.",
+    "Availability masks are never alpha genes.",
+    "Noise genes and null-world tests remain mandatory before later strategy evolution.",
+    "Final Holdout remains unopened by factor construction."
+  ]
+}
