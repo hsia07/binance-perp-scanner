@@ -73,13 +73,13 @@ jobs:
             group: 0
           - mode: random
             group: 1
-          - mode: null
+          - mode: "null"
             group: 0
-          - mode: null
+          - mode: "null"
             group: 1
-          - mode: null
+          - mode: "null"
             group: 2
-          - mode: null
+          - mode: "null"
             group: 3
     runs-on: ubuntu-24.04
     timeout-minutes: 360
