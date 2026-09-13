@@ -1,0 +1,308 @@
+name: Universal Factor Zoo v15 Breeding Generation 1
+
+on:
+  push:
+    branches:
+      - research/v15-breeding-generation1
+    paths:
+      - research_specs/universal_factor_zoo_v15_breeding_generation1.json
+      - scripts/universal_evolution_v15_breeding_core_v1.py
+      - scripts/run_universal_factor_zoo_v15_breeding_generation1.py
+      - .github/workflows/universal-factor-zoo-v15-breeding-generation1.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Compile v15 generation engine
+        run: python -m py_compile scripts/universal_evolution_v14_core.py scripts/universal_evolution_v14_core_fix1.py scripts/universal_evolution_v14_funding_aware_core_v2.py scripts/universal_evolution_v15_breeding_core_v1.py scripts/run_universal_factor_zoo_v15_breeding_generation1.py
+      - name: Verify preregistration predates generation code
+        run: |
+          git merge-base --is-ancestor e5e15f9adf566417ffd70fbcd51253a655d69082 HEAD
+          git diff --exit-code e5e15f9adf566417ffd70fbcd51253a655d69082 -- research_specs/universal_factor_zoo_v15_breeding_generation1.json
+          python - <<'PY'
+          import json
+          s=json.load(open('research_specs/universal_factor_zoo_v15_breeding_generation1.json'))
+          assert s['status']=='PREREGISTERED_BEFORE_GENERATION_SEARCH'
+          assert s['initial_population_breeding']['bred_descendants_per_island']==4
+          assert s['initial_population_breeding']['fresh_random_per_island']==12
+          assert s['initial_population_breeding']['exact_parent_clone_allowed'] is False
+          assert s['evolution']['evaluations_per_world']==1536
+          assert s['controls']['discovery_nulls']['world_count']==40
+          assert s['post_search_stress_window']['may_select_or_mutate_genomes_during_generation_search'] is False
+          assert s['fresh_final_holdout']['read_during_this_stage1_generation'] is False
+          print({'status':'V15_PREREG_BARRIER_PASS'})
+          PY
+      - name: Download frozen parent Stage1
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-evolution-v2
+          path: parent_stage1
+          run-id: 34765578782
+          github-token: ${{ github.token }}
+      - name: Download frozen parent null certification
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-certification-nulls-v1
+          path: parent_cert
+          run-id: 34766400267
+          github-token: ${{ github.token }}
+      - name: Verify inherited lineage is frozen and previously null-certified
+        run: |
+          python - <<'PY'
+          import glob,json
+          s=glob.glob('parent_stage1/**/summary.json',recursive=True)
+          c=glob.glob('parent_cert/**/summary.json',recursive=True)
+          w=glob.glob('parent_stage1/**/worlds.json',recursive=True)
+          assert len(s)==len(c)==len(w)==1,(s,c,w)
+          a=json.load(open(s[0])); z=json.load(open(c[0])); worlds=json.load(open(w[0]))
+          assert a['continue_to_200_plus_nulls'] is True
+          assert a['funding_cashflow_in_outcome'] is True
+          assert a['final_holdout_read'] is False
+          assert z['null_certification_pass'] is True
+          assert z['binding_empirical_p']<=0.05
+          assert len([x for x in worlds if x.get('world_type')=='real'])==8
+          print({'status':'V15_PARENT_LINEAGE_PASS','binding_p':z['binding_empirical_p']})
+          PY
+
+  smoke:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-evolution-v2
+          path: parent_stage1
+          run-id: 34765578782
+          github-token: ${{ github.token }}
+      - name: Smoke bred generation
+        run: python scripts/run_universal_factor_zoo_v15_breeding_generation1.py --mode smoke --out smoke_out --parent-stage1 parent_stage1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v15-breeding-smoke
+          path: smoke_out/
+          if-no-files-found: error
+
+  real:
+    needs: smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-evolution-v2
+          path: parent_stage1
+          run-id: 34765578782
+          github-token: ${{ github.token }}
+      - name: Run v15 bred real worlds
+        run: python scripts/run_universal_factor_zoo_v15_breeding_generation1.py --mode real --group ${{ matrix.group }} --out out --parent-stage1 parent_stage1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v15-breeding-real-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
+
+  random:
+    needs: smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - name: Run equal-budget random control
+        run: python scripts/run_universal_factor_zoo_v15_breeding_generation1.py --mode random --group ${{ matrix.group }} --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v15-breeding-random-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
+
+  nulls:
+    needs: smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-evolution-v2
+          path: parent_stage1
+          run-id: 34765578782
+          github-token: ${{ github.token }}
+      - name: Run conditional bred discovery nulls
+        run: python scripts/run_universal_factor_zoo_v15_breeding_generation1.py --mode null --group ${{ matrix.group }} --out out --parent-stage1 parent_stage1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v15-breeding-null-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
+
+  aggregate:
+    needs: [real, random, nulls]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Download v15 Stage1 parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: v15-breeding-*
+          path: parts
+      - name: Aggregate without reading either later window
+        run: python scripts/run_universal_factor_zoo_v15_breeding_generation1.py --mode aggregate --parts parts --out final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v15-breeding-generation1
+          path: final/
+          if-no-files-found: error
