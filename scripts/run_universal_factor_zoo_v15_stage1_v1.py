@@ -89,6 +89,9 @@ class V15Env(base.Env):
                 d["anchor_t"]=pd.to_datetime(nums,unit=unit,utc=True).astype("int64")//10**6
             else:
                 d["anchor_t"]=pd.to_datetime(raw,utc=True).astype("int64")//10**6
+            if int(pd.to_numeric(d["anchor_t"],errors="coerce").max()) < 100000000000:
+                d["anchor_t"]=pd.to_numeric(d["anchor_t"],errors="raise").astype("int64")*1000
+            assert int(d["anchor_t"].min()) > 1500000000000
             d["symbol"]=d["symbol"].astype(str)
         f=f.sort_values(["anchor_t","symbol"],kind="mergesort").reset_index(drop=True)
         p=p.set_index(["anchor_t","symbol"]).loc[pd.MultiIndex.from_frame(f[["anchor_t","symbol"]])].reset_index()
