@@ -1,0 +1,32 @@
+name: Universal Factor Zoo v14 Core Factor Scale
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-core-factor-scale-v1
+    paths:
+      - 'scripts/universal_factor_zoo_v14_core_factor_scale.py'
+      - '.github/workflows/universal-factor-zoo-v14-core-factor-scale.yml'
+  workflow_dispatch:
+
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout scale branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-core-factor-scale-v1
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Estimate core derivative archive scale
+        run: python scripts/universal_factor_zoo_v14_core_factor_scale.py
+      - name: Upload scale artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-core-factor-scale
+          path: backtest_results/universal_factor_zoo_v14_core_factor_scale/
+          if-no-files-found: error
