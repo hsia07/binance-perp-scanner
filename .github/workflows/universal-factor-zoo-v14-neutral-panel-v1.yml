@@ -1,0 +1,38 @@
+name: Universal Factor Zoo v14 Neutral Panel v1
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-neutral-panel-v1
+    paths:
+      - 'research_specs/universal_factor_zoo_v14_neutral_panel_v1.json'
+      - 'scripts/build_universal_factor_zoo_v14_neutral_panel_v1.py'
+      - 'scripts/build_universal_factor_zoo_v14_neutral_panel_v1_runner.py'
+      - '.github/workflows/universal-factor-zoo-v14-neutral-panel-v1.yml'
+  workflow_dispatch:
+
+jobs:
+  build-panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout frozen neutral panel branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-neutral-panel-v1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Build point-in-time neutral factor panel
+        run: python scripts/build_universal_factor_zoo_v14_neutral_panel_v1_runner.py
+
+      - name: Upload neutral panel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-neutral-panel-v1
+          path: backtest_results/universal_factor_zoo_v14_neutral_panel_v1/
+          if-no-files-found: error
+          compression-level: 6
