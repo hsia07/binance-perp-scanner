@@ -9,6 +9,10 @@ on:
       - '.github/workflows/universal-factor-zoo-v14-outcome-path-scale-audit.yml'
   workflow_dispatch:
 
+concurrency:
+  group: universal-factor-zoo-v14-outcome-path-scale-audit
+  cancel-in-progress: true
+
 jobs:
   scale:
     runs-on: ubuntu-latest
