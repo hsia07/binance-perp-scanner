@@ -1,6 +1,9 @@
 name: v15-substrate-build-preflight
 
 on:
+  push:
+    branches:
+      - research/v15-universal-factor-zoo-prereg-v1
   workflow_dispatch:
 
 permissions:
@@ -41,19 +44,26 @@ jobs:
         run: |
           python - <<'PY'
           import json, pathlib
-          root=pathlib.Path("inputs")
-          files=[p for p in root.rglob("*") if p.is_file()]
-          print("INPUT_FILES", *[str(p) for p in files], sep="\n")
-          text="\n".join(p.read_text(errors="ignore")[:200000] for p in files if p.suffix in {".json",".txt",".md"})
-          forbidden=("final_holdout_read": true","search_on_final": true","reranking_on_final": true")
-          hit=[x for x in forbidden if x in text]
+          root = pathlib.Path("inputs")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          print("INPUT_FILES", *[str(p) for p in files], sep="\\n")
+          text = "\\n".join(
+              p.read_text(errors="ignore")[:200000]
+              for p in files if p.suffix in {".json", ".txt", ".md"}
+          )
+          forbidden = (
+              '"final_holdout_read": true',
+              '"search_on_final": true',
+              '"reranking_on_final": true',
+          )
+          hit = [x for x in forbidden if x in text]
           if hit:
               raise SystemExit(f"Final marker found in development inputs: {hit}")
-          summaries=list(root.rglob("summary.json"))
+          summaries = list(root.rglob("summary.json"))
           print("SUMMARY_COUNT", len(summaries))
           for p in summaries:
               try:
-                  d=json.loads(p.read_text())
+                  d = json.loads(p.read_text())
                   print("SUMMARY", p, d.get("status"), d.get("final_holdout_read"))
               except Exception as e:
                   print("SUMMARY_PARSE_ERROR", p, e)
