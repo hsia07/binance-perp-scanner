@@ -41,8 +41,9 @@ jobs:
           assert spec['parents']['factor_rows_expected']==806043
           assert s['rows']==806043
           assert s['final_holdout_read'] is False
-          assert s['future_labels_read'] is False
-          assert s['outcomes_read'] is False
+          assert s['future_return_labels_read'] is False
+          assert s['strategy_outcomes_read'] is False
+          assert s['strategy_selection_performed'] is False
           print('parent and prereg PASS')
           PY
       - name: Build gene registry
