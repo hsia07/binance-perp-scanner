@@ -1,0 +1,60 @@
+name: Universal Factor Zoo v14 Funding Basis Sidecar v1
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-core-panel-v1
+    paths:
+      - 'research_specs/universal_factor_zoo_v14_core_panel_lineage_v1.json'
+      - 'research_specs/universal_factor_zoo_v14_core_derivative_factor_prereg_v4.json'
+      - 'research_specs/universal_factor_zoo_v14_funding_basis_sidecar_v1.json'
+      - 'scripts/build_universal_factor_zoo_v14_funding_basis_sidecar_v1.py'
+      - 'scripts/validate_universal_factor_zoo_v14_funding_basis_sidecar_v1.py'
+      - '.github/workflows/universal-factor-zoo-v14-funding-basis-sidecar-v1.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: universal-factor-zoo-v14-funding-basis-sidecar-v1
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build-sidecar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout core panel branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-core-panel-v1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Download frozen neutral parent artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-neutral-panel-v1
+          path: parent_neutral
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: hsia07/binance-perp-scanner
+          run-id: 34728458722
+
+      - name: Build funding basis sidecar
+        run: python scripts/build_universal_factor_zoo_v14_funding_basis_sidecar_v1.py
+
+      - name: Validate funding basis sidecar integrity
+        run: python scripts/validate_universal_factor_zoo_v14_funding_basis_sidecar_v1.py
+
+      - name: Upload funding basis sidecar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-basis-sidecar-v1
+          path: backtest_results/universal_factor_zoo_v14_funding_basis_sidecar_v1/
+          if-no-files-found: error
+          compression-level: 6
