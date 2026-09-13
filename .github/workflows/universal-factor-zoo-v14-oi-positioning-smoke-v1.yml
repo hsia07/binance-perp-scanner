@@ -1,0 +1,48 @@
+name: Universal Factor Zoo v14 OI Positioning Smoke v1
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-core-panel-v1
+    paths:
+      - 'research_specs/universal_factor_zoo_v14_oi_smoke_trigger.json'
+  workflow_dispatch:
+
+concurrency:
+  group: universal-factor-zoo-v14-oi-positioning-smoke-v1
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  smoke-2024-01:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-core-panel-v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Download frozen neutral parent
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-neutral-panel-v1
+          path: parent_neutral
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: hsia07/binance-perp-scanner
+          run-id: 34728458722
+      - name: Build January 2024 OI shard
+        run: python scripts/build_universal_factor_zoo_v14_oi_positioning_month_shard_v1.py --month 2024-01
+      - name: Validate January 2024 OI shard
+        run: python scripts/validate_universal_factor_zoo_v14_oi_positioning_month_shard_v1.py --month 2024-01
+      - name: Upload January 2024 OI smoke artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-smoke-2024-01
+          path: backtest_results/universal_factor_zoo_v14_oi_positioning_shards/2024-01/
+          if-no-files-found: error
+          compression-level: 6
