@@ -1,0 +1,94 @@
+{
+  "version": "universal_factor_zoo_v14_funding_aware_certification_nulls_v1",
+  "status": "PREREGISTERED_BEFORE_CERTIFICATION_NULLS",
+  "research_only": true,
+  "purpose": "Run 200 full-search certification null worlds under the frozen v14 funding-aware Evolution v2 rules. Realized funding cashflow remains inside every train/selection/validation/null outcome from generation 1. Final Holdout remains unopened.",
+  "locked_parent": {
+    "stage1_branch": "research/v14-funding-aware-evolution-v2",
+    "stage1_search_spec_path": "research_specs/universal_factor_zoo_v14_funding_aware_evolution_v2.json",
+    "stage1_search_spec_blob_sha": "87a7d6ea134320d45b76927553a55fe374fe289b",
+    "stage1_run_id": 34765578782,
+    "stage1_artifact_id": 10320701620,
+    "stage1_artifact_digest": "sha256:a1af93c5226e3233795c685875d9c73389e7454774f56e70138346efe576642a",
+    "source_head_sha": "22369aa63feb867bb28411e46dfaf316c81dc6b2",
+    "factor_artifact_id": 10310887804,
+    "path_artifact_id": 10317632749,
+    "gene_registry_artifact_id": 10316899205,
+    "funding_cashflow_substrate_run_id": 34764833802,
+    "funding_cashflow_substrate_artifact_id": 10320220816,
+    "funding_cashflow_substrate_digest": "sha256:85d4535862429e68daf47f7abb7413b865c6805156d19ce79daf6ff3dbd846c7",
+    "environment_audit_run_id": 34757284958
+  },
+  "locked_observed_stage1_statistics": {
+    "best_real_validation_score": -0.08924526464663754,
+    "real_median_best_validation_score": -0.37504877355678623,
+    "real_validation_pass_worlds": 1,
+    "real_worlds": 8,
+    "best_real_run_idx": 5,
+    "best_real_seed": 240006,
+    "best_real_side": "short",
+    "best_real_hold_h": 3,
+    "best_real_stop_atr": 2.0,
+    "best_real_tp_atr": 2.0,
+    "best_real_validation_n": 154,
+    "best_real_validation_effective_anchors": 105,
+    "best_real_validation_expectancy_r": 0.04559364001733075,
+    "best_real_validation_profit_factor": 1.2818756482413016,
+    "best_real_validation_lcb_expectancy_r": 0.018866686237529094,
+    "best_real_validation_positive_month_fraction": 0.8333333333333334,
+    "best_real_validation_max_drawdown_r": 5.183857837691903,
+    "best_real_validation_max_symbol_trade_share": 0.11038961038961038,
+    "best_real_validation_noise_gene_count": 0
+  },
+  "null_design": {
+    "world_count": 200,
+    "families": {
+      "symbolwise_circular_outcome_shift": 100,
+      "within_month_outcome_permutation": 100
+    },
+    "groups": 20,
+    "worlds_per_group": 10,
+    "seed_base": 540001,
+    "nullmap_seed_offset": 777777,
+    "full_evolution_search_per_world": true,
+    "evaluations_per_world": 1536,
+    "reuse_identical_frozen_search_rules": true,
+    "reuse_identical_candidate_gates": true,
+    "reuse_identical_factor_path_gene_funding_artifacts": true,
+    "no_stage1_discovery_null_seed_reuse": true,
+    "no_prior_v1_certification_seed_reuse": true
+  },
+  "certification_test": {
+    "reference_statistic": "best_real_validation_score",
+    "null_statistic_per_world": "best_validation_score after the same full funding-aware evolutionary search and frozen validation protocol",
+    "empirical_p_formula": "(1 + count(null_statistic >= observed_reference_statistic)) / (1 + number_of_null_worlds_in_family)",
+    "family_alpha": 0.05,
+    "hardest_preregistered_null_is_binding": true,
+    "binding_empirical_p": "max(family_empirical_p)",
+    "null_certification_pass_if": "every preregistered null family empirical p <= 0.05",
+    "secondary_diagnostics": [
+      "family median best validation score",
+      "family 95th percentile best validation score",
+      "family 99th percentile best validation score",
+      "family maximum best validation score",
+      "family validation-gate pass count"
+    ]
+  },
+  "interpretation": {
+    "pass_label": "FUNDING_AWARE_NULL_CERTIFICATION_PASS_FINAL_UNOPENED",
+    "fail_label": "FUNDING_AWARE_NULL_CERTIFICATION_FAIL_NO_CERTIFIED_EDGE",
+    "passing_200_nulls_does_not_certify_deployment": true,
+    "passing_200_nulls_allows_one_preregistered_final_holdout_open": true,
+    "final_holdout_read": false
+  },
+  "anti_overfit": {
+    "do_not_change_stage1_genome_space": true,
+    "do_not_change_stage1_gates": true,
+    "do_not_change_stage1_evaluation_budget": true,
+    "do_not_change_funding_accounting": true,
+    "do_not_change_null_families_after_results": true,
+    "do_not_change_alpha_after_results": true,
+    "do_not_open_final_holdout": true,
+    "implementation_bug_fixes_may_preserve_but_not_relax_preregistered_rules": true
+  }
+}
