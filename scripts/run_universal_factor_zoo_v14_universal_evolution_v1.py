@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse,json,statistics
 from pathlib import Path
-from universal_evolution_v14_core import Env,wd
+from universal_evolution_v14_core_fix1 import Env,wd
 
 SPEC='research_specs/universal_factor_zoo_v14_universal_evolution_v1.json'
 
