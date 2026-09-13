@@ -8,13 +8,18 @@ on:
       - 'research_specs/universal_factor_zoo_v14_neutral_panel_v1.json'
       - 'scripts/build_universal_factor_zoo_v14_neutral_panel_v1.py'
       - 'scripts/build_universal_factor_zoo_v14_neutral_panel_v1_runner.py'
+      - 'scripts/validate_universal_factor_zoo_v14_neutral_panel_v1.py'
       - '.github/workflows/universal-factor-zoo-v14-neutral-panel-v1.yml'
   workflow_dispatch:
+
+concurrency:
+  group: universal-factor-zoo-v14-neutral-panel-v1
+  cancel-in-progress: true
 
 jobs:
   build-panel:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Checkout frozen neutral panel branch
         uses: actions/checkout@v4
@@ -28,6 +33,9 @@ jobs:
 
       - name: Build point-in-time neutral factor panel
         run: python scripts/build_universal_factor_zoo_v14_neutral_panel_v1_runner.py
+
+      - name: Validate neutral factor panel integrity
+        run: python scripts/validate_universal_factor_zoo_v14_neutral_panel_v1.py --dir backtest_results/universal_factor_zoo_v14_neutral_panel_v1
 
       - name: Upload neutral panel artifact
         uses: actions/upload-artifact@v4
