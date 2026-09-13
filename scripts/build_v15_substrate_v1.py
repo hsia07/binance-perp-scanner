@@ -69,10 +69,15 @@ def main():
     fkeys = factor[["anchor_t", "symbol"]]
     pkeys = path[["anchor_t", "symbol"]]
     ckeys = funding[["anchor_t", "symbol"]]
-    if len(fkeys) != len(pkeys) or len(fkeys) != len(ckeys):
-        raise ValueError(f"row count mismatch factor={len(fkeys)} path={len(pkeys)} funding={len(ckeys)}")
-    if not fkeys.equals(pkeys) or not fkeys.equals(ckeys):
-        raise ValueError("key ordering/content mismatch across factor/path/funding")
+    fset = set(map(tuple, fkeys.itertuples(index=False, name=None)))
+    pset = set(map(tuple, pkeys.itertuples(index=False, name=None)))
+    cset = set(map(tuple, ckeys.itertuples(index=False, name=None)))
+    print("KEY_COUNTS", len(fset), len(pset), len(cset))
+    if fset != pset or fset != cset:
+        raise ValueError(f"key set mismatch factor_path={len(fset ^ pset)} factor_funding={len(fset ^ cset)}")
+    order = pd.MultiIndex.from_frame(fkeys)
+    path = path.set_index(["anchor_t", "symbol"]).loc[order].reset_index()
+    funding = funding.set_index(["anchor_t", "symbol"]).loc[order].reset_index()
 
     factor.to_csv(out / "causal_factor_panel.csv.gz", index=False, compression="gzip")
     path.to_csv(out / "path_outcome_substrate.csv.gz", index=False, compression="gzip")
