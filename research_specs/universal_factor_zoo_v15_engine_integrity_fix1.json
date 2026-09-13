@@ -13,7 +13,7 @@
   "source_sha256": {
     "scripts/v15_integrity_fix1.py": "da4bd147e83da464b5f384e8f3b6a228bec25a1bc2a8b2b6e966aac3723f0ea9",
     "scripts/universal_evolution_v15_core_fix1.py": "2703fe168335d11d6a4d2de0633fccc0ef019e41bec9c674c77c94113c2ca0d3",
-    "scripts/run_universal_factor_zoo_v15_stage1_fix1.py": "75953b865a4d168be1a94b408973b70fb83a1adf49de6513b89b51af8f09423c",
+    "scripts/run_universal_factor_zoo_v15_stage1_fix1.py": "d6f154739eee759aa91b75fd8c05835528905ee7274cdde1bbb045f5f122d5e6",
     "scripts/aggregate_v15_stage1_fix1.py": "d624a66cbcbe2af313d7dc727e3f96e5f631f52eb486fa5a68b064da6bc63a95",
     "research_specs/universal_factor_zoo_v15_prereg_v1.json": "2bc8da426db9e25f00a3ffe9ba3403fd00d146df2336fa69643a833dc761b263",
     "research_specs/universal_factor_zoo_v15_engine_implementation_v1.json": "20380a614f0bf64e73342c9cf8e9d2be2df65e39c740de50913418589052d533"
