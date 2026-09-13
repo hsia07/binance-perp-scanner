@@ -265,18 +265,18 @@ class AdapterTests(unittest.TestCase):
         self.manifest.write_text("{}")
         with self.assertRaisesRegex(ValueError,"manifest SHA256"): self.env()
     def test_funding_missing_stays_invalid(self):
-        env=self.env(); env.funding["funding_rate_sum_hold_3h"][:]=np.nan
+        env=self.env(); env.funding["funding_rate_sum_hold_3h"]=np.full(env.n,np.nan)
         g={"side":"short","stop_atr":2.,"tp_atr":2.,"hold_h":3,"clauses":[]}
         r,d=env.outcome(g)
         self.assertTrue(np.isnan(r).all()); self.assertTrue((d==0).all())
     def test_funding_sign_and_adverse_first(self):
-        env=self.env(); env.funding["funding_rate_sum_hold_3h"][:]=.001
+        env=self.env(); env.funding["funding_rate_sum_hold_3h"]=np.full(env.n,.001)
         long={"side":"long","stop_atr":2.,"tp_atr":2.,"hold_h":3,"clauses":[]}
         short={**long,"side":"short"}
         self.assertAlmostEqual(float(env.outcome(long)[0][0]),.35,places=6)
         self.assertAlmostEqual(float(env.outcome(short)[0][0]),-.55,places=6)
         env.outcomes.clear()
-        env.path["up_2p0atr_first_bar"][:]=1; env.path["down_2p0atr_first_bar"][:]=1
+        env.path["up_2p0atr_first_bar"]=np.ones(env.n); env.path["down_2p0atr_first_bar"]=np.ones(env.n)
         for g in (long,short): self.assertAlmostEqual(float(env.outcome(g)[0][0]),-1.1,places=6)
     def test_incomplete_path_fail_closed(self):
         env=self.env(); env.valid[0]=False
