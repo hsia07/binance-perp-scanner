@@ -1,5 +1,5 @@
 {
-  "version": "universal_factor_zoo_v14_derivative_factor_prereg_v3",
+  "version": "universal_factor_zoo_v14_derivative_factor_prereg_v4",
   "research_only": true,
   "status": "CORE_ADMITTED_PENDING_NEUTRAL_PARENT_FREEZE",
   "no_strategy_outcomes_seen_for_selection": true,
@@ -19,7 +19,9 @@
     "mark_price_fraction": 1.0,
     "premium_index_fraction": 0.9656030776193709,
     "metrics_any_day_fraction": 0.9463679565512559,
-    "metrics_ge20_days_fraction": 0.9098212265218375
+    "metrics_ge20_days_fraction": 0.9098212265218375,
+    "worst_month_metrics_ge20_days_fraction": 0.8247422680412371,
+    "worst_month_premium_index_fraction": 0.8487972508591065
   },
   "parser_smoke": {
     "run_id": 34728675160,
@@ -34,6 +36,13 @@
   "standard_windows_hours": [6, 24, 72, 168],
   "cross_sectional_transform": "percentile rank within the same-anchor point-in-time eligible universe, computed only among rows with that factor available",
   "missing_data_rule": "Missing stays missing. Never encode unavailable as zero, never forward-fill across listing gaps or delisting, and never backfill from later observations. Every derivative family emits an explicit availability mask.",
+  "availability_mask_policy": "Availability masks are operational gates only and are forbidden as standalone alpha genes or selectable signal directions.",
+  "future_strategy_family_coverage_gate": {
+    "minimum_overall_opportunity_coverage": 0.90,
+    "minimum_each_calendar_month_opportunity_coverage": 0.80,
+    "failure_action": "Any future genome that references a derivative family but fails either pre-specified availability gate is invalid, not merely penalized.",
+    "mandatory_missingness_null": "Later evolution must compare against a missingness-only null so that source availability cannot masquerade as alpha."
+  },
   "families": {
     "funding_basis": {
       "construction_enabled": true,
@@ -100,8 +109,9 @@
     }
   },
   "anti_overfit": [
-    "Factor names, trailing windows, and metrics freshness rule were frozen before any strategy performance was evaluated with these families.",
+    "Factor names, trailing windows, metrics freshness rule, and coverage gates were frozen before any strategy performance was evaluated with these families.",
     "Timestamp audit, source coverage, and causal parser smoke were completed before enabling core factor construction.",
+    "Availability masks cannot be selected as alpha genes, and a missingness-only null is mandatory later.",
     "No threshold, sign, or direction is selected from factor-vs-return plots at this stage.",
     "Construction enabled does not mean strategy use enabled; strategy evolution stays disabled until the neutral parent panel is frozen and integrity-validated.",
     "Noise genes and null-world tests remain mandatory in later evolution.",
