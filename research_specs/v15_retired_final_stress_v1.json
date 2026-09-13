@@ -1,0 +1,242 @@
+{
+  "version": "v15_retired_final_stress_v1",
+  "status": "PREREGISTERED_BEFORE_V15_STRESS_SCORING",
+  "research_only": true,
+  "source": {
+    "stage1_run_id": 34770950311,
+    "stage1_artifact_id": 10321956842,
+    "stage1_sha256": "492978e9711fd5597f5ac86d81a0f34bd81166d09b1425cb9b0268472e882e3e",
+    "search_code_sha": "7e7fa6059dc0ab907ca1f1b4d648beb1b508dc99",
+    "parent_pool_source": "pre-Final v14 Stage1 real top candidates; no v14 Final ranking"
+  },
+  "window": {
+    "start_utc": "2025-09-13T00:00:00Z",
+    "end_utc_exclusive": "2026-03-13T00:00:00Z",
+    "role": "Previously exposed v14 Final; development stress ONLY, never independent OOS or certification",
+    "new_final_start_utc": "2026-03-13T00:00:00Z",
+    "new_final_read": false
+  },
+  "candidate_policy": {
+    "source": "all real top entries with validation_gate_pass=true in the fixed Stage1 artifact",
+    "dedup": "canonical genome: clauses sorted by Python json.dumps(sort_keys=True), outer json compact sort_keys=True",
+    "order": "descending pre-stress validation score, then genome_sha256 ascending",
+    "primary_index": 0,
+    "secondary_role": "diagnostic only; cannot substitute for failed primary",
+    "no_mutation": true,
+    "no_reranking_by_stress": true,
+    "primary_failure_stops_generation": true
+  },
+  "candidates": [
+    {
+      "genome": {
+        "clauses": [
+          {
+            "kind": "threshold",
+            "orientation": "low",
+            "template": "T|realized_funding_sum_72h|0.1"
+          },
+          {
+            "kind": "pair",
+            "leg_directions": [
+              "high",
+              "low"
+            ],
+            "template": "P|quotevol_6h_vs_7d_mean6h|ret_6h_percentile|predicate_or"
+          },
+          {
+            "kind": "unary",
+            "orientation": "high",
+            "q": 0.3,
+            "template": "U|taker_long_short_ratio_last|negate"
+          },
+          {
+            "kind": "threshold",
+            "orientation": "high",
+            "template": "T|distance_to_7d_low|0.9"
+          },
+          {
+            "kind": "pair",
+            "leg_directions": [
+              "low",
+              "high"
+            ],
+            "template": "P|ret_7d_percentile|open_interest_change_72h|predicate_and"
+          }
+        ],
+        "hold_h": 3,
+        "side": "short",
+        "stop_atr": 3,
+        "tp_atr": 3
+      },
+      "genome_sha256": "b1a77765515148f358442c5d662a4ef40ca8eb75260c10a2a23a0951543685dd",
+      "source_worlds": [
+        3
+      ],
+      "validation_score": 0.08786195355586457
+    },
+    {
+      "genome": {
+        "clauses": [
+          {
+            "kind": "threshold",
+            "orientation": "low",
+            "template": "T|realized_funding_sum_72h|0.1"
+          },
+          {
+            "kind": "pair",
+            "leg_directions": [
+              "high",
+              "low"
+            ],
+            "template": "P|quotevol_6h_vs_7d_mean6h|ret_6h_percentile|predicate_or"
+          },
+          {
+            "kind": "unary",
+            "orientation": "high",
+            "q": 0.3,
+            "template": "U|taker_long_short_ratio_last|negate"
+          },
+          {
+            "kind": "threshold",
+            "orientation": "high",
+            "template": "T|distance_to_7d_low|0.9"
+          },
+          {
+            "kind": "pair",
+            "leg_directions": [
+              "low",
+              "high"
+            ],
+            "template": "P|ret_7d_percentile|open_interest_change_72h|predicate_and"
+          }
+        ],
+        "hold_h": 3,
+        "side": "short",
+        "stop_atr": 2,
+        "tp_atr": 3
+      },
+      "genome_sha256": "bc020c0bcfbb01ba4161b16670911746f548a644847b94e80597f5693ac88600",
+      "source_worlds": [
+        3,
+        7
+      ],
+      "validation_score": -0.08414385513442843
+    },
+    {
+      "genome": {
+        "clauses": [
+          {
+            "kind": "threshold",
+            "orientation": "low",
+            "template": "T|realized_funding_sum_72h|0.1"
+          },
+          {
+            "kind": "pair",
+            "leg_directions": [
+              "high",
+              "low"
+            ],
+            "template": "P|quotevol_6h_vs_7d_mean6h|ret_6h_percentile|predicate_or"
+          },
+          {
+            "kind": "unary",
+            "orientation": "high",
+            "q": 0.3,
+            "template": "U|taker_long_short_ratio_last|negate"
+          },
+          {
+            "kind": "threshold",
+            "orientation": "high",
+            "template": "T|distance_to_7d_low|0.9"
+          },
+          {
+            "kind": "pair",
+            "leg_directions": [
+              "low",
+              "high"
+            ],
+            "template": "P|ret_7d_percentile|open_interest_change_72h|predicate_and"
+          }
+        ],
+        "hold_h": 3,
+        "side": "short",
+        "stop_atr": 2,
+        "tp_atr": 1.5
+      },
+      "genome_sha256": "c92a5cb00e48806c15fcc6606fd4836235ba720ff64b99315a7ab7987ce410e4",
+      "source_worlds": [
+        3
+      ],
+      "validation_score": -0.18596180700116632
+    }
+  ],
+  "threshold_policy": {
+    "train_start": "2023-09-13T00:00:00Z",
+    "train_end_exclusive": "2024-09-01T00:00:00Z",
+    "training_factor_artifact_id": 10310887804,
+    "training_factor_sha256": "3e9e8f85dc520bafe4fec7cd5b8dd9eb1473928733eff9df8918f7017bd46eef",
+    "fit_on_stress": false,
+    "semantics": "original float32 and train-only quantile semantics; all three candidates have the same clauses"
+  },
+  "data": {
+    "neutral_artifact_id": 10320064167,
+    "neutral_sha256": "1a71cc3db05c2669bd1a31076f765942aca41ce0b5bbd2acd37902dd38491f08",
+    "neutral_rows": 217200,
+    "unique_symbols": 599,
+    "source": "Reuse existing retired-window neutral substrate; no new universe selection",
+    "requests_after_end_forbidden": true,
+    "network_scope": "Only original retired-window funding/metrics/15m archive families and prior causal lookbacks; no new Final archive requests"
+  },
+  "execution": {
+    "inherit_from": "v15 generation1 frozen funding-aware decoder and portfolio constraints",
+    "side": "short",
+    "hold_hours": 3,
+    "stop_and_tp": "use each locked genome exactly",
+    "round_trip_cost_fraction": 0.002,
+    "funding_interval": "(entry,exit]",
+    "same_bar_rule": "adverse_first",
+    "entry": "anchor 15m open",
+    "max_entries_per_anchor": 3,
+    "max_concurrent": 5,
+    "one_position_per_symbol": true,
+    "ranking": "causal median_daily_quotevol_7d float32 descending, then symbol ascending",
+    "missing": "fail-closed; never zero-fill required funding or outcomes"
+  },
+  "stress_gate": {
+    "minimum_trades": 100,
+    "minimum_effective_anchors": 60,
+    "minimum_expectancy_r": 0.03,
+    "minimum_profit_factor": 1.1,
+    "maximum_drawdown_r": 20,
+    "minimum_positive_month_fraction": 0.55,
+    "maximum_symbol_trade_share": 0.2,
+    "noise_gene_count_must_equal": 0
+  },
+  "gate_interpretation": {
+    "all_conditions_required": true,
+    "lcb": "reported diagnostic only; no extra LCB cutoff was in the inherited frozen validation gate",
+    "pass_label": "V15_RETIRED_WINDOW_STRESS_PASS_RESEARCH_ONLY",
+    "fail_label": "V15_RETIRED_WINDOW_STRESS_FAIL_STOP_GENERATION",
+    "invalid_label": "V15_STRESS_RUN_INVALID_NO_DECISION",
+    "pass_allows": "preregistered conditional certification Nulls >=200 only; not fresh Final opening",
+    "certified_edge": false,
+    "deployment_certified": false
+  },
+  "integrity": {
+    "require_exact_input_hashes": true,
+    "require_all_three_candidates_evaluated": true,
+    "require_finite_output_metrics": true,
+    "require_source_and_candidate_manifest": true,
+    "max_outcome_missing_fraction": 0.01,
+    "zero_candidates_or_zero_trades": "valid gate failure if inputs and source coverage are valid; not an excuse to change universe",
+    "unexpected_source_errors": "invalid; stop, no automatic scoring retry",
+    "partial_results": "diagnostic only; may not choose winners",
+    "implementation_fix": "allowed only to restore registered semantics; preserve incident evidence, no changes to genomes/thresholds/gates"
+  },
+  "opening": {
+    "not_a_second_v14_final": true,
+    "automatic_scoring_retry": false,
+    "rerun_policy": "no automatic retry after any stress scoring output; request explicit review of failure evidence",
+    "fresh_final_rules": "not registered or opened by this workflow; future eligibility requires separate provenance audit and registration"
+  }
+}
