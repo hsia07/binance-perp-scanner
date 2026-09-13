@@ -1,0 +1,35 @@
+{
+  "version": "universal_factor_zoo_v14_derivative_source_lock_v1",
+  "research_only": true,
+  "source_audit_run_id": 34728240188,
+  "source_audit_head_sha": "77f5d924da2ab7d521a60d159827933759a8d60b",
+  "artifact_id": 10308621675,
+  "artifact_name": "universal-factor-zoo-v14-derivative-timestamp-audit-targeted",
+  "artifact_digest": "sha256:e1f2c858e30dee23965d98894295cd3a76bc56926a792d05db7336a892315661",
+  "final_holdout_read": false,
+  "causal_source_families": [
+    "fundingRate",
+    "indexPriceKlines",
+    "markPriceKlines",
+    "premiumIndexKlines",
+    "metrics",
+    "aggTrades",
+    "trades",
+    "bookDepth",
+    "bookTicker"
+  ],
+  "core_first_wave": [
+    "fundingRate",
+    "indexPriceKlines",
+    "markPriceKlines",
+    "premiumIndexKlines",
+    "metrics"
+  ],
+  "deferred_high_volume_wave": [
+    "aggTrades",
+    "trades",
+    "bookDepth",
+    "bookTicker"
+  ],
+  "policy": "Core sources may be engineered only with observations whose audited as-known timestamps are strictly before each 6h anchor. Deferred high-volume sources require a separate scale audit before inclusion."
+}
