@@ -1,0 +1,18 @@
+{
+  "version": "universal_factor_zoo_v14_outcome_path_scale_lock_v1",
+  "research_only": true,
+  "run_id": 34730882498,
+  "head_sha": "9dcddd0cebdc5fc833f203c718d885148cc697f5",
+  "artifact_id": 10308484071,
+  "artifact_digest": "sha256:974c4a598585dcb7b56d38ad6e2c699705669f4736ee52ecaab9fd40b124ddf4",
+  "development_months": ["2023-09","2025-08"],
+  "sources": {
+    "klines15m": {"files": 8838, "gib": 0.9075687862932682, "symbols": 613},
+    "fundingRate": {"files": 8819, "gib": 0.007910084910690784, "symbols": 613}
+  },
+  "total_gib": 0.915478871203959,
+  "strategy_outcomes_read": false,
+  "future_return_labels_read": false,
+  "final_holdout_read": false,
+  "decision": "Monthly shard construction is sufficient; no more complex raw-data cache layer is required before the first path-substrate build."
+}
