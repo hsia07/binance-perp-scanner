@@ -10,7 +10,7 @@ from pathlib import Path
 
 OUT=Path('backtest_results/universal_factor_zoo_v14_derivative_timestamp_audit_targeted')
 BASE='https://data.binance.vision/data/futures/um'
-UA={'User-Agent':'v14-derivative-timestamp-audit-targeted/1.0'}
+UA={'User-Agent':'v14-derivative-timestamp-audit-targeted/2.0'}
 SYMS=['LTCUSDT','ATOMUSDT','LINKUSDT','ETHUSDT','BTCUSDT']
 MONTH='2024-01'; DAY='2024-01-15'; INTERVAL='1h'
 
@@ -70,18 +70,31 @@ def infer(header,rows):
             if 1e12<=m<1e15:unit='ms'
             elif 1e9<=m<1e11:unit='s'
             elif 1e15<=m<1e18:unit='us'
-        if any(k in n for k in ('time','timestamp','date')) or unit:
+        semantic_time=any(k in n for k in ('time','timestamp','date'))
+        # Large numeric identifiers (e.g. update_id) can look like epoch-ms.
+        # Magnitude-only inference is allowed only for anonymous no-header columns.
+        anonymous_epoch=n.startswith('col_') and unit is not None
+        if semantic_time or anonymous_epoch:
             out.append({'index':j,'name':h,'normalized':n,'epoch_unit':unit,'sample':vals[:2]})
     return out
 
 def admission(fam,tcols):
-    names=[x['normalized'] for x in tcols]
+    names={x['normalized'] for x in tcols}
     if fam in ('indexPriceKlines','markPriceKlines','premiumIndexKlines'):
-        if any('close_time' in n for n in names):return 'YES','only rows with close_time < anchor_t'
-        if tcols:return 'YES_WITH_INTERVAL_CLOSE','derive interval close; use only fully closed bars before anchor_t'
-    if fam=='fundingRate' and tcols:return 'YES','only realized funding rows with explicit time < anchor_t'
-    if fam=='metrics' and tcols:return 'YES','only snapshots with explicit create/time < anchor_t; never backfill'
-    if fam in ('aggTrades','trades','bookDepth','bookTicker') and tcols:return 'YES_BUT_EXPENSIVE','aggregate only records whose event time < anchor_t'
+        if 'close_time' in names:return 'YES','only rows with close_time < anchor_t'
+        return 'HOLD','close_time missing'
+    if fam=='fundingRate':
+        return ('YES','only realized funding rows with calc_time < anchor_t') if 'calc_time' in names else ('HOLD','calc_time missing')
+    if fam=='metrics':
+        return ('YES','only snapshots with create_time < anchor_t; never backfill') if 'create_time' in names else ('HOLD','create_time missing')
+    if fam=='aggTrades':
+        return ('YES_BUT_EXPENSIVE','aggregate only records with transact_time < anchor_t') if 'transact_time' in names else ('HOLD','transact_time missing')
+    if fam=='trades':
+        return ('YES_BUT_EXPENSIVE','aggregate only records with time < anchor_t') if 'time' in names else ('HOLD','time missing')
+    if fam=='bookDepth':
+        return ('YES_BUT_EXPENSIVE','aggregate only snapshots with timestamp < anchor_t') if 'timestamp' in names else ('HOLD','timestamp missing')
+    if fam=='bookTicker':
+        return ('YES_BUT_EXPENSIVE','use event_time as the conservative as-known time; require event_time < anchor_t') if 'event_time' in names else ('HOLD','event_time missing')
     return 'HOLD','timestamp semantics unresolved'
 
 def main():
@@ -98,7 +111,7 @@ def main():
             rec.update(status='ERROR',error=repr(e),admit='HOLD',rule='audit failed')
         results.append(rec)
         print(json.dumps({k:rec.get(k) for k in ('family','status','symbol','admit','rule')},sort_keys=True),flush=True)
-    summary={'version':'universal_factor_zoo_v14_derivative_timestamp_audit_targeted_v1','research_only':True,'strategy_outcomes_read':False,'future_return_labels_read':False,'final_holdout_read':False,'sample_month':MONTH,'sample_day':DAY,'families':results,'admitted':[x['family'] for x in results if str(x.get('admit','')).startswith('YES')],'held':[x['family'] for x in results if not str(x.get('admit','')).startswith('YES')]}
+    summary={'version':'universal_factor_zoo_v14_derivative_timestamp_audit_targeted_v2','research_only':True,'strategy_outcomes_read':False,'future_return_labels_read':False,'final_holdout_read':False,'sample_month':MONTH,'sample_day':DAY,'families':results,'admitted':[x['family'] for x in results if str(x.get('admit','')).startswith('YES')],'held':[x['family'] for x in results if not str(x.get('admit','')).startswith('YES')]}
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/'summary.json').write_text(json.dumps(summary,indent=2,sort_keys=True),encoding='utf-8')
     print(json.dumps({'admitted':summary['admitted'],'held':summary['held'],'final_holdout_read':False},indent=2),flush=True)
