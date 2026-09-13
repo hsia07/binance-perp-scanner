@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse, json, hashlib
+import argparse, json
 from pathlib import Path
 import pandas as pd
 
 DEV_START = pd.Timestamp("2023-09-13T00:00:00Z")
 DEV_END = pd.Timestamp("2025-09-01T00:00:00Z")
-REQUIRED_FACTOR = {"anchor_t", "symbol", "atr14_1h_pct", "full_48h_path_available"}
-REQUIRED_PATH = {"anchor_t", "symbol", "path_future_ret_1h", "path_future_ret_48h"}
+REQUIRED_FACTOR = {"anchor_t", "symbol", "atr14_1h_pct"}
+REQUIRED_PATH = {"anchor_t", "symbol", "full_48h_path_available", "path_future_ret_1h", "path_future_ret_48h"}
 REQUIRED_FUNDING = {"anchor_t", "symbol", "funding_rate_sum_hold_1h", "funding_rate_sum_hold_48h"}
 
 def read_json(p):
