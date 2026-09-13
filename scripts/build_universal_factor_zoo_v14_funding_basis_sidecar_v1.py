@@ -108,7 +108,7 @@ def mean_if(vs,n):return statistics.mean(vs) if len(vs)>=n else None
 def z_if(vs,n):
     if len(vs)<n:return None
     sd=statistics.stdev(vs) if len(vs)>=2 else 0
-    return (vs[-1]-statistics.mean(vs))/sd if sd>0 else 0.0
+    return (vs[-1]-statistics.mean(vs))/sd if sd>0 else None
 
 def percentile(rows,key,outkey):
     pairs=[(float(r[key]),i) for i,r in enumerate(rows) if r.get(key) not in (None,'') and math.isfinite(float(r[key]))]
@@ -160,16 +160,20 @@ def main():
                 fund=d.get('fundingRate',[]);prem=d.get('premiumIndexKlines',[]);mark=d.get('markPriceKlines',[]);idx=d.get('indexPriceKlines',[])
                 lf=latest_before(fund,a,9);lp=latest_before(prem,a,2);lm=latest_before(mark,a,2);li=latest_before(idx,a,2)
                 p6=vals_window(prem,a,6);p24=vals_window(prem,a,24);p7=vals_window(prem,a,168)
+                fund24=sum_window(fund,a,24);fund72=sum_window(fund,a,72)
+                pm6=mean_if(p6,6);pm24=mean_if(p24,23);pz=z_if(p7,160)
                 basis=(lm[1]/li[1]-1.0) if lm and li and li[1]!=0 else None
+                primitive_values=(lf[1] if lf else None,fund24,fund72,lp[1] if lp else None,pm6,pm24,pz,basis)
+                family_available=int(all(v is not None and math.isfinite(float(v)) for v in primitive_values))
                 row={'anchor_t':a,'symbol':s,
                      'latest_realized_funding':lf[1] if lf else None,
-                     'realized_funding_sum_24h':sum_window(fund,a,24),
-                     'realized_funding_sum_72h':sum_window(fund,a,72),
+                     'realized_funding_sum_24h':fund24,
+                     'realized_funding_sum_72h':fund72,
                      'premium_last_completed':lp[1] if lp else None,
-                     'premium_mean_6h':mean_if(p6,6),'premium_mean_24h':mean_if(p24,23),'premium_z_7d':z_if(p7,160),
+                     'premium_mean_6h':pm6,'premium_mean_24h':pm24,'premium_z_7d':pz,
                      'mark_minus_index_pct_last_completed':basis,
                      'funding_percentile':None,'premium_percentile':None,
-                     'funding_basis_available':int(lf is not None and lp is not None and lm is not None and li is not None and len(p7)>=160),
+                     'funding_basis_available':family_available,
                      'latest_funding_t':lf[0] if lf else None,'latest_premium_close_t':lp[0] if lp else None,'latest_mark_close_t':lm[0] if lm else None,'latest_index_close_t':li[0] if li else None}
                 for k in ('latest_funding_t','latest_premium_close_t','latest_mark_close_t','latest_index_close_t'):
                     if row[k] is not None and not row[k]<a:raise AssertionError((k,row[k],a,s))
