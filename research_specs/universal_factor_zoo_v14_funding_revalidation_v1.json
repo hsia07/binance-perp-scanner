@@ -1,0 +1,119 @@
+{
+  "version": "universal_factor_zoo_v14_funding_revalidation_v1",
+  "status": "PREREGISTERED_BEFORE_FUNDING_REVALIDATION",
+  "research_only": true,
+  "purpose": "Re-score the frozen v14 Stage 1 real Champion and the already-frozen 200 certification-null winners after adding realized Binance USD-M funding-rate cashflow. No genome search, threshold tuning, gate changes, or Final Holdout access is allowed in this stage.",
+  "locked_parents": {
+    "stage1_aggregate_run_id": 34759747522,
+    "stage1_aggregate_artifact_id": 10318811322,
+    "stage1_aggregate_artifact_digest": "sha256:221bc18113523738261014d5ec039427a5361711970163fbe10d87c1d96f7452",
+    "null_certification_run_id": 34763237204,
+    "null_certification_artifact_id": 10320035066,
+    "null_certification_artifact_digest": "sha256:ec414113693f081f9155ca8bd7232ae1a0e5a4736febd8faf80bd92232b28a1a",
+    "factor_run_id": 34732834772,
+    "factor_artifact_id": 10310887804,
+    "factor_artifact_digest": "sha256:3e9e8f85dc520bafe4fec7cd5b8dd9eb1473928733eff9df8918f7017bd46eef",
+    "path_run_id": 34756702120,
+    "path_artifact_id": 10317632749,
+    "path_artifact_digest": "sha256:6f678b8b72afc34d4197ca722df5b4f420b5ae95c53f292d0d8c576b5efe347c",
+    "gene_registry_run_id": 34756780487,
+    "gene_registry_artifact_id": 10316899205,
+    "gene_registry_artifact_digest": "sha256:fdbfbfc4c2a08e84b4a21acbbb3dd40bc9154448ca61f07200636d7740338130"
+  },
+  "frozen_real_champion": {
+    "source_real_run_idx": 5,
+    "observed_validation_score_without_funding": 0.09053696907076637,
+    "genome": {
+      "side": "short",
+      "stop_atr": 3.0,
+      "tp_atr": 1.5,
+      "hold_h": 48,
+      "clauses": [
+        {
+          "kind": "pair",
+          "template": "P|breadth_7d_positive|open_interest_change_72h|predicate_and",
+          "leg_directions": ["low", "high"]
+        },
+        {
+          "kind": "unary",
+          "template": "U|ret_24h|identity",
+          "q": 0.7,
+          "orientation": "high"
+        },
+        {
+          "kind": "pair",
+          "template": "P|median_ret_24h|open_interest_value_change_24h|predicate_and",
+          "leg_directions": ["low", "low"]
+        },
+        {
+          "kind": "threshold",
+          "template": "T|btc_ret_7d|0.1",
+          "orientation": "high"
+        }
+      ]
+    }
+  },
+  "funding_cashflow_model": {
+    "source": "Binance Vision USD-M realized fundingRate archives",
+    "event_timestamp_field": "calc_time",
+    "rate_field": "last_funding_rate",
+    "position_interval_rule": "include realized funding events with entry_anchor_t < calc_time <= modeled_exit_t",
+    "modeled_exit_t": "anchor_t plus base path outcome duration in 15-minute bars",
+    "cashflow_fraction_of_entry_notional": "long: -sum(realized funding rates); short: +sum(realized funding rates)",
+    "funding_r": "cashflow_fraction_of_entry_notional / (stop_atr * atr14_1h_pct)",
+    "price_notional_convention": "entry-notional normalization; no post-result mark-price fitting or approximation parameter is introduced",
+    "same_bar_timing_convention": "use the existing path decoder exit at the end of the first-hit 15m bar; funding at or before that modeled exit is included",
+    "missing_archive_rule": "if any funding archive day/month required by a modeled holding interval is unavailable, that outcome is missing and cannot be used",
+    "zero_fill_for_missing_forbidden": true,
+    "forward_fill_forbidden": true
+  },
+  "archive_boundary": {
+    "final_holdout_start": "2025-09-13T00:00:00Z",
+    "monthly_archives_allowed_through": "2025-08",
+    "daily_archives_allowed_after_monthly_boundary": ["2025-09-01", "2025-09-02", "2025-09-03"],
+    "never_download_archive_containing_rows_on_or_after_final_holdout": true,
+    "final_holdout_read": false
+  },
+  "revalidation_protocol": {
+    "real_candidate": "only the frozen Stage 1 Champion above; no real-world re-search",
+    "null_candidates": "re-score only each certification world's already-frozen best-validation genome from the locked 200-null artifact; do not re-search null genomes after observing funding effects",
+    "null_maps": {
+      "families": {
+        "symbolwise_circular_outcome_shift": 100,
+        "within_month_outcome_permutation": 100
+      },
+      "seed_base": 340001,
+      "nullmap_seed_offset": 777777,
+      "reuse_exact_200_certification_maps": true
+    },
+    "candidate_gates": "reuse unchanged Stage 1 frozen selection and frozen validation gates",
+    "family_empirical_p_formula": "(1 + count(frozen null winner funding-aware validation score >= funding-aware frozen real Champion validation score)) / (1 + 100)",
+    "family_alpha": 0.05,
+    "hardest_family_is_binding": true,
+    "pass_if": [
+      "frozen real Champion still passes unchanged selection gate",
+      "frozen real Champion still passes unchanged validation gate",
+      "both preregistered funding-aware frozen-null family empirical p-values <= 0.05",
+      "Champion uses zero synthetic noise genes",
+      "Final Holdout remains unopened"
+    ]
+  },
+  "interpretation": {
+    "pass_label": "FUNDING_REVALIDATION_PASS_NOT_FINAL",
+    "fail_label": "FUNDING_REVALIDATION_FAIL",
+    "passing_does_not_certify_deployment": true,
+    "passing_does_not_automatically_open_final": true,
+    "next_if_pass": "FREEZE_FUNDING_AWARE_CHAMPION_AND_PREPARE_ONE_TIME_FINAL_PROTOCOL",
+    "next_if_fail": "PAUSE_V14_OR_RETURN_TO_A_NEW_PREREGISTERED_DISCOVERY_CYCLE_WITHOUT_OPENING_FINAL"
+  },
+  "anti_overfit": {
+    "do_not_change_genome": true,
+    "do_not_change_factor_gene_space": true,
+    "do_not_change_cost_scenarios": true,
+    "do_not_change_candidate_gates": true,
+    "do_not_change_null_families": true,
+    "do_not_change_alpha": true,
+    "do_not_open_final_holdout": true,
+    "implementation_bug_fixes_may_preserve_but_not_relax_preregistered_rules": true
+  }
+}

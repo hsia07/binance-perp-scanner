@@ -1,0 +1,80 @@
+{
+  "version": "strategy_evolution_null_test_v10",
+  "research_only": true,
+  "order_placement": false,
+  "engine_frozen_before_first_result": true,
+  "source": "backtest_results/structure_v3_7/candidate_trades_v37.csv",
+  "development_start_utc": "2023-09-13T00:00:00Z",
+  "development_end_utc": "2025-09-13T00:00:00Z",
+  "locked_final_holdout_start_utc": "2025-09-13T00:00:00Z",
+  "worlds": {
+    "real_seed_count": 30,
+    "null_seed_count": 30,
+    "base_seed": 20260913,
+    "null_method": "shuffle net_r within each UTC calendar month; preserve each month's exact return distribution and all feature rows"
+  },
+  "ecology": {
+    "islands": 8,
+    "population_per_island": 64,
+    "grace_seasons": 3,
+    "cull_fraction_per_season": 0.25,
+    "crossover_probability": 0.50,
+    "mutation_probability_per_gene": 0.08,
+    "migration_every_seasons": 4,
+    "migrants_per_island": 1,
+    "elite_parent_fraction": 0.50,
+    "minimum_parent_trades": 3,
+    "maximum_exact_clones_per_island": 1
+  },
+  "fitness": {
+    "prior_zero_r_trades": 8,
+    "lcb_z": 0.50,
+    "pf_cap": 3.0,
+    "drawdown_penalty": 0.020,
+    "complexity_penalty": 0.010,
+    "positive_season_weight": 0.12,
+    "log_pf_weight": 0.12,
+    "activity_weight": 0.05,
+    "lcb_avg_r_weight": 0.55,
+    "activity_full_credit_trades": 20
+  },
+  "final_candidate_gate": {
+    "minimum_total_trades": 20,
+    "minimum_early_trades": 7,
+    "minimum_late_trades": 7,
+    "minimum_age_seasons": 8,
+    "require_positive_early_sum_r": true,
+    "require_positive_late_sum_r": true,
+    "top_unique_per_seed_for_gene_frequency": 10
+  },
+  "genome": {
+    "event_return_min": [0.15, 0.175, 0.20, 0.225, 0.25, 0.30],
+    "target_rr_min": [1.50, 1.75, 2.00, 2.25, 2.50],
+    "risk_pct_max": [0.015, 0.020, 0.025, 0.030],
+    "confluence_min": [0, 2, 3, 4],
+    "require_fib": [false, true],
+    "require_fvg": [false, true],
+    "require_neckline_retest": [false, true],
+    "require_double_pattern": [false, true],
+    "require_one_hour_confirm": [false, true],
+    "require_four_hour_ok": [false, true],
+    "veto_risk_off": [false, true],
+    "veto_strong_btc_momentum": [false, true],
+    "require_alt_hot": [false, true],
+    "veto_high_vol": [false, true],
+    "veto_deep_drawdown": [false, true],
+    "require_v37_ready": [false, true],
+    "behavior_event_n_min": [0, 5, 10, 20],
+    "pump_reversal_rate_min": [0.0, 0.2, 0.3, 0.4, 0.5],
+    "btc_7d_range_max": [999.0, 0.10, 0.20, 0.30]
+  },
+  "anti_overfit": [
+    "Every organism sees every development trade that matches its genome; there is no random execution-slot advantage.",
+    "Market time moves forward month by month; offspring never replay earlier seasons.",
+    "The same frozen engine and genome grammar are used for 30 real worlds and 30 shuffled-null worlds.",
+    "Null worlds shuffle net_r only within each month, preserving monthly return distributions while destroying feature-to-outcome alignment.",
+    "2025-09-13 onward is locked and never read by this experiment.",
+    "Do not retune v10 after observing real-vs-null results. Any redesign must use a new major research version and a new development protocol.",
+    "This v10 experiment validates the evolutionary filter-search machinery only; it is not yet a bar-level full Entry/SL/TP strategy evolution engine."
+  ]
+}

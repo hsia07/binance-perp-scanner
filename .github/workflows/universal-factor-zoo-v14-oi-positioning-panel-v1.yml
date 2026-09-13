@@ -1,0 +1,75 @@
+name: Universal Factor Zoo v14 OI Positioning Panel v1
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/universal-factor-zoo-v14-oi-positioning-panel-v1]
+    paths:
+      - 'scripts/build_universal_factor_zoo_v14_oi_positioning_panel_v1.py'
+      - 'research_specs/universal_factor_zoo_v14_oi_positioning_panel_v1.json'
+      - '.github/workflows/universal-factor-zoo-v14-oi-positioning-panel-v1.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Download frozen Core Basis parent
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-core-basis-panel-v1
+          path: parent
+          run-id: 34731409165
+          github-token: ${{ github.token }}
+      - name: Verify frozen parent
+        run: |
+          test -f parent/core_basis_factor_panel.csv.gz
+          test -f parent/summary.json
+          python - <<'PY'
+          import json
+          x=json.load(open('parent/summary.json'))
+          assert x['rows']==806043
+          assert x['final_holdout_read'] is False
+          assert x['strategy_outcomes_read'] is False
+          print('parent PASS')
+          PY
+      - name: Build causal OI positioning panel
+        run: python scripts/build_universal_factor_zoo_v14_oi_positioning_panel_v1.py
+      - name: Validate output
+        run: |
+          python - <<'PY'
+          import csv,gzip,json
+          from pathlib import Path
+          d=Path('backtest_results/universal_factor_zoo_v14_oi_positioning_panel_v1')
+          s=json.load(open(d/'summary.json'))
+          assert s['rows']==806043
+          assert s['parent_artifact_id']==10310320849
+          assert s['parent_artifact_digest']=='sha256:741e87162ebdfcdaa9f487d6b487766efbd626fb1846247e55f69ff7bf0a26d6'
+          assert s['final_holdout_read'] is False
+          assert s['future_return_labels_read'] is False
+          assert s['strategy_outcomes_read'] is False
+          assert s['strategy_selection_performed'] is False
+          n=0
+          with gzip.open(d/'oi_positioning_factor_panel.csv.gz','rt',encoding='utf-8',newline='') as f:
+              r=csv.DictReader(f)
+              for row in r:
+                  n+=1
+                  if row['oi_change_24h_percentile']:
+                      v=float(row['oi_change_24h_percentile']); assert 0<=v<=1
+                  assert row['open_interest_positioning_available'] in ('0','1')
+          assert n==806043
+          print({'status':'PASS','rows':n,'positioning_available':s['open_interest_positioning_available_fraction']})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: backtest_results/universal_factor_zoo_v14_oi_positioning_panel_v1/
+          if-no-files-found: error

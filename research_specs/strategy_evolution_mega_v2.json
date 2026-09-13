@@ -1,0 +1,65 @@
+{
+  "version": "strategy_evolution_mega_v2",
+  "research_only": true,
+  "order_placement": false,
+  "source": "backtest_results/structure_v3_7/candidate_trades_v37.csv",
+  "scope": "Exhaustive entry/filter DNA search over the frozen Structure v3.7 candidate population. Entry price, stop, target, fees and realized net_r remain untouched.",
+  "search": {
+    "mode": "exhaustive",
+    "expected_unique_genomes": 147456,
+    "max_validation_candidates": 50,
+    "no_validation_feedback_into_search": true,
+    "final_holdout_only_for_discovery_and_validation_passers": true
+  },
+  "splits_utc": {
+    "discovery_start": "2023-09-13T00:00:00Z",
+    "validation_start": "2024-09-13T00:00:00Z",
+    "final_holdout_start": "2025-09-13T00:00:00Z",
+    "end_exclusive": "2026-09-12T00:00:00Z"
+  },
+  "genome": {
+    "event_return_min": [0.15, 0.175, 0.20, 0.225, 0.25, 0.30],
+    "target_rr_min": [1.50, 1.75, 2.00, 2.25, 2.50, 2.75],
+    "risk_pct_max": [0.015, 0.020, 0.025, 0.030],
+    "confluence_min": [0, 2, 3, 4],
+    "require_fib": [false, true],
+    "require_fvg": [false, true],
+    "require_neckline_retest": [false, true],
+    "require_double_pattern": [false, true],
+    "require_one_hour_confirm": [false, true],
+    "require_four_hour_ok": [false, true],
+    "veto_risk_off": [false, true],
+    "veto_strong_btc_momentum": [false, true]
+  },
+  "discovery_gate": {
+    "minimum_trades": 40,
+    "pf_min": 1.10,
+    "avg_r_min": 0.02
+  },
+  "validation_gate": {
+    "minimum_trades": 40,
+    "pf_min": 1.15,
+    "avg_r_min": 0.05,
+    "bootstrap_probability_mean_r_positive_min": 0.90
+  },
+  "final_holdout_reporting": {
+    "minimum_trades_for_interpretation": 30
+  },
+  "fitness": {
+    "formula": "avg_r + 0.10*log(pf) - 0.0025*max_dd_r - 0.0100*max(0, complexity-3)",
+    "minimum_trades_before_fitness": 40
+  },
+  "anti_overfit_rules": [
+    "All 147456 genomes are evaluated on Discovery only.",
+    "Only the top 50 unique Discovery-pass genomes are exposed to Validation once.",
+    "Validation results never feed back into thresholds, ranking or genome generation.",
+    "Final Holdout is revealed only for genomes that pass both frozen Discovery and Validation gates.",
+    "The best-looking failed genome may be reported but cannot be promoted.",
+    "PUMP20_v1 remains independently frozen at 20 percent and cannot be changed from this experiment.",
+    "Any survivor still requires a new frozen version and future-only paper validation before deployment."
+  ],
+  "limitations": [
+    "This v2 mega sweep evolves filter/entry-selection DNA only; it does not fabricate alternate exits from row-level outcomes.",
+    "Full Entry plus SL plus TP plus management breeding requires a separate bar-level simulator."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "artifact": "v16_substrate_adapter_validation_result_v1",
+  "status": "PASS_FAIL_CLOSED",
+  "branch": "research/v16-gods-overlay-prereg",
+  "workflow_run_id": 34773894510,
+  "source_artifact": {
+    "id": 10321727995,
+    "sha256": "25974d9d7a1ab16db640604b41bba1e941612c9bbd5a1f99abebfe0a449e200c",
+    "name": "v15-retired-final-stress-v1",
+    "frozen_csv": "stress_out/frozen_causal_candidates.csv",
+    "rows": 544
+  },
+  "schema_check": {
+    "status": "PASS",
+    "window_start": "2025-09-13T00:00:00Z",
+    "window_end_exclusive": "2026-03-13T00:00:00Z",
+    "duplicate_anchor_symbol_rows": false,
+    "listed_numeric_fields_finite": true
+  },
+  "v16_missing_required_inputs": [
+    "breadth_up_fraction",
+    "realized_vol_z",
+    "correlation_shock_abs",
+    "structure_direction_score",
+    "entry_range_position",
+    "barrier_distance_atr",
+    "spread_bps",
+    "depth_usd",
+    "volume_confirmation_ratio",
+    "risk_r",
+    "stop_distance_atr",
+    "cost_adjusted_expectancy_r",
+    "open_risk_r",
+    "risk_snapshot_age_seconds",
+    "funding_rate_8h",
+    "oi_change_4h",
+    "basis_bps",
+    "positioning_z",
+    "funding_cost_r",
+    "genome_hash",
+    "registered_genome_hash",
+    "strategy_version",
+    "registered_strategy_version"
+  ],
+  "interpretation": "The v15 substrate is causally valid for its own frozen columns, but it is incomplete for v16 Gods evaluation. The adapter keeps unavailable fields missing, yielding UNKNOWN and zero ALLOW decisions. No imputation or v15 outcome reuse is permitted.",
+  "next_step": "Build a new point-in-time v16 substrate containing the missing fields before any evolution run."
+}

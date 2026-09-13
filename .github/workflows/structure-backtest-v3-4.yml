@@ -1,0 +1,60 @@
+name: Structure Confluence Backtest v3.4 Behavior Regime
+
+on:
+  push:
+    branches:
+      - research/structure-backtest-v3-4
+    paths:
+      - scripts/backtest_structure_confluence_v3_4_behavior.py
+      - .github/workflows/structure-backtest-v3-4.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  behavior-regime:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 180
+    steps:
+      - name: Checkout v3.4 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/structure-backtest-v3-4
+          fetch-depth: 0
+          clean: false
+
+      - name: Verify Python
+        run: |
+          python3.10 --version
+          python3.10 -c "import requests; print('requests', requests.__version__)"
+
+      - name: Run frozen market behavior regime research
+        run: |
+          python3.10 scripts/backtest_structure_confluence_v3_4_behavior.py \
+            --trades backtest_results/structure_v3_3/candidate_trades_regime.csv \
+            --v32-summary backtest_results/structure_v3_2/summary_v32.json \
+            --lookback-days 14 \
+            --pump-threshold 0.15 \
+            --min-events 20 \
+            --output-dir backtest_results/structure_v3_4
+
+      - name: Commit reproducible v3.4 research results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backtest_results/structure_v3_4
+          if git diff --cached --quiet; then
+            echo "No result changes to commit"
+          else
+            git commit -m "Record v3.4 market behavior regime results [skip ci]"
+            git push origin HEAD:research/structure-backtest-v3-4
+          fi
+
+      - name: Upload v3.4 research artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-backtest-v3-4-behavior-regime
+          path: backtest_results/structure_v3_4
+          if-no-files-found: error
+          retention-days: 90

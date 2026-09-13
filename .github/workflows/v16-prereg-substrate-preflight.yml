@@ -1,0 +1,46 @@
+name: v16 preregistration and substrate contract preflight
+
+on:
+  push:
+    branches: [research/v16-regime-specialist-zoo-prereg-v1]
+    paths:
+      - research_specs/universal_factor_zoo_v16_*.json
+      - research_specs/V16_REGIME_SPECIALIST_PLAN.md
+      - .github/workflows/v16-prereg-substrate-preflight.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prereg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Validate v16 contracts before data build
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.load(open('research_specs/universal_factor_zoo_v16_regime_specialist_prereg_v1.json'))
+          c=json.load(open('research_specs/universal_factor_zoo_v16_evolution_contract_v1.json'))
+          f=json.load(open('research_specs/universal_factor_zoo_v16_feature_catalog_v1.json'))
+          assert p['status']=='PREREGISTERED_BEFORE_SUBSTRATE_BUILD'
+          assert c['status']=='PREREGISTERED_BEFORE_SUBSTRATE_BUILD'
+          assert p['final_holdout_read'] is False and p['new_final_holdout_utc'][0]=='2026-09-14T00:00:00Z'
+          assert p['historical_orderbook_policy']['allowed'] is False
+          assert p['genome']['minimum_family_diversity']>=3
+          assert p['compute']['real_worlds']==12 and p['compute']['random_worlds']==12
+          assert p['compute']['evaluations_per_world']==3840
+          assert p['nulls']['worlds_per_family']==100
+          assert len(p['walk_forward']['validation_blocks'])==6
+          assert p['walk_forward']['selection_rule'].startswith('candidate must pass at least 4')
+          assert c['search_authorized'] is False and c['final_holdout_read'] is False
+          assert 'order_book' in f['historical_unavailable']
+          forbidden=set(f['forbidden'])
+          assert 'future_return' in forbidden and 'pnl' in forbidden
+          print({'status':'V16_PREREG_PREFLIGHT_PASS','search_authorized':False,'final_holdout_read':False,'families':p['feature_families'].keys()})
+          PY

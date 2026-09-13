@@ -1,0 +1,98 @@
+name: Universal Factor Zoo v14 Core Basis Panel v1
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-core-basis-panel-v1
+    paths:
+      - 'scripts/build_universal_factor_zoo_v14_core_basis_panel_v1.py'
+      - '.github/workflows/universal-factor-zoo-v14-core-basis-panel-v1.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: universal-factor-zoo-v14-core-basis-panel-v1
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build-core-basis-panel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout frozen branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-core-basis-panel-v1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Download immutable Neutral Parent artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p parent
+          gh api repos/${{ github.repository }}/actions/artifacts/10308143016/zip > neutral-parent.zip
+          echo '3d7dc2104e1e8a0c0363c24792d5c1613ea1af73697390e7b9786e3228db2f3f  neutral-parent.zip' | sha256sum -c -
+          unzip -q neutral-parent.zip -d parent
+          test -f parent/neutral_factor_panel.csv.gz
+          test -f parent/integrity_validation.json
+          python - <<'PY'
+          import json
+          x=json.load(open('parent/integrity_validation.json'))
+          assert x['status']=='PASS', x
+          assert x['rows']==806043, x
+          assert x['final_holdout_read'] is False, x
+          print('neutral parent integrity:', x)
+          PY
+
+      - name: Build causal core basis factor panel
+        run: python scripts/build_universal_factor_zoo_v14_core_basis_panel_v1.py
+
+      - name: Validate core basis artifact
+        run: |
+          python - <<'PY'
+          import csv,gzip,json,math
+          from pathlib import Path
+          d=Path('backtest_results/universal_factor_zoo_v14_core_basis_panel_v1')
+          s=json.load(open(d/'summary.json'))
+          assert s['rows']==806043, s['rows']
+          assert s['parent_artifact_id']==10308143016
+          assert s['parent_artifact_digest']=='sha256:3d7dc2104e1e8a0c0363c24792d5c1613ea1af73697390e7b9786e3228db2f3f'
+          assert s['strategy_selection_performed'] is False
+          assert s['future_return_labels_read'] is False
+          assert s['strategy_outcomes_read'] is False
+          assert s['final_holdout_read'] is False
+          assert 0.0 <= s['funding_basis_available_fraction'] <= 1.0
+          p=d/'core_basis_factor_panel.csv.gz'
+          with gzip.open(p,'rt',encoding='utf-8',newline='') as f:
+              r=csv.DictReader(f)
+              required={'anchor_t','symbol','latest_realized_funding','premium_last_completed','mark_minus_index_pct_last_completed','funding_percentile','premium_percentile','funding_basis_available'}
+              assert required.issubset(set(r.fieldnames or [])), r.fieldnames
+              n=0
+              last_anchor=None
+              for row in r:
+                  n+=1
+                  a=int(row['anchor_t'])
+                  assert a < 1756684800000  # 2025-09-01T00:00:00Z, well before locked Final Holdout
+                  for c in ('funding_percentile','premium_percentile'):
+                      if row[c] != '':
+                          v=float(row[c]); assert 0.0 <= v <= 1.0, (c,v)
+                  assert row['funding_basis_available'] in ('0','1')
+              assert n==806043, n
+          print({'status':'PASS','rows':n,'basis_available_fraction':s['funding_basis_available_fraction']})
+          PY
+
+      - name: Upload frozen core basis artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-core-basis-panel-v1
+          path: backtest_results/universal_factor_zoo_v14_core_basis_panel_v1/
+          if-no-files-found: error
+          compression-level: 6

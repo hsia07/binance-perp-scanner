@@ -1,0 +1,28 @@
+name: Universal Factor Zoo v14 Event Inventory
+
+on:
+  workflow_dispatch:
+
+jobs:
+  event-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v14 data foundation branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-data-foundation
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Audit cross-version event inventory
+        run: python scripts/universal_factor_zoo_v14_event_inventory.py
+
+      - name: Upload inventory results
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-event-inventory
+          path: backtest_results/universal_factor_zoo_v14_event_inventory/
+          if-no-files-found: error

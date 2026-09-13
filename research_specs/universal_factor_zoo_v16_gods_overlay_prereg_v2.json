@@ -1,0 +1,169 @@
+{
+  "version": "universal_factor_zoo_v16_gods_overlay_prereg_v2",
+  "status": "PREREGISTERED_DESIGN_ONLY",
+  "research_only": true,
+  "purpose": "Define a deterministic six-agent environment overlay for a future v16 comparison. It cannot alter v15 results or reopen any prior Final.",
+  "provenance": {
+    "parent_generation": "v15",
+    "parent_status": "V15_RETIRED_WINDOW_STRESS_FAIL_STOP_GENERATION",
+    "v15_stress_run_id": 34771539096,
+    "v15_stress_artifact_id": 10321727995,
+    "source_head": "114d7f809e96d9ec58b83c390d5fe7212e12364",
+    "uses_v15_outcomes_for_rule_fitting": false
+  },
+  "frozen_data_spec": {
+    "anchor_field": "anchor_ts",
+    "all_feature_event_times_must_be_lte_anchor": true,
+    "generated_at_must_be_gte_anchor": true,
+    "max_regime_input_age_seconds": 3600,
+    "max_risk_snapshot_age_seconds": 300,
+    "missing_or_unparseable_input": "UNKNOWN",
+    "hostile_realized_vol_z_gte": 3.0,
+    "hostile_correlation_shock_abs_gte": 0.35,
+    "bull_breadth_gt": 0.60,
+    "bear_breadth_lt": 0.40,
+    "entry_middle_low": 0.35,
+    "entry_middle_high": 0.65,
+    "minimum_barrier_distance_atr": 1.0,
+    "maximum_spread_bps": 20.0,
+    "minimum_depth_usd": 100000.0,
+    "minimum_volume_confirmation_ratio": 1.20,
+    "maximum_risk_r": 1.0,
+    "minimum_stop_distance_atr": 0.5,
+    "maximum_stop_distance_atr": 3.0,
+    "minimum_cost_adjusted_expectancy_r": 0.0,
+    "maximum_open_risk_r": 3.0,
+    "maximum_funding_cost_r": 0.05,
+    "positioning_conflict_z_abs_gte": 2.0,
+    "positioning_conflict_funding_rate_abs_gte": 0.0015,
+    "fake_control_seed": 160016,
+    "fake_control_permutations": 100,
+    "incremental_test": {
+      "method": "paired_block_bootstrap",
+      "block_keys": ["causal_month", "market_state"],
+      "replicates": 10000,
+      "seed": 160017,
+      "confidence_level": 0.95,
+      "primary_metrics": ["expectancy_r", "profit_factor"],
+      "multiplicity": "Holm-Bonferroni",
+      "alpha": 0.05
+    }
+  },
+  "agents": {
+    "MarketRegimeAI": {
+      "role": "classify market state and tradeability in the candidate direction",
+      "required_inputs": ["candidate_direction", "breadth_up_fraction", "realized_vol_z", "correlation_shock_abs"],
+      "outputs": ["ALLOW", "VETO", "UNKNOWN"],
+      "rules": "BULL allows LONG only; BEAR allows SHORT only; neutral, hostile, direction conflict, missing or stale inputs veto or unknown"
+    },
+    "TechnicalStructureAI": {
+      "role": "check candidate direction against multi-timeframe structure",
+      "required_inputs": ["structure_direction_score", "entry_range_position", "barrier_distance_atr"],
+      "rules": "LONG requires score > 0; SHORT requires score < 0; entry range middle and barrier distance below 1 ATR veto"
+    },
+    "LiquidityFlowAI": {
+      "role": "check causal tradability and flow confirmation",
+      "required_inputs": ["spread_bps", "depth_usd", "volume_confirmation_ratio"],
+      "rules": "spread <= 20 bps, depth >= 100000 USD, volume confirmation >= 1.20"
+    },
+    "RiskGuardAI": {
+      "role": "enforce portfolio and trade risk",
+      "hard_veto": true,
+      "required_inputs": ["risk_r", "stop_distance_atr", "cost_adjusted_expectancy_r", "open_risk_r", "risk_snapshot_age_seconds"],
+      "rules": "risk <= 1R; stop in [0.5,3] ATR; cost-adjusted expectancy > 0; open risk <= 3R; snapshot age <= 300 seconds"
+    },
+    "FuturesPositionAI": {
+      "role": "check funding/OI/basis positioning context",
+      "hard_veto": true,
+      "required_inputs": ["funding_rate_8h", "oi_change_4h", "basis_bps", "positioning_z", "funding_cost_r"],
+      "rules": "funding cost <= 0.05R; reject same-direction crowding when abs(positioning_z) >= 2 and abs(funding_rate_8h) >= 0.0015; all fields must be point-in-time"
+    },
+    "StrategyReviewAI": {
+      "role": "cryptographically audit rule identity, reports and causal evidence",
+      "hard_veto": true,
+      "required_inputs": ["genome_hash", "registered_genome_hash", "strategy_version", "registered_strategy_version"],
+      "rules": "must derive report completeness, input hashes, timestamp causality and identity equality itself; caller cannot provide pass booleans"
+    }
+  },
+  "common_contract": {
+    "decision_enum": ["ALLOW", "VETO", "UNKNOWN"],
+    "unknown_is_blocking": true,
+    "all_inputs_must_be_as_known_at_anchor": true,
+    "stale_data_is_unknown": true,
+    "every_report_fields": ["agent", "spec_version", "decision", "hard_veto", "reasons", "input_time_bounds", "input_sha256", "generated_at"],
+    "no_free_text_decision": true,
+    "input_hash_scope": "canonical agent inputs plus anchor_ts and input_time_bounds"
+  },
+  "arbitration": {
+    "name": "deterministic_local_arbitrator_v2",
+    "order": ["any_hard_veto", "any_unknown", "two_or_more_soft_vetoes", "one_soft_veto_review_only", "all_allow"],
+    "actions": {
+      "any_hard_veto": "NO_TRADE",
+      "any_unknown": "NO_TRADE",
+      "two_or_more_soft_vetoes": "NO_TRADE",
+      "one_soft_veto_review_only": "NO_TRADE_IN_RESEARCH_BASELINE",
+      "all_allow": "ALLOW"
+    },
+    "tie_break": "none; no majority can override hard veto or UNKNOWN",
+    "audit": "persist all six reports and final decision"
+  },
+  "execution_overlay": {
+    "baseline_signal_required": true,
+    "agents_cannot_create_new_entries": true,
+    "agents_cannot_change_genome": true,
+    "agents_cannot_change_stop_tp": true,
+    "agents_only_allow_or_block": true,
+    "position_size": "baseline risk budget unchanged",
+    "missing_data": "fail_closed",
+    "evaluation_unit": "candidate at anchor; blocked candidates do not consume position capacity"
+  },
+  "comparison_design": {
+    "arms": [
+      {"name": "EVOLUTION_ONLY", "gods_enabled": false, "random_overlay": false},
+      {"name": "EVOLUTION_PLUS_GODS", "gods_enabled": true, "random_overlay": false},
+      {"name": "FAKE_GODS_CONTROL", "gods_enabled": true, "random_overlay": true}
+    ],
+    "same_frozen_genome_list": true,
+    "overlay_applied_after_genome_freeze": true,
+    "same_universe": true,
+    "same_costs": true,
+    "same_candidate_budget": true,
+    "same_holdout_partitions": true,
+    "arm_selection_before_outcomes": true,
+    "fake_control": "seed 160016; 100 deterministic label permutations within causal month/regime blocks; same block counts and candidate list"
+  },
+  "gates": {
+    "overlay_candidate_level": {
+      "minimum_trades": 100,
+      "minimum_effective_anchors": 60,
+      "minimum_expectancy_r": 0.03,
+      "minimum_profit_factor": 1.1,
+      "maximum_drawdown_r": 20,
+      "minimum_positive_month_fraction": 0.55,
+      "maximum_symbol_trade_share": 0.2
+    },
+    "incremental_requirements": [
+      "EVOLUTION_PLUS_GODS must outperform EVOLUTION_ONLY on expectancy and PF without reducing effective anchors below 60% of baseline",
+      "improvement must exceed FAKE_GODS_CONTROL with a preregistered confidence interval and multiplicity adjustment",
+      "no-trade fraction must be <=0.70",
+      "benefit must appear in at least two independent months and two market states"
+    ]
+  },
+  "anti_overfit": {
+    "freeze_before_v16_search": true,
+    "no_v15_rescue": true,
+    "no_v15_final_reopen": true,
+    "no_rule_changes_after_arm_results": true,
+    "no_threshold_fit_on_stress_or_final": true,
+    "no_manual_override": true,
+    "if_all_arms_fail": "stop and report; do not weaken gates",
+    "fresh_final_required_after_v16_validation": true
+  },
+  "implementation_status": {
+    "roles_conceptually_defined": true,
+    "deterministic_engine_implemented": false,
+    "production_frozen": false,
+    "live_trading_enabled": false
+  },
+  "next_step": "Implement schema and deterministic evaluator; run unit tests and causal smoke only. Do not run v16 evolution or open a Final until this spec is independently reviewed and frozen."
+}

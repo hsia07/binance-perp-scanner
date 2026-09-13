@@ -1,0 +1,57 @@
+name: v15-substrate-build
+
+on:
+  push:
+    branches:
+      - research/v15-universal-factor-zoo-prereg-v1
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q pandas
+      - name: Download development factor panel
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: inputs/factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - name: Download development path substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: inputs/path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - name: Download development funding substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: inputs/funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - name: Build v15 substrate
+        run: |
+          python scripts/build_v15_substrate_v1.py \
+            --factor inputs/factor/oi_positioning_factor_panel.csv.gz \
+            --path-dir inputs/path \
+            --funding inputs/funding/funding_cashflow_substrate.csv.gz \
+            --out v15_substrate
+      - name: Upload v15 substrate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-development-substrate-v1
+          path: v15_substrate/
+          if-no-files-found: error

@@ -1,0 +1,13 @@
+{
+  "contract_id": "universal-factor-zoo-v16-evolution-contract-v1",
+  "status": "PREREGISTERED_BEFORE_SUBSTRATE_BUILD",
+  "parent_spec": "research_specs/universal_factor_zoo_v16_regime_specialist_prereg_v1.json",
+  "search_authorized": false,
+  "final_holdout_read": false,
+  "locked_inputs": {"factor_artifact": "PENDING", "path_artifact": "PENDING", "funding_artifact": "PENDING", "audit": "REQUIRED_PASS"},
+  "required_engine_properties": ["explicit_gene_whitelist", "48h_purge", "exit_time_realized_drawdown", "all_calendar_month_denominator", "actual_score_call_budget", "hash_locked_inputs", "fail_closed_missing_funding"],
+  "specialist_objectives": ["median_validation_block_expectancy", "worst_block_expectancy", "positive_block_fraction", "effective_anchors", "drawdown", "complexity", "symbol_concentration"],
+  "pool_objectives": ["median_block_expectancy", "worst_block_expectancy", "regime_coverage", "correlation_adjusted_risk", "portfolio_drawdown"],
+  "no_posthoc_rules": true,
+  "next_action": "BUILD_AND_AUDIT_HISTORICAL_READY_SUBSTRATE"
+}

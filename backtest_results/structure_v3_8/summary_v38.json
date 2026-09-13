@@ -1,0 +1,3075 @@
+{
+  "audit": {
+    "duplicate_timestamp_group_count": 17,
+    "interpretation": "Same-timestamp rows are not future leakage. They are tracked separately and were excluded from each other's causal percentile history in v3.7.",
+    "rows_in_duplicate_timestamp_groups": 48,
+    "same_timestamp_pair_count_expected": 66,
+    "same_timestamp_pair_count_matches": true,
+    "same_timestamp_prior_pairs": 66,
+    "strict_future_timestamp_leakage": 0
+  },
+  "by_segment": {
+    "older_history": {
+      "allocated": {
+        "active_signals": 203,
+        "avg_r_per_allocated_r": -0.16064107203889869,
+        "avg_r_per_signal": -0.053098600659163095,
+        "exposure_r": 67.10000000000002,
+        "full_risk_equivalent_trades": 67.10000000000002,
+        "max_dd_r": 12.049529827839859,
+        "pf": 0.7861791060685015,
+        "signals": 203,
+        "sum_r": -10.779015933810106
+      },
+      "baseline": {
+        "avg_r": -0.20914218606759852,
+        "max_dd_r": 47.0955190645111,
+        "median_r": -1.059367615024094,
+        "n": 203,
+        "pf": 0.7280639372334069,
+        "sum_r": -42.455863771722484,
+        "win_rate": 0.28078817733990147
+      },
+      "score_groups": {
+        "high": {
+          "avg_r": -0.039612449970059034,
+          "max_dd_r": 13.954365178308866,
+          "median_r": -1.052476045627376,
+          "n": 73,
+          "pf": 0.9435721731727067,
+          "sum_r": -2.8917088478143125,
+          "win_rate": 0.3424657534246575
+        },
+        "high_minus_low_avg_r": 0.29096196688311826,
+        "low": {
+          "avg_r": -0.3305744168531773,
+          "max_dd_r": 37.95753658131204,
+          "median_r": -1.0661011748568838,
+          "n": 108,
+          "pf": 0.5984857108510145,
+          "sum_r": -35.702037020143145,
+          "win_rate": 0.23148148148148148
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 66,
+        "HOSTILE": 36,
+        "NEUTRAL": 72,
+        "STRONG": 7,
+        "WARMUP": 22
+      }
+    },
+    "recent_365d": {
+      "allocated": {
+        "active_signals": 295,
+        "avg_r_per_allocated_r": 0.3507258344678432,
+        "avg_r_per_signal": 0.12727186637214438,
+        "exposure_r": 107.04999999999998,
+        "full_risk_equivalent_trades": 107.04999999999998,
+        "max_dd_r": 4.2540174985721135,
+        "pf": 1.5913410687699836,
+        "signals": 295,
+        "sum_r": 37.54520057978261
+      },
+      "baseline": {
+        "avg_r": 0.2671819341270865,
+        "max_dd_r": 10.281132674119533,
+        "median_r": -1.0416320863518795,
+        "n": 295,
+        "pf": 1.4365578769307976,
+        "sum_r": 78.81867056749054,
+        "win_rate": 0.423728813559322
+      },
+      "score_groups": {
+        "high": {
+          "avg_r": 0.46071417151898597,
+          "max_dd_r": 8.508034997144227,
+          "median_r": -1.0368743678292707,
+          "n": 138,
+          "pf": 1.818888536891526,
+          "sum_r": 63.57855566962006,
+          "win_rate": 0.47101449275362317
+        },
+        "high_minus_low_avg_r": 0.3636433759911487,
+        "low": {
+          "avg_r": 0.09707079552783726,
+          "max_dd_r": 12.156472108212872,
+          "median_r": -1.0435973892133286,
+          "n": 157,
+          "pf": 1.1480978803710604,
+          "sum_r": 15.240114897870436,
+          "win_rate": 0.3821656050955414
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 132,
+        "HOSTILE": 28,
+        "NEUTRAL": 129,
+        "STRONG": 6
+      }
+    }
+  },
+  "by_year": {
+    "2023": {
+      "allocated": {
+        "active_signals": 21,
+        "avg_r_per_allocated_r": -0.17454901483396926,
+        "avg_r_per_signal": -0.045715218170801465,
+        "exposure_r": 5.5,
+        "full_risk_equivalent_trades": 5.5,
+        "max_dd_r": 1.6648038071537699,
+        "pf": 0.7590580313552266,
+        "signals": 21,
+        "sum_r": -0.9600195815868309
+      },
+      "baseline": {
+        "avg_r": -0.13292575067073256,
+        "max_dd_r": 5.610577666353139,
+        "median_r": -1.052053696541674,
+        "n": 21,
+        "pf": 0.8125182731420145,
+        "sum_r": -2.7914407640853836,
+        "win_rate": 0.3333333333333333
+      },
+      "score_groups": {
+        "high": {
+          "avg_r": -1.0486375622619397,
+          "max_dd_r": 1.0486375622619397,
+          "median_r": -1.0486375622619397,
+          "n": 1,
+          "pf": 0.0,
+          "sum_r": -1.0486375622619397,
+          "win_rate": 0.0
+        },
+        "high_minus_low_avg_r": null,
+        "low": {
+          "n": 0
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 1,
+        "WARMUP": 20
+      },
+      "tier_raw": {
+        "FAVORABLE": {
+          "avg_r": -1.0486375622619397,
+          "max_dd_r": 1.0486375622619397,
+          "median_r": -1.0486375622619397,
+          "n": 1,
+          "pf": 0.0,
+          "sum_r": -1.0486375622619397,
+          "win_rate": 0.0
+        },
+        "HOSTILE": {
+          "n": 0
+        },
+        "NEUTRAL": {
+          "n": 0
+        },
+        "STRONG": {
+          "n": 0
+        },
+        "WARMUP": {
+          "avg_r": -0.08714016009117219,
+          "max_dd_r": 4.5619401040911995,
+          "median_r": -1.0530896521073894,
+          "n": 20,
+          "pf": 0.8740794401135308,
+          "sum_r": -1.7428032018234438,
+          "win_rate": 0.35
+        }
+      }
+    },
+    "2024": {
+      "allocated": {
+        "active_signals": 121,
+        "avg_r_per_allocated_r": -0.19163538748062514,
+        "avg_r_per_signal": -0.06865614915111659,
+        "exposure_r": 43.35000000000003,
+        "full_risk_equivalent_trades": 43.35000000000003,
+        "max_dd_r": 11.257860212787312,
+        "pf": 0.7485374346509661,
+        "signals": 121,
+        "sum_r": -8.307394047285106
+      },
+      "baseline": {
+        "avg_r": -0.19750274729593525,
+        "max_dd_r": 30.590898986647474,
+        "median_r": -1.0543950888978977,
+        "n": 121,
+        "pf": 0.7425287400573783,
+        "sum_r": -23.897832422808147,
+        "win_rate": 0.2809917355371901
+      },
+      "score_groups": {
+        "high": {
+          "avg_r": -0.13676735909366686,
+          "max_dd_r": 13.954365178308866,
+          "median_r": -1.052476045627376,
+          "n": 51,
+          "pf": 0.8128406654412315,
+          "sum_r": -6.975135313777011,
+          "win_rate": 0.3137254901960784
+        },
+        "high_minus_low_avg_r": 0.08092944101059135,
+        "low": {
+          "avg_r": -0.2176968001042582,
+          "max_dd_r": 21.931430141576914,
+          "median_r": -1.0579748275966891,
+          "n": 68,
+          "pf": 0.7229373377376667,
+          "sum_r": -14.803382407089554,
+          "win_rate": 0.2647058823529412
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 44,
+        "HOSTILE": 21,
+        "NEUTRAL": 47,
+        "STRONG": 7,
+        "WARMUP": 2
+      },
+      "tier_raw": {
+        "FAVORABLE": {
+          "avg_r": -0.06893172600606869,
+          "max_dd_r": 9.11699231035063,
+          "median_r": -1.0509087745872903,
+          "n": 44,
+          "pf": 0.9015877228846786,
+          "sum_r": -3.032995944267022,
+          "win_rate": 0.3409090909090909
+        },
+        "HOSTILE": {
+          "avg_r": -0.4387039909892638,
+          "max_dd_r": 13.763846648322906,
+          "median_r": -1.0448587587134108,
+          "n": 21,
+          "pf": 0.49001973525726805,
+          "sum_r": -9.212783810774543,
+          "win_rate": 0.19047619047619047
+        },
+        "NEUTRAL": {
+          "avg_r": -0.11894890630457484,
+          "max_dd_r": 13.009186735652266,
+          "median_r": -1.0625818718342643,
+          "n": 47,
+          "pf": 0.8419160538706286,
+          "sum_r": -5.590598596315017,
+          "win_rate": 0.2978723404255319
+        },
+        "STRONG": {
+          "avg_r": -0.5631627670728555,
+          "max_dd_r": 6.449149761655577,
+          "median_r": -1.0781212169693088,
+          "n": 7,
+          "pf": 0.3887350247394485,
+          "sum_r": -3.9421393695099884,
+          "win_rate": 0.14285714285714285
+        },
+        "WARMUP": {
+          "avg_r": -1.0596573509707994,
+          "max_dd_r": 2.1193147019415988,
+          "median_r": -1.0596573509707994,
+          "n": 2,
+          "pf": 0.0,
+          "sum_r": -2.1193147019415988,
+          "win_rate": 0.0
+        }
+      }
+    },
+    "2025": {
+      "allocated": {
+        "active_signals": 146,
+        "avg_r_per_allocated_r": 0.21536717486182014,
+        "avg_r_per_signal": 0.08009888763696463,
+        "exposure_r": 54.300000000000004,
+        "full_risk_equivalent_trades": 54.300000000000004,
+        "max_dd_r": 4.2540174985721135,
+        "pf": 1.3366401454397254,
+        "signals": 146,
+        "sum_r": 11.694437594996835
+      },
+      "baseline": {
+        "avg_r": 0.069956575503548,
+        "max_dd_r": 18.263650460099125,
+        "median_r": -1.0502561538222692,
+        "n": 146,
+        "pf": 1.1025947617223044,
+        "sum_r": 10.21366002351801,
+        "win_rate": 0.363013698630137
+      },
+      "score_groups": {
+        "high": {
+          "avg_r": 0.30101586765310895,
+          "max_dd_r": 8.508034997144227,
+          "median_r": -1.0450969446229044,
+          "n": 74,
+          "pf": 1.4962813931553969,
+          "sum_r": 22.275174206330064,
+          "win_rate": 0.43243243243243246
+        },
+        "high_minus_low_avg_r": 0.468536897969943,
+        "low": {
+          "avg_r": -0.1675210303168341,
+          "max_dd_r": 23.101133649916385,
+          "median_r": -1.0589963311389843,
+          "n": 72,
+          "pf": 0.7793730300465365,
+          "sum_r": -12.061514182812063,
+          "win_rate": 0.2916666666666667
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 70,
+        "HOSTILE": 18,
+        "NEUTRAL": 54,
+        "STRONG": 4
+      },
+      "tier_raw": {
+        "FAVORABLE": {
+          "avg_r": 0.26286893867091127,
+          "max_dd_r": 8.508034997144227,
+          "median_r": -1.0450969446229044,
+          "n": 70,
+          "pf": 1.4303539003684793,
+          "sum_r": 18.400825706963793,
+          "win_rate": 0.42857142857142855
+        },
+        "HOSTILE": {
+          "avg_r": -0.6055758473524743,
+          "max_dd_r": 10.900365252344537,
+          "median_r": -1.0819509019031575,
+          "n": 18,
+          "pf": 0.3282641570697585,
+          "sum_r": -10.900365252344537,
+          "win_rate": 0.16666666666666666
+        },
+        "NEUTRAL": {
+          "avg_r": -0.02150275797162073,
+          "max_dd_r": 15.45427142183032,
+          "median_r": -1.048202822848348,
+          "n": 54,
+          "pf": 0.9697948653963914,
+          "sum_r": -1.161148930467513,
+          "win_rate": 0.3333333333333333
+        },
+        "STRONG": {
+          "avg_r": 0.9685871248415691,
+          "max_dd_r": 1.067167645642754,
+          "median_r": 0.2757161824240978,
+          "n": 4,
+          "pf": 2.8217363003173035,
+          "sum_r": 3.8743484993662767,
+          "win_rate": 0.5
+        },
+        "WARMUP": {
+          "n": 0
+        }
+      }
+    },
+    "2026": {
+      "allocated": {
+        "active_signals": 210,
+        "avg_r_per_allocated_r": 0.3428050799978533,
+        "avg_r_per_signal": 0.11590076514213137,
+        "exposure_r": 71.0,
+        "full_risk_equivalent_trades": 71.0,
+        "max_dd_r": 3.6386588554660637,
+        "pf": 1.577529176498573,
+        "signals": 210,
+        "sum_r": 24.339160679847584
+      },
+      "baseline": {
+        "avg_r": 0.2516115236149693,
+        "max_dd_r": 10.28113267411953,
+        "median_r": -1.0407515553006625,
+        "n": 210,
+        "pf": 1.4083019773568302,
+        "sum_r": 52.83841995914354,
+        "win_rate": 0.41904761904761906
+      },
+      "score_groups": {
+        "high": {
+          "avg_r": 0.5462993587237017,
+          "max_dd_r": 6.737826820542339,
+          "median_r": -1.0334236069731406,
+          "n": 85,
+          "pf": 2.0164270298610045,
+          "sum_r": 46.43544549151465,
+          "win_rate": 0.49411764705882355
+        },
+        "high_minus_low_avg_r": 0.4950755629826704,
+        "low": {
+          "avg_r": 0.05122379574103131,
+          "max_dd_r": 12.156472108212869,
+          "median_r": -1.0460592767885488,
+          "n": 125,
+          "pf": 1.0764760975929926,
+          "sum_r": 6.402974467628917,
+          "win_rate": 0.368
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 83,
+        "HOSTILE": 25,
+        "NEUTRAL": 100,
+        "STRONG": 2
+      },
+      "tier_raw": {
+        "FAVORABLE": {
+          "avg_r": 0.5852517014195031,
+          "max_dd_r": 5.673826144038174,
+          "median_r": 1.430937298420151,
+          "n": 83,
+          "pf": 2.1155451622931447,
+          "sum_r": 48.575891217818764,
+          "win_rate": 0.5060240963855421
+        },
+        "HOSTILE": {
+          "avg_r": -0.15757791475602456,
+          "max_dd_r": 6.232262875201491,
+          "median_r": -1.0492148195885314,
+          "n": 25,
+          "pf": 0.7811742775449053,
+          "sum_r": -3.939447868900613,
+          "win_rate": 0.32
+        },
+        "NEUTRAL": {
+          "avg_r": 0.10342422336529528,
+          "max_dd_r": 11.121915215348482,
+          "median_r": -1.04351061735851,
+          "n": 100,
+          "pf": 1.1573650175404169,
+          "sum_r": 10.342422336529522,
+          "win_rate": 0.38
+        },
+        "STRONG": {
+          "avg_r": -1.0702228631520572,
+          "max_dd_r": 2.1404457263041143,
+          "median_r": -1.0702228631520572,
+          "n": 2,
+          "pf": 0.0,
+          "sum_r": -2.1404457263041143,
+          "win_rate": 0.0
+        },
+        "WARMUP": {
+          "n": 0
+        }
+      }
+    }
+  },
+  "calendar_quarters": {
+    "2023-Q3": {
+      "allocated": {
+        "active_signals": 1,
+        "avg_r_per_allocated_r": 1.8758179104858452,
+        "avg_r_per_signal": 0.4689544776214613,
+        "exposure_r": 0.25,
+        "full_risk_equivalent_trades": 0.25,
+        "max_dd_r": 0.0,
+        "pf": null,
+        "signals": 1,
+        "sum_r": 0.4689544776214613
+      },
+      "baseline": {
+        "avg_r": 1.8758179104858452,
+        "max_dd_r": 0.0,
+        "median_r": 1.8758179104858452,
+        "n": 1,
+        "pf": null,
+        "sum_r": 1.8758179104858452,
+        "win_rate": 1.0
+      },
+      "eligible": false,
+      "score_groups": {
+        "high": {
+          "n": 0
+        },
+        "high_minus_low_avg_r": null,
+        "low": {
+          "n": 0
+        }
+      },
+      "tier_counts": {
+        "WARMUP": 1
+      }
+    },
+    "2023-Q4": {
+      "allocated": {
+        "active_signals": 20,
+        "avg_r_per_allocated_r": -0.27218553508729376,
+        "avg_r_per_signal": -0.07144870296041461,
+        "exposure_r": 5.25,
+        "full_risk_equivalent_trades": 5.25,
+        "max_dd_r": 1.6648038071537699,
+        "pf": 0.6413616663955328,
+        "signals": 20,
+        "sum_r": -1.4289740592082922
+      },
+      "baseline": {
+        "avg_r": -0.23336293372856143,
+        "max_dd_r": 5.61057766635314,
+        "median_r": -1.0530896521073894,
+        "n": 20,
+        "pf": 0.6865325865912727,
+        "sum_r": -4.6672586745712294,
+        "win_rate": 0.3
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": -1.0486375622619397,
+          "max_dd_r": 1.0486375622619397,
+          "median_r": -1.0486375622619397,
+          "n": 1,
+          "pf": 0.0,
+          "sum_r": -1.0486375622619397,
+          "win_rate": 0.0
+        },
+        "high_minus_low_avg_r": null,
+        "low": {
+          "n": 0
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 1,
+        "WARMUP": 19
+      }
+    },
+    "2024-Q1": {
+      "allocated": {
+        "active_signals": 48,
+        "avg_r_per_allocated_r": -0.23454969317713298,
+        "avg_r_per_signal": -0.10676897491500743,
+        "exposure_r": 21.85,
+        "full_risk_equivalent_trades": 21.85,
+        "max_dd_r": 6.977210818547572,
+        "pf": 0.691143403471893,
+        "signals": 48,
+        "sum_r": -5.124910795920356
+      },
+      "baseline": {
+        "avg_r": -0.30123779737847106,
+        "max_dd_r": 14.459414274166605,
+        "median_r": -1.0536944641627803,
+        "n": 48,
+        "pf": 0.6118571174394933,
+        "sum_r": -14.459414274166605,
+        "win_rate": 0.2708333333333333
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.1663900317824251,
+          "max_dd_r": 10.773058801842472,
+          "median_r": -1.0526925460228633,
+          "n": 32,
+          "pf": 0.7723618488987123,
+          "sum_r": -5.324481017037602,
+          "win_rate": 0.3125
+        },
+        "high_minus_low_avg_r": 0.40454329678813794,
+        "low": {
+          "avg_r": -0.570933328570563,
+          "max_dd_r": 10.615671015697254,
+          "median_r": -1.055994338755718,
+          "n": 16,
+          "pf": 0.3410425026883483,
+          "sum_r": -9.134933257129006,
+          "win_rate": 0.1875
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 28,
+        "HOSTILE": 1,
+        "NEUTRAL": 15,
+        "STRONG": 4
+      }
+    },
+    "2024-Q2": {
+      "allocated": {
+        "active_signals": 23,
+        "avg_r_per_allocated_r": 0.04583864604919721,
+        "avg_r_per_signal": 0.009367027670922911,
+        "exposure_r": 4.699999999999999,
+        "full_risk_equivalent_trades": 4.699999999999999,
+        "max_dd_r": 1.3265013830455805,
+        "pf": 1.0639981412943682,
+        "signals": 23,
+        "sum_r": 0.21544163643122688
+      },
+      "baseline": {
+        "avg_r": 0.06877989846857692,
+        "max_dd_r": 5.582941230901562,
+        "median_r": -1.0630128476634193,
+        "n": 23,
+        "pf": 1.0984782794408183,
+        "sum_r": 1.5819376647772694,
+        "win_rate": 0.34782608695652173
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "n": 0
+        },
+        "high_minus_low_avg_r": null,
+        "low": {
+          "avg_r": 0.06877989846857692,
+          "max_dd_r": 5.582941230901562,
+          "median_r": -1.0630128476634193,
+          "n": 23,
+          "pf": 1.0984782794408183,
+          "sum_r": 1.5819376647772694,
+          "win_rate": 0.34782608695652173
+        }
+      },
+      "tier_counts": {
+        "HOSTILE": 7,
+        "NEUTRAL": 16
+      }
+    },
+    "2024-Q3": {
+      "allocated": {
+        "active_signals": 12,
+        "avg_r_per_allocated_r": -0.02346252443772618,
+        "avg_r_per_signal": -0.004399223332073664,
+        "exposure_r": 2.25,
+        "full_risk_equivalent_trades": 2.25,
+        "max_dd_r": 1.4111445246234426,
+        "pf": 0.9675357866830713,
+        "signals": 12,
+        "sum_r": -0.052790679984883904
+      },
+      "baseline": {
+        "avg_r": -0.2876964886738907,
+        "max_dd_r": 7.595925301766299,
+        "median_r": -1.0787281411346177,
+        "n": 12,
+        "pf": 0.6457547606591625,
+        "sum_r": -3.4523578640866885,
+        "win_rate": 0.25
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "n": 0
+        },
+        "high_minus_low_avg_r": null,
+        "low": {
+          "avg_r": -0.2876964886738907,
+          "max_dd_r": 7.595925301766299,
+          "median_r": -1.0787281411346177,
+          "n": 12,
+          "pf": 0.6457547606591625,
+          "sum_r": -3.4523578640866885,
+          "win_rate": 0.25
+        }
+      },
+      "tier_counts": {
+        "HOSTILE": 5,
+        "NEUTRAL": 7
+      }
+    },
+    "2024-Q4": {
+      "allocated": {
+        "active_signals": 38,
+        "avg_r_per_allocated_r": -0.22990613112103742,
+        "avg_r_per_signal": -0.08802984757397615,
+        "exposure_r": 14.549999999999997,
+        "full_risk_equivalent_trades": 14.549999999999997,
+        "max_dd_r": 4.520196495326933,
+        "pf": 0.7078648726048989,
+        "signals": 38,
+        "sum_r": -3.345134207811094
+      },
+      "baseline": {
+        "avg_r": -0.19915784077189835,
+        "max_dd_r": 14.888819079218583,
+        "median_r": -1.0441106885728986,
+        "n": 38,
+        "pf": 0.7456576936450401,
+        "sum_r": -7.567997949332134,
+        "win_rate": 0.2631578947368421
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.08687654193365302,
+          "max_dd_r": 7.710413945566986,
+          "median_r": -1.0501797451660246,
+          "n": 19,
+          "pf": 0.8810624326433769,
+          "sum_r": -1.6506542967394071,
+          "win_rate": 0.3157894736842105
+        },
+        "high_minus_low_avg_r": 0.13653692575170767,
+        "low": {
+          "avg_r": -0.2234134676853607,
+          "max_dd_r": 10.491095514490457,
+          "median_r": -1.0423433862997717,
+          "n": 17,
+          "pf": 0.7239308417840477,
+          "sum_r": -3.7980289506511307,
+          "win_rate": 0.23529411764705882
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 16,
+        "HOSTILE": 8,
+        "NEUTRAL": 9,
+        "STRONG": 3,
+        "WARMUP": 2
+      }
+    },
+    "2025-Q1": {
+      "allocated": {
+        "active_signals": 27,
+        "avg_r_per_allocated_r": -0.007555745329969098,
+        "avg_r_per_signal": -0.002518581776656373,
+        "exposure_r": 9.0,
+        "full_risk_equivalent_trades": 9.0,
+        "max_dd_r": 2.2597932492793023,
+        "pf": 0.9894456249576442,
+        "signals": 27,
+        "sum_r": -0.06800170796972188
+      },
+      "baseline": {
+        "avg_r": -0.23116418952728826,
+        "max_dd_r": 8.735994008896418,
+        "median_r": -1.0692326077796122,
+        "n": 27,
+        "pf": 0.7097158216870204,
+        "sum_r": -6.2414331172367845,
+        "win_rate": 0.25925925925925924
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.22724657739672305,
+          "max_dd_r": 3.257531590964412,
+          "median_r": -1.0501514262587726,
+          "n": 12,
+          "pf": 1.36295068579418,
+          "sum_r": 2.726958928760677,
+          "win_rate": 0.4166666666666667
+        },
+        "high_minus_low_avg_r": 0.8251393804632203,
+        "low": {
+          "avg_r": -0.5978928030664973,
+          "max_dd_r": 11.862567623633867,
+          "median_r": -1.0767903466708588,
+          "n": 15,
+          "pf": 0.3588422769934236,
+          "sum_r": -8.968392045997462,
+          "win_rate": 0.13333333333333333
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 12,
+        "HOSTILE": 5,
+        "NEUTRAL": 10
+      }
+    },
+    "2025-Q2": {
+      "allocated": {
+        "active_signals": 20,
+        "avg_r_per_allocated_r": -0.17582977210582768,
+        "avg_r_per_signal": -0.0426387197356632,
+        "exposure_r": 4.85,
+        "full_risk_equivalent_trades": 4.85,
+        "max_dd_r": 1.5428530939537954,
+        "pf": 0.766968222972995,
+        "signals": 20,
+        "sum_r": -0.8527743947132641
+      },
+      "baseline": {
+        "avg_r": -0.32377730560857254,
+        "max_dd_r": 8.475980131638519,
+        "median_r": -1.0684794791697114,
+        "n": 20,
+        "pf": 0.5991558477247458,
+        "sum_r": -6.475546112171452,
+        "win_rate": 0.25
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.8657631739882152,
+          "max_dd_r": 1.0909002651804578,
+          "median_r": 1.6961227480389505,
+          "n": 3,
+          "pf": 3.380867990287819,
+          "sum_r": 2.5972895219646457,
+          "win_rate": 0.6666666666666666
+        },
+        "high_minus_low_avg_r": 1.3994593877609267,
+        "low": {
+          "avg_r": -0.5336962137727116,
+          "max_dd_r": 11.073269653603164,
+          "median_r": -1.069650148242271,
+          "n": 17,
+          "pf": 0.3977089385564053,
+          "sum_r": -9.072835634136098,
+          "win_rate": 0.17647058823529413
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 3,
+        "HOSTILE": 6,
+        "NEUTRAL": 11
+      }
+    },
+    "2025-Q3": {
+      "allocated": {
+        "active_signals": 18,
+        "avg_r_per_allocated_r": -0.013809346386033507,
+        "avg_r_per_signal": -0.004142803915810064,
+        "exposure_r": 5.3999999999999995,
+        "full_risk_equivalent_trades": 5.3999999999999995,
+        "max_dd_r": 1.3825157544325108,
+        "pf": 0.9804286917731571,
+        "signals": 18,
+        "sum_r": -0.07457047048458093
+      },
+      "baseline": {
+        "avg_r": -0.05469935712990584,
+        "max_dd_r": 4.870129745941577,
+        "median_r": -1.0631422992737707,
+        "n": 18,
+        "pf": 0.9233775101724083,
+        "sum_r": -0.9845884283383042,
+        "win_rate": 0.3333333333333333
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.03203073708344695,
+          "max_dd_r": 2.175248370235259,
+          "median_r": -1.0748124958340504,
+          "n": 6,
+          "pf": 0.9555629942384944,
+          "sum_r": -0.19218442250068168,
+          "win_rate": 0.3333333333333333
+        },
+        "high_minus_low_avg_r": 0.03400293006968834,
+        "low": {
+          "avg_r": -0.06603366715313529,
+          "max_dd_r": 4.6779453234408965,
+          "median_r": -1.0518479201609283,
+          "n": 12,
+          "pf": 0.9070492607293978,
+          "sum_r": -0.7924040058376234,
+          "win_rate": 0.3333333333333333
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 6,
+        "HOSTILE": 4,
+        "NEUTRAL": 8
+      }
+    },
+    "2025-Q4": {
+      "allocated": {
+        "active_signals": 81,
+        "avg_r_per_allocated_r": 0.3620480504469158,
+        "avg_r_per_signal": 0.15666400207610376,
+        "exposure_r": 35.050000000000004,
+        "full_risk_equivalent_trades": 35.050000000000004,
+        "max_dd_r": 4.254017498572114,
+        "pf": 1.6093231896280438,
+        "signals": 81,
+        "sum_r": 12.689784168164401
+      },
+      "baseline": {
+        "avg_r": 0.29524972446005615,
+        "max_dd_r": 8.508034997144227,
+        "median_r": -1.0442537954740763,
+        "n": 81,
+        "pf": 1.4875914376184465,
+        "sum_r": 23.91522768126456,
+        "win_rate": 0.43209876543209874
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.32345490902085705,
+          "max_dd_r": 8.508034997144227,
+          "median_r": -1.0449001420573245,
+          "n": 53,
+          "pf": 1.536475209120746,
+          "sum_r": 17.143110178105424,
+          "win_rate": 0.4339622641509434
+        },
+        "high_minus_low_avg_r": 0.0815935696223169,
+        "low": {
+          "avg_r": 0.24186133939854015,
+          "max_dd_r": 4.267501963945197,
+          "median_r": -1.0399064773946765,
+          "n": 28,
+          "pf": 1.3962018567545393,
+          "sum_r": 6.772117503159125,
+          "win_rate": 0.42857142857142855
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 49,
+        "HOSTILE": 3,
+        "NEUTRAL": 25,
+        "STRONG": 4
+      }
+    },
+    "2026-Q1": {
+      "allocated": {
+        "active_signals": 68,
+        "avg_r_per_allocated_r": 0.27823815769329435,
+        "avg_r_per_signal": 0.0779476015302538,
+        "exposure_r": 19.049999999999997,
+        "full_risk_equivalent_trades": 19.049999999999997,
+        "max_dd_r": 1.7331463658277786,
+        "pf": 1.4965418886718955,
+        "signals": 68,
+        "sum_r": 5.300436904057257
+      },
+      "baseline": {
+        "avg_r": 0.11481663621587757,
+        "max_dd_r": 9.451616226917363,
+        "median_r": -1.041981563129942,
+        "n": 68,
+        "pf": 1.1839313904673723,
+        "sum_r": 7.807531262679673,
+        "win_rate": 0.4117647058823529
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.5543440177258809,
+          "max_dd_r": 3.2052345294300144,
+          "median_r": 1.4534365325077248,
+          "n": 19,
+          "pf": 2.2348063958425395,
+          "sum_r": 10.532536336791736,
+          "win_rate": 0.5789473684210527
+        },
+        "high_minus_low_avg_r": 0.6099563661771475,
+        "low": {
+          "avg_r": -0.05561234845126659,
+          "max_dd_r": 9.451616226917363,
+          "median_r": -1.0474379479888634,
+          "n": 49,
+          "pf": 0.919659872629002,
+          "sum_r": -2.7250050741120635,
+          "win_rate": 0.3469387755102041
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 19,
+        "HOSTILE": 18,
+        "NEUTRAL": 31
+      }
+    },
+    "2026-Q2": {
+      "allocated": {
+        "active_signals": 72,
+        "avg_r_per_allocated_r": 0.07604370102024235,
+        "avg_r_per_signal": 0.026932144111335824,
+        "exposure_r": 25.5,
+        "full_risk_equivalent_trades": 25.5,
+        "max_dd_r": 3.6386588554660646,
+        "pf": 1.1121575275163822,
+        "signals": 72,
+        "sum_r": 1.9391143760161802
+      },
+      "baseline": {
+        "avg_r": 0.1721904379139118,
+        "max_dd_r": 10.281132674119526,
+        "median_r": -1.0422488309603883,
+        "n": 72,
+        "pf": 1.2659800578311202,
+        "sum_r": 12.397711529801649,
+        "win_rate": 0.3888888888888889
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.08106222323133866,
+          "max_dd_r": 6.737826820542338,
+          "median_r": -1.046315789473684,
+          "n": 31,
+          "pf": 0.8874100057528678,
+          "sum_r": -2.512928920171498,
+          "win_rate": 0.3225806451612903
+        },
+        "high_minus_low_avg_r": -0.44473638054775694,
+        "low": {
+          "avg_r": 0.3636741573164183,
+          "max_dd_r": 8.187406572146747,
+          "median_r": -1.0370269872664564,
+          "n": 41,
+          "pf": 1.613805119527508,
+          "sum_r": 14.910640449973153,
+          "win_rate": 0.43902439024390244
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 30,
+        "HOSTILE": 5,
+        "NEUTRAL": 36,
+        "STRONG": 1
+      }
+    },
+    "2026-Q3": {
+      "allocated": {
+        "active_signals": 70,
+        "avg_r_per_allocated_r": 0.6464880680443913,
+        "avg_r_per_signal": 0.24428013428248782,
+        "exposure_r": 26.45,
+        "full_risk_equivalent_trades": 26.45,
+        "max_dd_r": 3.2934268557587467,
+        "pf": 2.205922046399291,
+        "signals": 70,
+        "sum_r": 17.09960939977415
+      },
+      "baseline": {
+        "avg_r": 0.4661882452380319,
+        "max_dd_r": 8.524250272974877,
+        "median_r": -1.0375125612821998,
+        "n": 70,
+        "pf": 1.8087397349178744,
+        "sum_r": 32.633177166662236,
+        "win_rate": 0.45714285714285713
+      },
+      "eligible": true,
+      "score_groups": {
+        "high": {
+          "avg_r": 1.0975953735684116,
+          "max_dd_r": 5.305182917997231,
+          "median_r": 1.6482757673556274,
+          "n": 35,
+          "pf": 3.5893699962364005,
+          "sum_r": 38.41583807489441,
+          "win_rate": 0.6
+        },
+        "high_minus_low_avg_r": 1.2628142566607594,
+        "low": {
+          "avg_r": -0.1652188830923478,
+          "max_dd_r": 12.15647210821287,
+          "median_r": -1.0465872002270467,
+          "n": 35,
+          "pf": 0.7733594156309652,
+          "sum_r": -5.782660908232172,
+          "win_rate": 0.3142857142857143
+        }
+      },
+      "tier_counts": {
+        "FAVORABLE": 34,
+        "HOSTILE": 2,
+        "NEUTRAL": 33,
+        "STRONG": 1
+      }
+    }
+  },
+  "forward_paper_gate": {
+    "all_metrics_net_of": [
+      "fees",
+      "slippage",
+      "funding"
+    ],
+    "avg_r_per_allocated_r_min": 0.15,
+    "critical_execution_integrity_failures_max": 0,
+    "favorable_min_closed_trades_for_check": 25,
+    "favorable_raw_pf_min_when_checkable": 1.2,
+    "fill_observation_coverage_min": 0.98,
+    "high_score_minus_low_score_observed_avg_r_must_be_positive": true,
+    "market_data_completeness_min": 0.995,
+    "max_drawdown_r_max": 10.0,
+    "minimum_calendar_days": 90,
+    "minimum_closed_trades": 75,
+    "net_pf_min": 1.25,
+    "promotion_meaning": "Passing permits tiny-capital guarded live pilot only; it does not authorize unrestricted autonomous trading.",
+    "strong_avg_r_min_when_checkable": 0.0,
+    "strong_min_closed_trades_for_check": 25
+  },
+  "forward_paper_status": {
+    "calendar_days": 0,
+    "closed_trades": 0,
+    "freeze_date_utc": "2026-09-12T00:00:00Z",
+    "note": "Populate only with genuinely new post-freeze paper trades. Historical rows must never be backfilled into this gate.",
+    "promotion_evaluable": false
+  },
+  "known_limitations": [
+    "Current-universe survivorship bias remains in historical results because delisted historical perpetuals are not fully represented.",
+    "Funding and open interest remain excluded from the frozen v1 score because full-history coverage is incomplete.",
+    "Historical v3.8 windows are stability diagnostics, not untouched validation, because v3.6 discovery inspected the same overall period."
+  ],
+  "meta": {
+    "historical_status": "LOCKED_TEMPORAL_STABILITY_DIAGNOSTIC_ONLY",
+    "input": "backtest_results/structure_v3_7/candidate_trades_v37.csv",
+    "plan": "research_specs/v38_validation_plan.json",
+    "signals": 498,
+    "untouched_status": "NOT_UNTOUCHED_HISTORICAL_VALIDATION",
+    "warning": "This history was already inspected during v3.6 discovery. Even a perfect v3.8 historical diagnostic cannot approve live trading."
+  },
+  "overall": {
+    "allocated": {
+      "active_signals": 498,
+      "avg_r_per_allocated_r": 0.15369615070900083,
+      "avg_r_per_signal": 0.05374735872685238,
+      "exposure_r": 174.14999999999986,
+      "full_risk_equivalent_trades": 174.14999999999986,
+      "max_dd_r": 12.049529827839859,
+      "pf": 1.2349909557479697,
+      "signals": 498,
+      "sum_r": 26.766184645972476
+    },
+    "baseline": {
+      "avg_r": 0.07301768432885143,
+      "max_dd_r": 47.0955190645111,
+      "median_r": -1.0469633511559646,
+      "n": 498,
+      "pf": 1.108007207816251,
+      "sum_r": 36.362806795768066,
+      "win_rate": 0.3654618473895582
+    },
+    "score_groups": {
+      "high": {
+        "avg_r": 0.28761538778106993,
+        "max_dd_r": 13.954365178308866,
+        "median_r": -1.0427455621301776,
+        "n": 211,
+        "pf": 1.470856011405759,
+        "sum_r": 60.686846821805744,
+        "win_rate": 0.4265402843601896
+      },
+      "high_minus_low_avg_r": 0.36483018824247637,
+      "low": {
+        "avg_r": -0.07721480046140641,
+        "max_dd_r": 38.339497227653965,
+        "median_r": -1.0507211668317278,
+        "n": 265,
+        "pf": 0.8933297990936733,
+        "sum_r": -20.461922122272686,
+        "win_rate": 0.32075471698113206
+      }
+    },
+    "tier_counts": {
+      "FAVORABLE": 198,
+      "HOSTILE": 64,
+      "NEUTRAL": 201,
+      "STRONG": 13,
+      "WARMUP": 22
+    }
+  },
+  "retrospective_diagnostic_pass": false,
+  "retrospective_sanity_checks": {
+    "core_years_favorable_positive": {
+      "pass": true,
+      "threshold": 2,
+      "value": 2
+    },
+    "overall_allocated_pf": {
+      "pass": true,
+      "threshold": 1.2,
+      "value": 1.2349909557479697
+    },
+    "overall_dd_ratio_vs_baseline": {
+      "pass": true,
+      "threshold_max": 0.35,
+      "value": 0.25585299975852266
+    },
+    "rolling_180d_high_minus_low_positive_fraction": {
+      "eligible_windows": 35,
+      "pass": true,
+      "threshold": 0.6,
+      "value": 0.8571428571428571
+    },
+    "rolling_180d_positive_allocated_sum_fraction": {
+      "eligible_windows": 36,
+      "pass": false,
+      "threshold": 0.6,
+      "value": 0.5277777777777778
+    },
+    "strict_future_timestamp_leakage": {
+      "pass": true,
+      "threshold": 0,
+      "value": 0
+    }
+  },
+  "rolling_180d": [
+    {
+      "allocated": {
+        "active_signals": 65,
+        "avg_r_per_allocated_r": -0.2087385372657645,
+        "avg_r_per_signal": -0.08381655111748389,
+        "exposure_r": 26.1,
+        "full_risk_equivalent_trades": 26.1,
+        "max_dd_r": 6.977210818547572,
+        "pf": 0.7207294548194488,
+        "signals": 65,
+        "sum_r": -5.448075822636453
+      },
+      "baseline": {
+        "avg_r": -0.24258835007449409,
+        "max_dd_r": 20.050942592366894,
+        "median_r": -1.0529825142951854,
+        "n": 65,
+        "pf": 0.6777337293485919,
+        "sum_r": -15.768242754842106,
+        "win_rate": 0.2923076923076923
+      },
+      "end_utc": "2024-03-21T00:00:00+00:00",
+      "n": 65,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.16588477010082758,
+          "max_dd_r": 10.773058801842472,
+          "median_r": -1.052056924817966,
+          "n": 32,
+          "pf": 0.772896112061338,
+          "sum_r": -5.3083126432264836,
+          "win_rate": 0.3125
+        },
+        "high_minus_low_avg_r": 0.5046634537293407,
+        "low": {
+          "avg_r": -0.6705482238301683,
+          "max_dd_r": 10.615671015697254,
+          "median_r": -1.0554094682521875,
+          "n": 13,
+          "pf": 0.2558876588548807,
+          "sum_r": -8.717126909792187,
+          "win_rate": 0.15384615384615385
+        }
+      },
+      "start_utc": "2023-09-23T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 28,
+        "HOSTILE": 1,
+        "NEUTRAL": 12,
+        "STRONG": 4,
+        "WARMUP": 20
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 83,
+        "avg_r_per_allocated_r": -0.24171024652814074,
+        "avg_r_per_signal": -0.08853001800548771,
+        "exposure_r": 30.400000000000006,
+        "full_risk_equivalent_trades": 30.400000000000006,
+        "max_dd_r": 8.019443449877814,
+        "pf": 0.6831400582601694,
+        "signals": 83,
+        "sum_r": -7.34799149445548
+      },
+      "baseline": {
+        "avg_r": -0.26839242428574067,
+        "max_dd_r": 24.519978754075417,
+        "median_r": -1.0543950888978977,
+        "n": 83,
+        "pf": 0.6512945420443116,
+        "sum_r": -22.276571215716473,
+        "win_rate": 0.27710843373493976
+      },
+      "end_utc": "2024-04-20T00:00:00+00:00",
+      "n": 83,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.19312480543331947,
+          "max_dd_r": 10.773058801842472,
+          "median_r": -1.052476045627376,
+          "n": 33,
+          "pf": 0.7392207192521553,
+          "sum_r": -6.373118579299543,
+          "win_rate": 0.30303030303030304
+        },
+        "high_minus_low_avg_r": 0.20316008244112063,
+        "low": {
+          "avg_r": -0.3962848878744401,
+          "max_dd_r": 14.019901241332704,
+          "median_r": -1.05937044593413,
+          "n": 31,
+          "pf": 0.520206021723569,
+          "sum_r": -12.28483152410764,
+          "win_rate": 0.22580645161290322
+        }
+      },
+      "start_utc": "2023-10-23T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 29,
+        "HOSTILE": 4,
+        "NEUTRAL": 27,
+        "STRONG": 4,
+        "WARMUP": 19
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 76,
+        "avg_r_per_allocated_r": -0.2411683510494423,
+        "avg_r_per_signal": -0.08996214147699592,
+        "exposure_r": 28.35000000000001,
+        "full_risk_equivalent_trades": 28.35000000000001,
+        "max_dd_r": 8.019443449877814,
+        "pf": 0.6850111571332705,
+        "signals": 76,
+        "sum_r": -6.837122752251691
+      },
+      "baseline": {
+        "avg_r": -0.2634119223967801,
+        "max_dd_r": 24.073080489539553,
+        "median_r": -1.0546617058964087,
+        "n": 76,
+        "pf": 0.658390467286626,
+        "sum_r": -20.01930610215528,
+        "win_rate": 0.27631578947368424
+      },
+      "end_utc": "2024-05-20T00:00:00+00:00",
+      "n": 76,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.19312480543331947,
+          "max_dd_r": 10.773058801842472,
+          "median_r": -1.052476045627376,
+          "n": 33,
+          "pf": 0.7392207192521553,
+          "sum_r": -6.373118579299543,
+          "win_rate": 0.30303030303030304
+        },
+        "high_minus_low_avg_r": 0.08720300878139828,
+        "low": {
+          "avg_r": -0.28032781421471775,
+          "max_dd_r": 14.019901241332704,
+          "median_r": -1.0579748275966891,
+          "n": 34,
+          "pf": 0.6429910206756888,
+          "sum_r": -9.531145683300402,
+          "win_rate": 0.2647058823529412
+        }
+      },
+      "start_utc": "2023-11-22T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 29,
+        "HOSTILE": 6,
+        "NEUTRAL": 28,
+        "STRONG": 4,
+        "WARMUP": 9
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 71,
+        "avg_r_per_allocated_r": -0.19760124601288157,
+        "avg_r_per_signal": -0.07500498000066423,
+        "exposure_r": 26.95000000000001,
+        "full_risk_equivalent_trades": 26.95000000000001,
+        "max_dd_r": 8.019443449877812,
+        "pf": 0.7386384727700417,
+        "signals": 71,
+        "sum_r": -5.32535358004716
+      },
+      "baseline": {
+        "avg_r": -0.18087000797073083,
+        "max_dd_r": 19.958038649984214,
+        "median_r": -1.0543950888978977,
+        "n": 71,
+        "pf": 0.7589799857453976,
+        "sum_r": -12.841770565921884,
+        "win_rate": 0.29577464788732394
+      },
+      "end_utc": "2024-06-19T00:00:00+00:00",
+      "n": 71,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.19312480543331947,
+          "max_dd_r": 10.773058801842472,
+          "median_r": -1.052476045627376,
+          "n": 33,
+          "pf": 0.7392207192521553,
+          "sum_r": -6.373118579299543,
+          "win_rate": 0.30303030303030304
+        },
+        "high_minus_low_avg_r": -0.0228971215748367,
+        "low": {
+          "avg_r": -0.17022768385848278,
+          "max_dd_r": 14.019901241332704,
+          "median_r": -1.0579748275966891,
+          "n": 38,
+          "pf": 0.7757225350427833,
+          "sum_r": -6.468651986622344,
+          "win_rate": 0.2894736842105263
+        }
+      },
+      "start_utc": "2023-12-22T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 29,
+        "HOSTILE": 7,
+        "NEUTRAL": 31,
+        "STRONG": 4
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 60,
+        "avg_r_per_allocated_r": -0.2359111812702536,
+        "avg_r_per_signal": -0.08256891344458876,
+        "exposure_r": 21.000000000000007,
+        "full_risk_equivalent_trades": 21.000000000000007,
+        "max_dd_r": 8.019443449877816,
+        "pf": 0.6986827365478802,
+        "signals": 60,
+        "sum_r": -4.954134806675327
+      },
+      "baseline": {
+        "avg_r": -0.24014458080492346,
+        "max_dd_r": 15.610967452522319,
+        "median_r": -1.0579748275966891,
+        "n": 60,
+        "pf": 0.6931421492877119,
+        "sum_r": -14.408674848295407,
+        "win_rate": 0.26666666666666666
+      },
+      "end_utc": "2024-07-19T00:00:00+00:00",
+      "n": 60,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.2399220150059975,
+          "max_dd_r": 10.773058801842472,
+          "median_r": -1.052056924817966,
+          "n": 22,
+          "pf": 0.6892517090810567,
+          "sum_r": -5.278284330131944,
+          "win_rate": 0.2727272727272727
+        },
+        "high_minus_low_avg_r": 0.0003514196825147031,
+        "low": {
+          "avg_r": -0.2402734346885122,
+          "max_dd_r": 9.737679123375763,
+          "median_r": -1.06382572678667,
+          "n": 38,
+          "pf": 0.6953470992663722,
+          "sum_r": -9.130390518163464,
+          "win_rate": 0.2631578947368421
+        }
+      },
+      "start_utc": "2024-01-21T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 18,
+        "HOSTILE": 10,
+        "NEUTRAL": 28,
+        "STRONG": 4
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 63,
+        "avg_r_per_allocated_r": -0.14974854268642818,
+        "avg_r_per_signal": -0.051342357492489686,
+        "exposure_r": 21.60000000000001,
+        "full_risk_equivalent_trades": 21.60000000000001,
+        "max_dd_r": 8.096017562098941,
+        "pf": 0.8015036100992907,
+        "signals": 63,
+        "sum_r": -3.2345685220268496
+      },
+      "baseline": {
+        "avg_r": -0.12984314207964226,
+        "max_dd_r": 17.174968275955678,
+        "median_r": -1.05937044593413,
+        "n": 63,
+        "pf": 0.8260300518223653,
+        "sum_r": -8.180117951017458,
+        "win_rate": 0.30158730158730157
+      },
+      "end_utc": "2024-08-18T00:00:00+00:00",
+      "n": 63,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.2399220150059975,
+          "max_dd_r": 10.773058801842472,
+          "median_r": -1.052056924817966,
+          "n": 22,
+          "pf": 0.6892517090810567,
+          "sum_r": -5.278284330131944,
+          "win_rate": 0.2727272727272727
+        },
+        "high_minus_low_avg_r": -0.16914558522830192,
+        "low": {
+          "avg_r": -0.07077642977769556,
+          "max_dd_r": 8.680268907495693,
+          "median_r": -1.0646386059099207,
+          "n": 41,
+          "pf": 0.9033835479080751,
+          "sum_r": -2.901833620885518,
+          "win_rate": 0.3170731707317073
+        }
+      },
+      "start_utc": "2024-02-20T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 18,
+        "HOSTILE": 11,
+        "NEUTRAL": 30,
+        "STRONG": 4
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 38,
+        "avg_r_per_allocated_r": -0.04512408733966528,
+        "avg_r_per_signal": -0.009618555459244437,
+        "exposure_r": 8.099999999999998,
+        "full_risk_equivalent_trades": 8.099999999999998,
+        "max_dd_r": 1.8325574430629503,
+        "pf": 0.9386033148247316,
+        "signals": 38,
+        "sum_r": -0.36550510745128867
+      },
+      "baseline": {
+        "avg_r": -0.05963283086811231,
+        "max_dd_r": 8.680268907495693,
+        "median_r": -1.0652942258094305,
+        "n": 38,
+        "pf": 0.9188820611573195,
+        "sum_r": -2.266047572988267,
+        "win_rate": 0.3157894736842105
+      },
+      "end_utc": "2024-09-17T00:00:00+00:00",
+      "n": 38,
+      "score_groups": {
+        "high": {
+          "avg_r": -1.0648059360730597,
+          "max_dd_r": 1.0648059360730597,
+          "median_r": -1.0648059360730597,
+          "n": 1,
+          "pf": 0.0,
+          "sum_r": -1.0648059360730597,
+          "win_rate": 0.0
+        },
+        "high_minus_low_avg_r": -1.0323399458861622,
+        "low": {
+          "avg_r": -0.03246599018689751,
+          "max_dd_r": 8.680268907495691,
+          "median_r": -1.0657825155458014,
+          "n": 37,
+          "pf": 0.9552950104925485,
+          "sum_r": -1.201241636915208,
+          "win_rate": 0.32432432432432434
+        }
+      },
+      "start_utc": "2024-03-21T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 1,
+        "HOSTILE": 11,
+        "NEUTRAL": 26
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 21,
+        "avg_r_per_allocated_r": 0.1756729806197686,
+        "avg_r_per_signal": 0.03262498211509989,
+        "exposure_r": 3.9000000000000004,
+        "full_risk_equivalent_trades": 3.9000000000000004,
+        "max_dd_r": 1.519578885196382,
+        "pf": 1.258370736422065,
+        "signals": 21,
+        "sum_r": 0.6851246244170976
+      },
+      "baseline": {
+        "avg_r": 0.009187913440233888,
+        "max_dd_r": 8.680268907495691,
+        "median_r": -1.0750137333615042,
+        "n": 21,
+        "pf": 1.0127320717572652,
+        "sum_r": 0.1929461822449119,
+        "win_rate": 0.3333333333333333
+      },
+      "end_utc": "2024-10-17T00:00:00+00:00",
+      "n": 21,
+      "score_groups": {
+        "high": {
+          "n": 0
+        },
+        "high_minus_low_avg_r": null,
+        "low": {
+          "avg_r": 0.009187913440233888,
+          "max_dd_r": 8.680268907495691,
+          "median_r": -1.0750137333615042,
+          "n": 21,
+          "pf": 1.0127320717572652,
+          "sum_r": 0.1929461822449119,
+          "win_rate": 0.3333333333333333
+        }
+      },
+      "start_utc": "2024-04-20T00:00:00+00:00",
+      "tier_counts": {
+        "HOSTILE": 9,
+        "NEUTRAL": 12
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 21,
+        "avg_r_per_allocated_r": 0.06008257965434833,
+        "avg_r_per_signal": 0.01273178473627857,
+        "exposure_r": 4.45,
+        "full_risk_equivalent_trades": 4.45,
+        "max_dd_r": 1.5195788851963818,
+        "pf": 1.0870263934568272,
+        "signals": 21,
+        "sum_r": 0.2673674794618501
+      },
+      "baseline": {
+        "avg_r": -0.15171254530538175,
+        "max_dd_r": 8.680268907495693,
+        "median_r": -1.0728019287148343,
+        "n": 21,
+        "pf": 0.8031026041751693,
+        "sum_r": -3.1859634514130164,
+        "win_rate": 0.2857142857142857
+      },
+      "end_utc": "2024-11-16T00:00:00+00:00",
+      "n": 21,
+      "score_groups": {
+        "high": {
+          "avg_r": 1.494090909090909,
+          "max_dd_r": 0.0,
+          "median_r": 1.494090909090909,
+          "n": 1,
+          "pf": null,
+          "sum_r": 1.494090909090909,
+          "win_rate": 1.0
+        },
+        "high_minus_low_avg_r": 1.6363542234554826,
+        "low": {
+          "avg_r": -0.1422633143645737,
+          "max_dd_r": 8.680268907495693,
+          "median_r": -1.0755362936878046,
+          "n": 18,
+          "pf": 0.8178902163578654,
+          "sum_r": -2.560739658562327,
+          "win_rate": 0.2777777777777778
+        }
+      },
+      "start_utc": "2024-05-20T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 1,
+        "HOSTILE": 7,
+        "NEUTRAL": 11,
+        "WARMUP": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 47,
+        "avg_r_per_allocated_r": -0.23512206151618015,
+        "avg_r_per_signal": -0.08029168270924872,
+        "exposure_r": 16.049999999999997,
+        "full_risk_equivalent_trades": 16.049999999999997,
+        "max_dd_r": 4.735171152139371,
+        "pf": 0.7014489834744756,
+        "signals": 47,
+        "sum_r": -3.773709087334691
+      },
+      "baseline": {
+        "avg_r": -0.3227003444422826,
+        "max_dd_r": 18.797765982987546,
+        "median_r": -1.0501797451660246,
+        "n": 47,
+        "pf": 0.6050769025585694,
+        "sum_r": -15.166916188787283,
+        "win_rate": 0.23404255319148937
+      },
+      "end_utc": "2024-12-16T00:00:00+00:00",
+      "n": 47,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.08687654193365302,
+          "max_dd_r": 7.710413945566986,
+          "median_r": -1.0501797451660246,
+          "n": 19,
+          "pf": 0.8810624326433769,
+          "sum_r": -1.6506542967394071,
+          "win_rate": 0.3157894736842105
+        },
+        "high_minus_low_avg_r": 0.35146758076274226,
+        "low": {
+          "avg_r": -0.4383441226963953,
+          "max_dd_r": 15.02779698430654,
+          "median_r": -1.0542592311272254,
+          "n": 26,
+          "pf": 0.4913687691500008,
+          "sum_r": -11.396947190106278,
+          "win_rate": 0.19230769230769232
+        }
+      },
+      "start_utc": "2024-06-19T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 16,
+        "HOSTILE": 13,
+        "NEUTRAL": 13,
+        "STRONG": 3,
+        "WARMUP": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 47,
+        "avg_r_per_allocated_r": -0.1690066235341156,
+        "avg_r_per_signal": -0.05825334683516326,
+        "exposure_r": 16.2,
+        "full_risk_equivalent_trades": 16.2,
+        "max_dd_r": 4.73517115213937,
+        "pf": 0.7794987311541831,
+        "signals": 47,
+        "sum_r": -2.737907301252673
+      },
+      "baseline": {
+        "avg_r": -0.1643681417506927,
+        "max_dd_r": 16.410811081295837,
+        "median_r": -1.0448587587134108,
+        "n": 47,
+        "pf": 0.7866279550552965,
+        "sum_r": -7.725302662282553,
+        "win_rate": 0.2765957446808511
+      },
+      "end_utc": "2025-01-15T00:00:00+00:00",
+      "n": 47,
+      "score_groups": {
+        "high": {
+          "avg_r": -0.08687654193365302,
+          "max_dd_r": 7.710413945566986,
+          "median_r": -1.0501797451660246,
+          "n": 19,
+          "pf": 0.8810624326433769,
+          "sum_r": -1.6506542967394071,
+          "win_rate": 0.3157894736842105
+        },
+        "high_minus_low_avg_r": 0.06525167589717584,
+        "low": {
+          "avg_r": -0.15212821783082886,
+          "max_dd_r": 12.640842082614832,
+          "median_r": -1.0436758716312309,
+          "n": 26,
+          "pf": 0.8042703332934589,
+          "sum_r": -3.9553336636015506,
+          "win_rate": 0.2692307692307692
+        }
+      },
+      "start_utc": "2024-07-19T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 16,
+        "HOSTILE": 12,
+        "NEUTRAL": 14,
+        "STRONG": 3,
+        "WARMUP": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 56,
+        "avg_r_per_allocated_r": -0.16173010307033464,
+        "avg_r_per_signal": -0.0586271623629963,
+        "exposure_r": 20.299999999999997,
+        "full_risk_equivalent_trades": 20.299999999999997,
+        "max_dd_r": 5.266126669581688,
+        "pf": 0.7877697052384569,
+        "signals": 56,
+        "sum_r": -3.2831210923277925
+      },
+      "baseline": {
+        "avg_r": -0.2583578155767971,
+        "max_dd_r": 15.348049422902495,
+        "median_r": -1.0489015239189738,
+        "n": 56,
+        "pf": 0.6771765610140441,
+        "sum_r": -14.468037672300635,
+        "win_rate": 0.25
+      },
+      "end_utc": "2025-02-14T00:00:00+00:00",
+      "n": 56,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.08353890312575346,
+          "max_dd_r": 7.710413945566986,
+          "median_r": -1.043216422085467,
+          "n": 27,
+          "pf": 1.1243817222808825,
+          "sum_r": 2.2555503843953435,
+          "win_rate": 0.37037037037037035
+        },
+        "high_minus_low_avg_r": 0.6244379162648046,
+        "low": {
+          "avg_r": -0.5408990131390512,
+          "max_dd_r": 14.604273354754381,
+          "median_r": -1.0692326077796122,
+          "n": 27,
+          "pf": 0.40545476502134914,
+          "sum_r": -14.604273354754381,
+          "win_rate": 0.14814814814814814
+        }
+      },
+      "start_utc": "2024-08-18T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 24,
+        "HOSTILE": 13,
+        "NEUTRAL": 14,
+        "STRONG": 3,
+        "WARMUP": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 65,
+        "avg_r_per_allocated_r": -0.16992902814023497,
+        "avg_r_per_signal": -0.06117445013048459,
+        "exposure_r": 23.4,
+        "full_risk_equivalent_trades": 23.4,
+        "max_dd_r": 5.266126669581688,
+        "pf": 0.7791208089242663,
+        "signals": 65,
+        "sum_r": -3.976339258481498
+      },
+      "baseline": {
+        "avg_r": -0.25714515974169644,
+        "max_dd_r": 16.714435383210265,
+        "median_r": -1.055356798146837,
+        "n": 65,
+        "pf": 0.6806764918360618,
+        "sum_r": -16.714435383210265,
+        "win_rate": 0.24615384615384617
+      },
+      "end_utc": "2025-03-16T00:00:00+00:00",
+      "n": 65,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.03471950425875062,
+          "max_dd_r": 7.710413945566986,
+          "median_r": -1.0501797451660246,
+          "n": 31,
+          "pf": 1.0503142881187073,
+          "sum_r": 1.0763046320212697,
+          "win_rate": 0.3548387096774194
+        },
+        "high_minus_low_avg_r": 0.5244515452990611,
+        "low": {
+          "avg_r": -0.48973204104031054,
+          "max_dd_r": 16.747581484016028,
+          "median_r": -1.0622947029632246,
+          "n": 32,
+          "pf": 0.45646328565380806,
+          "sum_r": -15.671425313289939,
+          "win_rate": 0.15625
+        }
+      },
+      "start_utc": "2024-09-17T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 28,
+        "HOSTILE": 14,
+        "NEUTRAL": 18,
+        "STRONG": 3,
+        "WARMUP": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 69,
+        "avg_r_per_allocated_r": -0.145608829009341,
+        "avg_r_per_signal": -0.05286233574904335,
+        "exposure_r": 25.05,
+        "full_risk_equivalent_trades": 25.05,
+        "max_dd_r": 5.1030119863125645,
+        "pf": 0.8077840053659228,
+        "signals": 69,
+        "sum_r": -3.647501166683992
+      },
+      "baseline": {
+        "avg_r": -0.2224944138121756,
+        "max_dd_r": 17.06640100451154,
+        "median_r": -1.055356798146837,
+        "n": 69,
+        "pf": 0.7182844315354636,
+        "sum_r": -15.352114553040114,
+        "win_rate": 0.2608695652173913
+      },
+      "end_utc": "2025-04-15T00:00:00+00:00",
+      "n": 69,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.05095536711756854,
+          "max_dd_r": 7.710413945566986,
+          "median_r": -1.0501797451660246,
+          "n": 33,
+          "pf": 1.0747926100708103,
+          "sum_r": 1.6815271148797624,
+          "win_rate": 0.36363636363636365
+        },
+        "high_minus_low_avg_r": 0.48961204258751795,
+        "low": {
+          "avg_r": -0.4386566754699494,
+          "max_dd_r": 14.91432696597828,
+          "median_r": -1.0613328041219945,
+          "n": 34,
+          "pf": 0.5010803220985143,
+          "sum_r": -14.91432696597828,
+          "win_rate": 0.17647058823529413
+        }
+      },
+      "start_utc": "2024-10-17T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 30,
+        "HOSTILE": 13,
+        "NEUTRAL": 21,
+        "STRONG": 3,
+        "WARMUP": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 75,
+        "avg_r_per_allocated_r": -0.12459219942554317,
+        "avg_r_per_signal": -0.04310890100123794,
+        "exposure_r": 25.950000000000006,
+        "full_risk_equivalent_trades": 25.950000000000006,
+        "max_dd_r": 5.1030119863125645,
+        "pf": 0.8348172238687331,
+        "signals": 75,
+        "sum_r": -3.233167575092846
+      },
+      "baseline": {
+        "avg_r": -0.20293765118965312,
+        "max_dd_r": 21.550436725158423,
+        "median_r": -1.060116497973467,
+        "n": 75,
+        "pf": 0.7413791201135992,
+        "sum_r": -15.220323839223981,
+        "win_rate": 0.26666666666666666
+      },
+      "end_utc": "2025-05-15T00:00:00+00:00",
+      "n": 75,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.06604555287560625,
+          "max_dd_r": 7.710413945566986,
+          "median_r": -1.0501797451660246,
+          "n": 33,
+          "pf": 1.0969420801490637,
+          "sum_r": 2.1795032448950042,
+          "win_rate": 0.36363636363636365
+        },
+        "high_minus_low_avg_r": 0.4803271501165346,
+        "low": {
+          "avg_r": -0.41428159724092833,
+          "max_dd_r": 21.39042972573132,
+          "median_r": -1.0682707089383818,
+          "n": 42,
+          "pf": 0.5215798658098174,
+          "sum_r": -17.399827084118993,
+          "win_rate": 0.19047619047619047
+        }
+      },
+      "start_utc": "2024-11-16T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 30,
+        "HOSTILE": 17,
+        "NEUTRAL": 25,
+        "STRONG": 3
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 50,
+        "avg_r_per_allocated_r": -0.058456826415337025,
+        "avg_r_per_signal": -0.017069393313278405,
+        "exposure_r": 14.599999999999998,
+        "full_risk_equivalent_trades": 14.599999999999998,
+        "max_dd_r": 2.858106194211694,
+        "pf": 0.9198437664763923,
+        "signals": 50,
+        "sum_r": -0.8534696656639205
+      },
+      "baseline": {
+        "avg_r": -0.23310392958472473,
+        "max_dd_r": 15.393954733624618,
+        "median_r": -1.0694413780109415,
+        "n": 50,
+        "pf": 0.7074229806700371,
+        "sum_r": -11.655196479236238,
+        "win_rate": 0.26
+      },
+      "end_utc": "2025-06-14T00:00:00+00:00",
+      "n": 50,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.3549498967150215,
+          "max_dd_r": 4.348431856144869,
+          "median_r": -1.037486836845411,
+          "n": 15,
+          "pf": 1.618796129688169,
+          "sum_r": 5.324248450725323,
+          "win_rate": 0.4666666666666667
+        },
+        "high_minus_low_avg_r": 0.8400768947139232,
+        "low": {
+          "avg_r": -0.4851269979989017,
+          "max_dd_r": 20.041661699600624,
+          "median_r": -1.0767903466708588,
+          "n": 35,
+          "pf": 0.4563469074159444,
+          "sum_r": -16.97944492996156,
+          "win_rate": 0.17142857142857143
+        }
+      },
+      "start_utc": "2024-12-16T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 15,
+        "HOSTILE": 11,
+        "NEUTRAL": 24
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 52,
+        "avg_r_per_allocated_r": -0.013332888646765653,
+        "avg_r_per_signal": -0.004128067446402437,
+        "exposure_r": 16.099999999999994,
+        "full_risk_equivalent_trades": 16.099999999999994,
+        "max_dd_r": 3.4973409137230145,
+        "pf": 0.9812732035162721,
+        "signals": 52,
+        "sum_r": -0.21465950721292693
+      },
+      "baseline": {
+        "avg_r": -0.2278488080629309,
+        "max_dd_r": 17.005938378016367,
+        "median_r": -1.0691014169642301,
+        "n": 52,
+        "pf": 0.7104541777267674,
+        "sum_r": -11.848138019272408,
+        "win_rate": 0.2692307692307692
+      },
+      "end_utc": "2025-07-14T00:00:00+00:00",
+      "n": 52,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.3832467905206706,
+          "max_dd_r": 4.348431856144869,
+          "median_r": -1.037486836845411,
+          "n": 19,
+          "pf": 1.675515640712207,
+          "sum_r": 7.281689019892742,
+          "win_rate": 0.47368421052631576
+        },
+        "high_minus_low_avg_r": 0.9629385189802206,
+        "low": {
+          "avg_r": -0.57969172845955,
+          "max_dd_r": 19.12982703916515,
+          "median_r": -1.0702693153266332,
+          "n": 33,
+          "pf": 0.3653069464181299,
+          "sum_r": -19.12982703916515,
+          "win_rate": 0.15151515151515152
+        }
+      },
+      "start_utc": "2025-01-15T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 19,
+        "HOSTILE": 11,
+        "NEUTRAL": 22
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 40,
+        "avg_r_per_allocated_r": -0.17421453452444868,
+        "avg_r_per_signal": -0.05248212852549016,
+        "exposure_r": 12.049999999999997,
+        "full_risk_equivalent_trades": 12.049999999999997,
+        "max_dd_r": 3.3024000991797653,
+        "pf": 0.7734501910675838,
+        "signals": 40,
+        "sum_r": -2.0992851410196063
+      },
+      "baseline": {
+        "avg_r": -0.2848117620515129,
+        "max_dd_r": 13.47387367744193,
+        "median_r": -1.069959731784452,
+        "n": 40,
+        "pf": 0.6473147464732215,
+        "sum_r": -11.392470482060515,
+        "win_rate": 0.25
+      },
+      "end_utc": "2025-08-13T00:00:00+00:00",
+      "n": 40,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.09429687285306844,
+          "max_dd_r": 4.348431856144869,
+          "median_r": -1.0790035784863534,
+          "n": 13,
+          "pf": 1.141337046981698,
+          "sum_r": 1.22585934708989,
+          "win_rate": 0.38461538461538464
+        },
+        "high_minus_low_avg_r": 0.5616424220808612,
+        "low": {
+          "avg_r": -0.46734554922779276,
+          "max_dd_r": 13.676419680113979,
+          "median_r": -1.0686971627099011,
+          "n": 27,
+          "pf": 0.46597633231400226,
+          "sum_r": -12.618329829150406,
+          "win_rate": 0.18518518518518517
+        }
+      },
+      "start_utc": "2025-02-14T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 13,
+        "HOSTILE": 8,
+        "NEUTRAL": 19
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 35,
+        "avg_r_per_allocated_r": -0.10411534160430205,
+        "avg_r_per_signal": -0.0282598784354534,
+        "exposure_r": 9.499999999999998,
+        "full_risk_equivalent_trades": 9.499999999999998,
+        "max_dd_r": 2.3887654918924888,
+        "pf": 0.8576367251552202,
+        "signals": 35,
+        "sum_r": -0.9890957452408693
+      },
+      "baseline": {
+        "avg_r": -0.22020394459091003,
+        "max_dd_r": 11.34567585811303,
+        "median_r": -1.0686971627099011,
+        "n": 35,
+        "pf": 0.7136671482965933,
+        "sum_r": -7.707138060681851,
+        "win_rate": 0.2857142857142857
+      },
+      "end_utc": "2025-09-12T00:00:00+00:00",
+      "n": 35,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.26723389994044044,
+          "max_dd_r": 2.175248370235259,
+          "median_r": -1.0705220110656726,
+          "n": 9,
+          "pf": 1.4440926200157704,
+          "sum_r": 2.405105099463964,
+          "win_rate": 0.4444444444444444
+        },
+        "high_minus_low_avg_r": 0.6561663291768179,
+        "low": {
+          "avg_r": -0.3889324292363775,
+          "max_dd_r": 13.750780957576996,
+          "median_r": -1.0680029864035263,
+          "n": 26,
+          "pf": 0.5296835713718744,
+          "sum_r": -10.112243160145818,
+          "win_rate": 0.23076923076923078
+        }
+      },
+      "start_utc": "2025-03-16T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 9,
+        "HOSTILE": 10,
+        "NEUTRAL": 16
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 47,
+        "avg_r_per_allocated_r": 0.45920666833657714,
+        "avg_r_per_signal": 0.15632567432734543,
+        "exposure_r": 16.0,
+        "full_risk_equivalent_trades": 16.0,
+        "max_dd_r": 2.3887654918924888,
+        "pf": 1.7469870321650516,
+        "signals": 47,
+        "sum_r": 7.347306693385234
+      },
+      "baseline": {
+        "avg_r": 0.13438944093345884,
+        "max_dd_r": 10.708527525323683,
+        "median_r": -1.054052570942413,
+        "n": 47,
+        "pf": 1.196647551700553,
+        "sum_r": 6.316303723872565,
+        "win_rate": 0.3617021276595745
+      },
+      "end_utc": "2025-10-12T00:00:00+00:00",
+      "n": 47,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.6165288337662996,
+          "max_dd_r": 4.248448910179685,
+          "median_r": -1.0369700471339516,
+          "n": 21,
+          "pf": 2.1004299417099332,
+          "sum_r": 12.947105509092294,
+          "win_rate": 0.47619047619047616
+        },
+        "high_minus_low_avg_r": 0.8715596716593661,
+        "low": {
+          "avg_r": -0.25503083789306646,
+          "max_dd_r": 10.516343102823,
+          "median_r": -1.0656019493989528,
+          "n": 26,
+          "pf": 0.6742328816789981,
+          "sum_r": -6.630801785219727,
+          "win_rate": 0.2692307692307692
+        }
+      },
+      "start_utc": "2025-04-15T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 20,
+        "HOSTILE": 10,
+        "NEUTRAL": 16,
+        "STRONG": 1
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 72,
+        "avg_r_per_allocated_r": 0.1610131476104523,
+        "avg_r_per_signal": 0.0650761471592245,
+        "exposure_r": 29.1,
+        "full_risk_equivalent_trades": 29.1,
+        "max_dd_r": 4.2540174985721135,
+        "pf": 1.238578468134857,
+        "signals": 72,
+        "sum_r": 4.685482595464162
+      },
+      "baseline": {
+        "avg_r": 0.039380262989531366,
+        "max_dd_r": 8.508034997144227,
+        "median_r": -1.0467052023035501,
+        "n": 72,
+        "pf": 1.0565246357970706,
+        "sum_r": 2.835378935246258,
+        "win_rate": 0.3472222222222222
+      },
+      "end_utc": "2025-11-11T00:00:00+00:00",
+      "n": 72,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.20324174363302347,
+          "max_dd_r": 8.508034997144227,
+          "median_r": -1.0461774263761567,
+          "n": 44,
+          "pf": 1.3101385936361516,
+          "sum_r": 8.942636719853034,
+          "win_rate": 0.38636363636363635
+        },
+        "high_minus_low_avg_r": 0.42135809308326544,
+        "low": {
+          "avg_r": -0.21811634945024194,
+          "max_dd_r": 8.412803631024214,
+          "median_r": -1.0505650672614137,
+          "n": 28,
+          "pf": 0.7136440141497224,
+          "sum_r": -6.107257784606775,
+          "win_rate": 0.2857142857142857
+        }
+      },
+      "start_utc": "2025-05-15T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 42,
+        "HOSTILE": 6,
+        "NEUTRAL": 22,
+        "STRONG": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 89,
+        "avg_r_per_allocated_r": 0.32197014956833603,
+        "avg_r_per_signal": 0.1309586451053232,
+        "exposure_r": 36.2,
+        "full_risk_equivalent_trades": 36.2,
+        "max_dd_r": 4.254017498572114,
+        "pf": 1.5329837961568402,
+        "signals": 89,
+        "sum_r": 11.655319414373766
+      },
+      "baseline": {
+        "avg_r": 0.23061217764582803,
+        "max_dd_r": 8.508034997144227,
+        "median_r": -1.0443282252977628,
+        "n": 89,
+        "pf": 1.3698629408480454,
+        "sum_r": 20.524483810478703,
+        "win_rate": 0.4157303370786517
+      },
+      "end_utc": "2025-12-11T00:00:00+00:00",
+      "n": 89,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.28246137423311046,
+          "max_dd_r": 8.508034997144227,
+          "median_r": -1.0450969446229044,
+          "n": 54,
+          "pf": 1.461126080766095,
+          "sum_r": 15.252914208587967,
+          "win_rate": 0.42592592592592593
+        },
+        "high_minus_low_avg_r": 0.1318450998933753,
+        "low": {
+          "avg_r": 0.15061627433973515,
+          "max_dd_r": 5.311099353158525,
+          "median_r": -1.0435973892133286,
+          "n": 35,
+          "pf": 1.2351846540138876,
+          "sum_r": 5.27156960189073,
+          "win_rate": 0.4
+        }
+      },
+      "start_utc": "2025-06-14T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 51,
+        "HOSTILE": 7,
+        "NEUTRAL": 28,
+        "STRONG": 3
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 99,
+        "avg_r_per_allocated_r": 0.3320965923028235,
+        "avg_r_per_signal": 0.1331740880244656,
+        "exposure_r": 39.7,
+        "full_risk_equivalent_trades": 39.7,
+        "max_dd_r": 4.2540174985721135,
+        "pf": 1.5538345147583579,
+        "signals": 99,
+        "sum_r": 13.184234714422095
+      },
+      "baseline": {
+        "avg_r": 0.25961935264512104,
+        "max_dd_r": 8.508034997144227,
+        "median_r": -1.0435973892133286,
+        "n": 99,
+        "pf": 1.4232666792666235,
+        "sum_r": 25.702315911866997,
+        "win_rate": 0.42424242424242425
+      },
+      "end_utc": "2026-01-10T00:00:00+00:00",
+      "n": 99,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.2943035891951562,
+          "max_dd_r": 8.508034997144227,
+          "median_r": -1.0450969446229044,
+          "n": 56,
+          "pf": 1.4832470839450713,
+          "sum_r": 16.481000994928745,
+          "win_rate": 0.42857142857142855
+        },
+        "high_minus_low_avg_r": 0.07985440508031352,
+        "low": {
+          "avg_r": 0.21444918411484268,
+          "max_dd_r": 5.311099353158525,
+          "median_r": -1.0397882159565053,
+          "n": 43,
+          "pf": 1.3464187352331038,
+          "sum_r": 9.221314916938235,
+          "win_rate": 0.4186046511627907
+        }
+      },
+      "start_utc": "2025-07-14T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 52,
+        "HOSTILE": 7,
+        "NEUTRAL": 36,
+        "STRONG": 4
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 118,
+        "avg_r_per_allocated_r": 0.3670647793975362,
+        "avg_r_per_signal": 0.14138215443744084,
+        "exposure_r": 45.45000000000001,
+        "full_risk_equivalent_trades": 45.45000000000001,
+        "max_dd_r": 4.2540174985721135,
+        "pf": 1.6341128365527802,
+        "signals": 118,
+        "sum_r": 16.683094223618024
+      },
+      "baseline": {
+        "avg_r": 0.2677647414557653,
+        "max_dd_r": 9.45161622691736,
+        "median_r": -1.0411286684242997,
+        "n": 118,
+        "pf": 1.4439311149638614,
+        "sum_r": 31.596239491780313,
+        "win_rate": 0.4322033898305085
+      },
+      "end_utc": "2026-02-09T00:00:00+00:00",
+      "n": 118,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.36837213998563734,
+          "max_dd_r": 8.508034997144227,
+          "median_r": -1.0416320863518795,
+          "n": 63,
+          "pf": 1.6411589028736158,
+          "sum_r": 23.20744481909515,
+          "win_rate": 0.4603174603174603
+        },
+        "high_minus_low_avg_r": 0.215848600482271,
+        "low": {
+          "avg_r": 0.15252353950336633,
+          "max_dd_r": 9.451616226917363,
+          "median_r": -1.0406651774633904,
+          "n": 55,
+          "pf": 1.239832965749098,
+          "sum_r": 8.38879467268515,
+          "win_rate": 0.4
+        }
+      },
+      "start_utc": "2025-08-13T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 59,
+        "HOSTILE": 12,
+        "NEUTRAL": 43,
+        "STRONG": 4
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 143,
+        "avg_r_per_allocated_r": 0.3598906078732946,
+        "avg_r_per_signal": 0.13024013256953146,
+        "exposure_r": 51.75000000000003,
+        "full_risk_equivalent_trades": 51.75000000000003,
+        "max_dd_r": 4.2540174985721135,
+        "pf": 1.6256178423090228,
+        "signals": 143,
+        "sum_r": 18.624338957443005
+      },
+      "baseline": {
+        "avg_r": 0.24959181251106696,
+        "max_dd_r": 9.451616226917356,
+        "median_r": -1.0416320863518795,
+        "n": 143,
+        "pf": 1.4146920214282765,
+        "sum_r": 35.69162918908259,
+        "win_rate": 0.43356643356643354
+      },
+      "end_utc": "2026-03-11T00:00:00+00:00",
+      "n": 143,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.3955633017105105,
+          "max_dd_r": 8.508034997144227,
+          "median_r": -1.0393010667429157,
+          "n": 68,
+          "pf": 1.701704772839847,
+          "sum_r": 26.89830451631471,
+          "win_rate": 0.47058823529411764
+        },
+        "high_minus_low_avg_r": 0.2783189727402724,
+        "low": {
+          "avg_r": 0.11724432897023815,
+          "max_dd_r": 9.451616226917363,
+          "median_r": -1.0432979487964937,
+          "n": 75,
+          "pf": 1.184211247794564,
+          "sum_r": 8.79332467276786,
+          "win_rate": 0.4
+        }
+      },
+      "start_utc": "2025-09-12T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 64,
+        "HOSTILE": 20,
+        "NEUTRAL": 55,
+        "STRONG": 4
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 144,
+        "avg_r_per_allocated_r": 0.23345509650883095,
+        "avg_r_per_signal": 0.08041231101970853,
+        "exposure_r": 49.60000000000003,
+        "full_risk_equivalent_trades": 49.60000000000003,
+        "max_dd_r": 4.2540174985721135,
+        "pf": 1.394060188283626,
+        "signals": 144,
+        "sum_r": 11.579372786838022
+      },
+      "baseline": {
+        "avg_r": 0.18340618569109762,
+        "max_dd_r": 9.451616226917363,
+        "median_r": -1.0443117139889253,
+        "n": 144,
+        "pf": 1.2989974601331744,
+        "sum_r": 26.410490739518053,
+        "win_rate": 0.4236111111111111
+      },
+      "end_utc": "2026-04-10T00:00:00+00:00",
+      "n": 144,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.2643391661985321,
+          "max_dd_r": 8.508034997144229,
+          "median_r": -1.045293747188484,
+          "n": 61,
+          "pf": 1.4582625805735145,
+          "sum_r": 16.124689138110462,
+          "win_rate": 0.45901639344262296
+        },
+        "high_minus_low_avg_r": 0.14041384569964535,
+        "low": {
+          "avg_r": 0.12392532049888674,
+          "max_dd_r": 9.451616226917363,
+          "median_r": -1.0432979487964937,
+          "n": 83,
+          "pf": 1.1935474007010447,
+          "sum_r": 10.285801601407599,
+          "win_rate": 0.39759036144578314
+        }
+      },
+      "start_utc": "2025-10-12T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 58,
+        "HOSTILE": 21,
+        "NEUTRAL": 62,
+        "STRONG": 3
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 131,
+        "avg_r_per_allocated_r": 0.2910538920374589,
+        "avg_r_per_signal": 0.09964707677771022,
+        "exposure_r": 44.850000000000016,
+        "full_risk_equivalent_trades": 44.850000000000016,
+        "max_dd_r": 2.2365145583924515,
+        "pf": 1.5096526667335397,
+        "signals": 131,
+        "sum_r": 13.053767057880036
+      },
+      "baseline": {
+        "avg_r": 0.24079187024288248,
+        "max_dd_r": 9.45161622691736,
+        "median_r": -1.0406651774633904,
+        "n": 131,
+        "pf": 1.4065613491143316,
+        "sum_r": 31.543735001817605,
+        "win_rate": 0.44274809160305345
+      },
+      "end_utc": "2026-05-10T00:00:00+00:00",
+      "n": 131,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.3069579640309412,
+          "max_dd_r": 4.6084572158705726,
+          "median_r": -1.0339388202770516,
+          "n": 55,
+          "pf": 1.5472590847419647,
+          "sum_r": 16.882688021701764,
+          "win_rate": 0.4727272727272727
+        },
+        "high_minus_low_avg_r": 0.11404945113468021,
+        "low": {
+          "avg_r": 0.19290851289626101,
+          "max_dd_r": 9.451616226917363,
+          "median_r": -1.0430101592661194,
+          "n": 76,
+          "pf": 1.3136917064200726,
+          "sum_r": 14.661046980115835,
+          "win_rate": 0.42105263157894735
+        }
+      },
+      "start_utc": "2025-11-11T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 52,
+        "HOSTILE": 21,
+        "NEUTRAL": 55,
+        "STRONG": 3
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 133,
+        "avg_r_per_allocated_r": 0.13886029242131348,
+        "avg_r_per_signal": 0.044268243598975125,
+        "exposure_r": 42.4,
+        "full_risk_equivalent_trades": 42.4,
+        "max_dd_r": 3.2888202732588088,
+        "pf": 1.2200528396558683,
+        "signals": 133,
+        "sum_r": 5.887676398663691
+      },
+      "baseline": {
+        "avg_r": 0.1190255512954845,
+        "max_dd_r": 9.527960332063113,
+        "median_r": -1.0428606208155815,
+        "n": 133,
+        "pf": 1.186494394446677,
+        "sum_r": 15.830398322299438,
+        "win_rate": 0.39849624060150374
+      },
+      "end_utc": "2026-06-09T00:00:00+00:00",
+      "n": 133,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.1798255878528399,
+          "max_dd_r": 6.091644833769724,
+          "median_r": -1.0417752921850314,
+          "n": 47,
+          "pf": 1.2942118170114096,
+          "sum_r": 8.451802629083474,
+          "win_rate": 0.425531914893617
+        },
+        "high_minus_low_avg_r": 0.09402796351311937,
+        "low": {
+          "avg_r": 0.08579762433972052,
+          "max_dd_r": 9.451616226917361,
+          "median_r": -1.04351061735851,
+          "n": 86,
+          "pf": 1.131392006646321,
+          "sum_r": 7.378595693215967,
+          "win_rate": 0.38372093023255816
+        }
+      },
+      "start_utc": "2025-12-11T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 45,
+        "HOSTILE": 24,
+        "NEUTRAL": 62,
+        "STRONG": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 136,
+        "avg_r_per_allocated_r": 0.173103154830681,
+        "avg_r_per_signal": 0.05594032099123846,
+        "exposure_r": 43.95,
+        "full_risk_equivalent_trades": 43.95,
+        "max_dd_r": 3.638658855466064,
+        "pf": 1.2755562822783972,
+        "signals": 136,
+        "sum_r": 7.607883654808431
+      },
+      "baseline": {
+        "avg_r": 0.1644553870517639,
+        "max_dd_r": 10.28113267411953,
+        "median_r": -1.0427914952756634,
+        "n": 136,
+        "pf": 1.2602859319294974,
+        "sum_r": 22.365932639039883,
+        "win_rate": 0.40441176470588236
+      },
+      "end_utc": "2026-07-09T00:00:00+00:00",
+      "n": 136,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.156002352913246,
+          "max_dd_r": 6.737826820542339,
+          "median_r": -1.0428606208155815,
+          "n": 51,
+          "pf": 1.2491160397728858,
+          "sum_r": 7.956119998575544,
+          "win_rate": 0.4117647058823529
+        },
+        "high_minus_low_avg_r": -0.013524854621628696,
+        "low": {
+          "avg_r": 0.16952720753487469,
+          "max_dd_r": 8.187406572146747,
+          "median_r": -1.042722369735745,
+          "n": 85,
+          "pf": 1.2668932914320534,
+          "sum_r": 14.409812640464352,
+          "win_rate": 0.4
+        }
+      },
+      "start_utc": "2026-01-10T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 50,
+        "HOSTILE": 22,
+        "NEUTRAL": 63,
+        "STRONG": 1
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 129,
+        "avg_r_per_allocated_r": 0.20508919354307495,
+        "avg_r_per_signal": 0.06605779838538581,
+        "exposure_r": 41.55000000000001,
+        "full_risk_equivalent_trades": 41.55000000000001,
+        "max_dd_r": 3.6386588554660673,
+        "pf": 1.329423681106829,
+        "signals": 129,
+        "sum_r": 8.521455991714767
+      },
+      "baseline": {
+        "avg_r": 0.2165079983016401,
+        "max_dd_r": 10.281132674119526,
+        "median_r": -1.0417752921850314,
+        "n": 129,
+        "pf": 1.3506976887425615,
+        "sum_r": 27.929531780911567,
+        "win_rate": 0.4186046511627907
+      },
+      "end_utc": "2026-08-08T00:00:00+00:00",
+      "n": 129,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.18565875033939108,
+          "max_dd_r": 6.737826820542338,
+          "median_r": -1.0423179565003065,
+          "n": 46,
+          "pf": 1.2972127226244063,
+          "sum_r": 8.540302515611991,
+          "win_rate": 0.41304347826086957
+        },
+        "high_minus_low_avg_r": -0.04794642153168824,
+        "low": {
+          "avg_r": 0.23360517187107932,
+          "max_dd_r": 8.187406572146747,
+          "median_r": -1.0408379331379345,
+          "n": 83,
+          "pf": 1.380888508673327,
+          "sum_r": 19.38922926529959,
+          "win_rate": 0.42168674698795183
+        }
+      },
+      "start_utc": "2026-02-09T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 45,
+        "HOSTILE": 18,
+        "NEUTRAL": 65,
+        "STRONG": 1
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 141,
+        "avg_r_per_allocated_r": 0.20466065979185216,
+        "avg_r_per_signal": 0.07264727675590214,
+        "exposure_r": 50.05000000000001,
+        "full_risk_equivalent_trades": 50.05000000000001,
+        "max_dd_r": 3.638658855466065,
+        "pf": 1.3160169206401349,
+        "signals": 141,
+        "sum_r": 10.243266022582203
+      },
+      "baseline": {
+        "avg_r": 0.1864903814113949,
+        "max_dd_r": 10.281132674119526,
+        "median_r": -1.0427455621301776,
+        "n": 141,
+        "pf": 1.2878890139617964,
+        "sum_r": 26.295143779006683,
+        "win_rate": 0.3900709219858156
+      },
+      "end_utc": "2026-09-07T00:00:00+00:00",
+      "n": 141,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.31336277256128414,
+          "max_dd_r": 6.737826820542339,
+          "median_r": -1.0422604271576046,
+          "n": 60,
+          "pf": 1.5052380250199504,
+          "sum_r": 18.80176635367705,
+          "win_rate": 0.4166666666666667
+        },
+        "high_minus_low_avg_r": 0.2208519401498072,
+        "low": {
+          "avg_r": 0.09251083241147696,
+          "max_dd_r": 11.109884907985823,
+          "median_r": -1.0460592767885488,
+          "n": 81,
+          "pf": 1.1384480721004702,
+          "sum_r": 7.493377425329637,
+          "win_rate": 0.37037037037037035
+        }
+      },
+      "start_utc": "2026-03-11T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 58,
+        "HOSTILE": 8,
+        "NEUTRAL": 73,
+        "STRONG": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 133,
+        "avg_r_per_allocated_r": 0.3612036511716064,
+        "avg_r_per_signal": 0.13293923853270775,
+        "exposure_r": 48.95,
+        "full_risk_equivalent_trades": 48.95,
+        "max_dd_r": 3.638658855466065,
+        "pf": 1.5920371760532683,
+        "signals": 133,
+        "sum_r": 17.680918724850134
+      },
+      "baseline": {
+        "avg_r": 0.2947062707398739,
+        "max_dd_r": 10.281132674119526,
+        "median_r": -1.0408379331379345,
+        "n": 133,
+        "pf": 1.4740274662698907,
+        "sum_r": 39.195934008403235,
+        "win_rate": 0.41353383458646614
+      },
+      "end_utc": "2026-10-07T00:00:00+00:00",
+      "n": 133,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.5762959307781396,
+          "max_dd_r": 6.737826820542339,
+          "median_r": -1.0339388202770516,
+          "n": 63,
+          "pf": 2.0369515206434983,
+          "sum_r": 36.306643639022795,
+          "win_rate": 0.47619047619047616
+        },
+        "high_minus_low_avg_r": 0.5350203540727048,
+        "low": {
+          "avg_r": 0.04127557670543482,
+          "max_dd_r": 12.15647210821287,
+          "median_r": -1.0460708597683201,
+          "n": 70,
+          "pf": 1.0606049210397421,
+          "sum_r": 2.8892903693804386,
+          "win_rate": 0.35714285714285715
+        }
+      },
+      "start_utc": "2026-04-10T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 61,
+        "HOSTILE": 7,
+        "NEUTRAL": 63,
+        "STRONG": 2
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 112,
+        "avg_r_per_allocated_r": 0.47123509511829437,
+        "avg_r_per_signal": 0.16282855518819636,
+        "exposure_r": 38.7,
+        "full_risk_equivalent_trades": 38.7,
+        "max_dd_r": 3.2934268557587467,
+        "pf": 1.803172104385056,
+        "signals": 112,
+        "sum_r": 18.236798181077994
+      },
+      "baseline": {
+        "avg_r": 0.33961649655146914,
+        "max_dd_r": 10.281132674119528,
+        "median_r": -1.0402991605831384,
+        "n": 112,
+        "pf": 1.5519611860130922,
+        "sum_r": 38.03704761376455,
+        "win_rate": 0.41964285714285715
+      },
+      "end_utc": "2026-11-06T00:00:00+00:00",
+      "n": 112,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.8346899223458797,
+          "max_dd_r": 5.305182917997231,
+          "median_r": 1.5418742682616473,
+          "n": 45,
+          "pf": 2.6857824770443854,
+          "sum_r": 37.56104650556459,
+          "win_rate": 0.5333333333333333
+        },
+        "high_minus_low_avg_r": 0.8275854281936414,
+        "low": {
+          "avg_r": 0.007104494152238188,
+          "max_dd_r": 12.156472108212874,
+          "median_r": -1.0465141277641277,
+          "n": 67,
+          "pf": 1.0102077236221978,
+          "sum_r": 0.47600110819995467,
+          "win_rate": 0.34328358208955223
+        }
+      },
+      "start_utc": "2026-05-10T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 44,
+        "HOSTILE": 7,
+        "NEUTRAL": 60,
+        "STRONG": 1
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 88,
+        "avg_r_per_allocated_r": 0.5951873130936769,
+        "avg_r_per_signal": 0.22285706780041656,
+        "exposure_r": 32.95,
+        "full_risk_equivalent_trades": 32.95,
+        "max_dd_r": 3.2934268557587467,
+        "pf": 2.080160025089514,
+        "signals": 88,
+        "sum_r": 19.611421966436655
+      },
+      "baseline": {
+        "avg_r": 0.4706205806677129,
+        "max_dd_r": 8.524250272974879,
+        "median_r": -1.0375539789619395,
+        "n": 88,
+        "pf": 1.8131431715202853,
+        "sum_r": 41.41461109875873,
+        "win_rate": 0.45454545454545453
+      },
+      "end_utc": "2026-12-06T00:00:00+00:00",
+      "n": 88,
+      "score_groups": {
+        "high": {
+          "avg_r": 0.922829172312743,
+          "max_dd_r": 5.3051829179972305,
+          "median_r": 1.5887288685365448,
+          "n": 43,
+          "pf": 2.9682903874180524,
+          "sum_r": 39.681654409447944,
+          "win_rate": 0.5581395348837209
+        },
+        "high_minus_low_avg_r": 0.8843190236613921,
+        "low": {
+          "avg_r": 0.03851014865135082,
+          "max_dd_r": 12.156472108212872,
+          "median_r": -1.0465141277641277,
+          "n": 45,
+          "pf": 1.0563177729261786,
+          "sum_r": 1.7329566893107864,
+          "win_rate": 0.35555555555555557
+        }
+      },
+      "start_utc": "2026-06-09T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 42,
+        "HOSTILE": 2,
+        "NEUTRAL": 43,
+        "STRONG": 1
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 67,
+        "avg_r_per_allocated_r": 0.6280038116567371,
+        "avg_r_per_signal": 0.23620441871268316,
+        "exposure_r": 25.2,
+        "full_risk_equivalent_trades": 25.2,
+        "max_dd_r": 3.2934268557587463,
+        "pf": 2.160625101874404,
+        "signals": 67,
+        "sum_r": 15.825696053749775
+      },
+      "baseline": {
+        "avg_r": 0.4322619727315144,
+        "max_dd_r": 8.524250272974877,
+        "median_r": -1.0382464340398097,
+        "n": 67,
+        "pf": 1.7376437830984777,
+        "sum_r": 28.961552173011466,
+        "win_rate": 0.44776119402985076
+      },
+      "end_utc": "2027-01-05T00:00:00+00:00",
+      "n": 67,
+      "score_groups": {
+        "high": {
+          "avg_r": 1.1209639298317478,
+          "max_dd_r": 5.305182917997231,
+          "median_r": 1.6482757673556274,
+          "n": 33,
+          "pf": 3.6907886874000986,
+          "sum_r": 36.99180968444768,
+          "win_rate": 0.6060606060606061
+        },
+        "high_minus_low_avg_r": 1.357147974285754,
+        "low": {
+          "avg_r": -0.23618404445400615,
+          "max_dd_r": 12.15647210821287,
+          "median_r": -1.0491626632566993,
+          "n": 34,
+          "pf": 0.6852690683566082,
+          "sum_r": -8.03025751143621,
+          "win_rate": 0.29411764705882354
+        }
+      },
+      "start_utc": "2026-07-09T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 32,
+        "HOSTILE": 2,
+        "NEUTRAL": 32,
+        "STRONG": 1
+      }
+    },
+    {
+      "allocated": {
+        "active_signals": 52,
+        "avg_r_per_allocated_r": 0.6193020191298463,
+        "avg_r_per_signal": 0.24533887680913144,
+        "exposure_r": 20.6,
+        "full_risk_equivalent_trades": 20.6,
+        "max_dd_r": 3.2934268557587467,
+        "pf": 2.106609123188387,
+        "signals": 52,
+        "sum_r": 12.757621594074834
+      },
+      "baseline": {
+        "avg_r": 0.39868911548591685,
+        "max_dd_r": 8.524250272974877,
+        "median_r": -1.0426002460105595,
+        "n": 52,
+        "pf": 1.6504553293170123,
+        "sum_r": 20.731834005267675,
+        "win_rate": 0.4230769230769231
+      },
+      "end_utc": "2027-02-04T00:00:00+00:00",
+      "n": 52,
+      "score_groups": {
+        "high": {
+          "avg_r": 1.097614080514239,
+          "max_dd_r": 5.3051829179972305,
+          "median_r": 1.6482757673556274,
+          "n": 29,
+          "pf": 3.5045239101012284,
+          "sum_r": 31.83080833491293,
+          "win_rate": 0.5862068965517241
+        },
+        "high_minus_low_avg_r": 1.5801781818031628,
+        "low": {
+          "avg_r": -0.4825641012889239,
+          "max_dd_r": 11.098974329645252,
+          "median_r": -1.053412644407575,
+          "n": 23,
+          "pf": 0.42082669795689637,
+          "sum_r": -11.098974329645252,
+          "win_rate": 0.21739130434782608
+        }
+      },
+      "start_utc": "2026-08-08T00:00:00+00:00",
+      "tier_counts": {
+        "FAVORABLE": 28,
+        "HOSTILE": 1,
+        "NEUTRAL": 22,
+        "STRONG": 1
+      }
+    }
+  ],
+  "strong_anomaly_monitor": {
+    "avg_r": -0.16986435357290974,
+    "max_dd_r": 6.449149761655577,
+    "median_r": -1.064000676504165,
+    "n": 13,
+    "pf": 0.7939372242826522,
+    "sum_r": -2.2082365964478265,
+    "win_rate": 0.23076923076923078
+  }
+}

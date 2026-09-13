@@ -1,0 +1,32 @@
+name: Universal Factor Zoo v14 Derivative Timestamp Audit Targeted
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-derivative-audit-v1
+    paths:
+      - 'scripts/universal_factor_zoo_v14_derivative_timestamp_audit_targeted.py'
+      - '.github/workflows/universal-factor-zoo-v14-derivative-timestamp-audit-targeted.yml'
+  workflow_dispatch:
+
+jobs:
+  targeted-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout derivative audit branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-derivative-audit-v1
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Run targeted schema and timestamp audit
+        run: python scripts/universal_factor_zoo_v14_derivative_timestamp_audit_targeted.py
+      - name: Upload targeted audit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-derivative-timestamp-audit-targeted
+          path: backtest_results/universal_factor_zoo_v14_derivative_timestamp_audit_targeted/
+          if-no-files-found: error

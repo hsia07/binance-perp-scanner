@@ -1,0 +1,85 @@
+name: Universal Factor Zoo v14 Funding Cashflow Substrate v1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/v14-funding-substrate-v1
+    paths:
+      - research_specs/universal_factor_zoo_v14_funding_cashflow_substrate_v1.json
+      - scripts/build_universal_factor_zoo_v14_funding_cashflow_substrate_v1.py
+      - .github/workflows/universal-factor-zoo-v14-funding-cashflow-substrate-v1.yml
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build-funding-substrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONHASHSEED: '0'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+
+      - name: Compile builder
+        run: python -m py_compile scripts/build_universal_factor_zoo_v14_funding_cashflow_substrate_v1.py
+
+      - name: Download corrected Path substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          repository: hsia07/binance-perp-scanner
+          run-id: 34756702120
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify preregistration is fail-closed
+        run: |
+          python - <<'PY'
+          import json
+          p=json.load(open('research_specs/universal_factor_zoo_v14_funding_cashflow_substrate_v1.json'))
+          assert p['status']=='PREREGISTERED_BEFORE_BUILD'
+          assert p['strategy_selection_performed'] is False
+          assert p['final_holdout_read'] is False
+          assert p['cashflow_semantics']['missing_archive_rule'].startswith('fail closed')
+          assert p['precomputed_endpoints']['expected_funding_sum_columns']==16
+          assert '2025-09' in p['source']['forbidden_monthly_archives']
+          print('FUNDING SUBSTRATE PREFLIGHT PASS')
+          PY
+
+      - name: Build funding cashflow substrate
+        run: python scripts/build_universal_factor_zoo_v14_funding_cashflow_substrate_v1.py
+
+      - name: Validate output contract
+        run: |
+          python - <<'PY'
+          import json, pandas as pd
+          s=json.load(open('backtest_results/universal_factor_zoo_v14_funding_cashflow_substrate_v1/summary.json'))
+          assert s['status']=='PASS'
+          assert s['rows']==806043
+          assert s['unique_keys']==806043
+          assert len(s['funding_sum_columns'])==16
+          assert s['strategy_selection_performed'] is False
+          assert s['future_return_or_strategy_label_inputs_used'] is False
+          assert s['final_holdout_read'] is False
+          print('FUNDING SUBSTRATE OUTPUT CONTRACT PASS')
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: backtest_results/universal_factor_zoo_v14_funding_cashflow_substrate_v1/
+          if-no-files-found: error
+          retention-days: 90

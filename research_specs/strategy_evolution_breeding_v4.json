@@ -1,0 +1,24 @@
+{
+  "version": "strategy_evolution_breeding_v4",
+  "research_only": true,
+  "order_placement": false,
+  "parent_rule": "positive in Discovery and development with at least 20 trades in each segment",
+  "final_holdout_read": false,
+  "new_genes": {
+    "behavior_event_n_min": [0, 20, 40],
+    "pump_reversal_rate_min": [0.0, 0.25, 0.35, 0.45],
+    "btc_7d_range_max": [1.0, 0.10, 0.15, 0.20],
+    "veto_btc_bull": [false, true],
+    "veto_behavior_momentum_dominant": [false, true]
+  },
+  "new_gene_combinations_per_parent": 192,
+  "positive_definition": "avg_r > 0 AND pf > 1",
+  "next_parent_definition": "positive in both segments AND trades >= 20 in both segments",
+  "anti_overfit_rules": [
+    "The 2024-09 to 2025-09 segment is development-only because it was already observed in earlier experiments.",
+    "All positive children are archived, but weak/small-sample children do not dominate breeding.",
+    "Final holdout beginning 2025-09-13 is never read by v4.",
+    "PUMP20 future-only validation remains independent and frozen at 20 percent.",
+    "No child is called a validated edge from v4."
+  ]
+}

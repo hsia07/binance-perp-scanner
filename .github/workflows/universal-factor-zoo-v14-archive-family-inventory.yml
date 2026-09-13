@@ -1,0 +1,35 @@
+name: Universal Factor Zoo v14 Archive Family Inventory
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-data-foundation
+    paths:
+      - 'scripts/universal_factor_zoo_v14_binance_archive_family_inventory.py'
+      - '.github/workflows/universal-factor-zoo-v14-archive-family-inventory.yml'
+  workflow_dispatch:
+
+jobs:
+  archive-families:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout v14 data foundation branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-data-foundation
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Inventory public futures archive families
+        run: python scripts/universal_factor_zoo_v14_binance_archive_family_inventory.py
+
+      - name: Upload archive-family inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-archive-family-inventory
+          path: backtest_results/universal_factor_zoo_v14_archive_family_inventory/
+          if-no-files-found: error

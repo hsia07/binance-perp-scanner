@@ -1,0 +1,36 @@
+name: Strategy Evolution Null Test v10
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-null-test-v10
+    paths:
+      - research_specs/strategy_evolution_null_test_v10.json
+      - scripts/strategy_evolution_null_test_v10.py
+      - .github/workflows/strategy-evolution-null-test-v10.yml
+  workflow_dispatch:
+
+jobs:
+  evolution-null-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout frozen v10 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-evolution-null-test-v10
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run 30 real + 30 shuffled-null worlds
+        run: python scripts/strategy_evolution_null_test_v10.py
+
+      - name: Upload v10 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-null-test-v10
+          path: backtest_results/strategy_evolution_null_test_v10/
+          if-no-files-found: error

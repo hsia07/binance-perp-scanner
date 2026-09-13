@@ -1,0 +1,70 @@
+name: v15-substrate-build-preflight
+
+on:
+  push:
+    branches:
+      - research/v15-universal-factor-zoo-prereg-v1
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inspect-development-inputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download development factor panel
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: inputs/factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - name: Download development path substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: inputs/path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - name: Download development funding substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: inputs/funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - name: Inspect and fail closed on Final markers
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("inputs")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          print("INPUT_FILES", *[str(p) for p in files], sep="\\n")
+          text = "\\n".join(
+              p.read_text(errors="ignore")[:200000]
+              for p in files if p.suffix in {".json", ".txt", ".md"}
+          )
+          forbidden = (
+              '"final_holdout_read": true',
+              '"search_on_final": true',
+              '"reranking_on_final": true',
+          )
+          hit = [x for x in forbidden if x in text]
+          if hit:
+              raise SystemExit(f"Final marker found in development inputs: {hit}")
+          summaries = list(root.rglob("summary.json"))
+          print("SUMMARY_COUNT", len(summaries))
+          for p in summaries:
+              try:
+                  d = json.loads(p.read_text())
+                  print("SUMMARY", p, d.get("status"), d.get("final_holdout_read"))
+              except Exception as e:
+                  print("SUMMARY_PARSE_ERROR", p, e)
+          PY

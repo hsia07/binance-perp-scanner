@@ -1,0 +1,16 @@
+{
+  "artifact": "v16_gods_overlay_causal_smoke_result_v1",
+  "status": "PASS",
+  "branch": "research/v16-gods-overlay-prereg",
+  "head_commit": "3515d7333ca1cfcf8a70798c210e6c40083375e8",
+  "workflow_run_id": 34773523901,
+  "fixture_type": "synthetic_point_in_time_contract_fixtures",
+  "tests": {
+    "exact_anchor_accepted_and_audited": "PASS",
+    "future_feature_rejected_before_scoring": "PASS",
+    "missing_futures_data_fail_closed": "PASS",
+    "anchor_change_changes_input_hashes": "PASS"
+  },
+  "interpretation": "The evaluator enforces the v16 causal timestamp contract and fail-closed behavior on synthetic fixtures. This is not a market performance result and does not authorize evolution, deployment, or Final holdout opening.",
+  "next_step": "Connect a frozen point-in-time research substrate and run adapter-level causal validation before v16 evolution."
+}

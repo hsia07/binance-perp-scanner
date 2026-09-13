@@ -1,0 +1,42 @@
+name: Universal Factor Zoo v16 Substrate Input Inspection v1
+on:
+  push:
+    branches: [research/v16-regime-specialist-zoo-prereg-v1]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download locked v15 development substrate
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 10325831153
+          path: /tmp/v16-inputs/v15
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 34782926882
+      - name: Download disclosed v14 Final neutral panel (development evidence only)
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 10320064167
+          path: /tmp/v16-inputs/v14_final_neutral
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 34767669524
+      - name: List input archives
+        run: find /tmp/v16-inputs -maxdepth 3 -type f -printf '%p %s bytes\n'
+      - name: Extract archives
+        run: |
+          mkdir -p /tmp/v16-inputs/extracted
+          find /tmp/v16-inputs -name '*.zip' -print0 | xargs -0 -I{} unzip -q -o {} -d /tmp/v16-inputs/extracted
+          find /tmp/v16-inputs -name '*.csv.gz' -exec cp {} /tmp/v16-inputs/extracted/ \;
+      - name: Inspect schemas and coverage
+        run: python scripts/inspect_v16_substrate_inputs_v1.py --input-root /tmp/v16-inputs/extracted --output /tmp/v16-inputs/inspection.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v16-substrate-input-inspection-v1
+          path: /tmp/v16-inputs/inspection.json
+

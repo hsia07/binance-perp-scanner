@@ -1,0 +1,274 @@
+name: Universal Factor Zoo v14 Funding-Aware Evolution v2
+
+on:
+  push:
+    branches:
+      - research/v14-funding-aware-evolution-v2
+    paths:
+      - research_specs/universal_factor_zoo_v14_funding_aware_evolution_v2.json
+      - scripts/universal_evolution_v14_funding_aware_core_v2.py
+      - scripts/run_universal_factor_zoo_v14_funding_aware_evolution_v2.py
+      - .github/workflows/universal-factor-zoo-v14-funding-aware-evolution-v2.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Compile engine
+        run: python -m py_compile scripts/universal_evolution_v14_core.py scripts/universal_evolution_v14_core_fix1.py scripts/universal_evolution_v14_funding_aware_core_v2.py scripts/run_universal_factor_zoo_v14_funding_aware_evolution_v2.py
+      - name: Download frozen Environment Audit v2
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-environment-audit-v2
+          path: audit
+          run-id: 34757284958
+          github-token: ${{ github.token }}
+      - name: Download frozen funding substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: funding_check
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - name: Verify prereg and frozen environment
+        run: |
+          python - <<'PY'
+          import glob,json
+          s=json.load(open('research_specs/universal_factor_zoo_v14_funding_aware_evolution_v2.json'))
+          assert s['status']=='PREREGISTERED_BEFORE_SEARCH'
+          assert s['outcome_decoder']['funding_cashflow_in_outcome'] is True
+          assert s['locked_inputs']['funding_cashflow_substrate_artifact_id']==10320220816
+          assert s['evolution']['evaluations_per_world']==1536
+          assert s['evolution']['islands']==8 and s['evolution']['generations']==12
+          assert s['controls']['discovery_nulls']['world_count']==40
+          assert s['anti_overfit']['v1_champion_not_seeded_or_privileged'] is True
+          a=glob.glob('audit/**/summary.json',recursive=True); assert a
+          x=json.load(open(a[0])); assert x['status']=='PASS' and x['errors']==[] and x['final_holdout_read'] is False
+          f=glob.glob('funding_check/**/summary.json',recursive=True); assert f
+          y=json.load(open(f[0])); assert y['status']=='PASS' and y['rows']==806043 and y['funding_sum_columns'] and len(y['funding_sum_columns'])==16 and y['final_holdout_read'] is False
+          print('FUNDING-AWARE V2 PREFLIGHT PASS')
+          PY
+
+  smoke:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - name: Funding-aware engine smoke
+        run: python scripts/run_universal_factor_zoo_v14_funding_aware_evolution_v2.py --mode smoke --out smoke_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-funding-aware-evolution-smoke
+          path: smoke_out/
+          if-no-files-found: error
+
+  real:
+    needs: smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - name: Run funding-aware real Evolution worlds
+        run: python scripts/run_universal_factor_zoo_v14_funding_aware_evolution_v2.py --mode real --group ${{ matrix.group }} --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-funding-aware-real-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
+
+  random:
+    needs: smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - name: Run equal-budget funding-aware Random Search
+        run: python scripts/run_universal_factor_zoo_v14_funding_aware_evolution_v2.py --mode random --group ${{ matrix.group }} --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-funding-aware-random-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
+
+  nulls:
+    needs: smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-cashflow-substrate-v1
+          path: funding
+          run-id: 34764833802
+          github-token: ${{ github.token }}
+      - name: Run preregistered funding-aware discovery Nulls
+        run: python scripts/run_universal_factor_zoo_v14_funding_aware_evolution_v2.py --mode null --group ${{ matrix.group }} --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-funding-aware-null-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
+
+  aggregate:
+    needs: [real, random, nulls]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - name: Download Stage 1 parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: v14-funding-aware-*
+          path: parts
+      - name: Aggregate without opening Final
+        run: python scripts/run_universal_factor_zoo_v14_funding_aware_evolution_v2.py --mode aggregate --parts parts --out final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-evolution-v2
+          path: final/
+          if-no-files-found: error

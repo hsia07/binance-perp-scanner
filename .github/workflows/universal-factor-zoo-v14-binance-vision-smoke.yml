@@ -1,0 +1,28 @@
+name: Universal Factor Zoo v14 Binance Vision Smoke
+
+on:
+  workflow_dispatch:
+
+jobs:
+  vision-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v14 data foundation branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-data-foundation
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Smoke-test official Binance Vision USD-M 15m archives
+        run: python scripts/universal_factor_zoo_v14_binance_vision_smoke.py
+
+      - name: Upload smoke result
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-binance-vision-smoke
+          path: backtest_results/universal_factor_zoo_v14_binance_vision_smoke/
+          if-no-files-found: error

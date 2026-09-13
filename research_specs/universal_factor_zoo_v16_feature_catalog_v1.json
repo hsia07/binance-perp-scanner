@@ -1,0 +1,13 @@
+{
+  "catalog_id": "universal-factor-zoo-v16-feature-catalog-v1",
+  "status": "LOCKED_FOR_SUBSTRATE_BUILD",
+  "timestamp_rule": "feature_event_time <= anchor_t",
+  "family_count": 8,
+  "historical_ready_families": ["price_trend", "candle_structure", "fvg_imbalance", "order_flow", "derivatives", "pump_overheat", "market_regime", "execution_risk"],
+  "historical_unavailable": ["order_book"],
+  "required_audits": ["duplicate_key", "timestamp_causality", "finite_values", "missingness_mask", "anchor_cadence", "feature_family_provenance", "no_outcome_columns"],
+  "family_metadata_required": ["feature_id", "family", "formula", "source", "max_age_seconds", "availability_column", "causal_timestamp_column"],
+  "forbidden": ["future_return", "future_", "outcome", "pnl", "profit", "win", "loss", "exit", "mfe", "mae", "holdout"],
+  "pattern_policy": "mechanical_parameter_locked_patterns_only",
+  "orderbook_policy": "do_not_backfill_current_snapshots_into_history"
+}

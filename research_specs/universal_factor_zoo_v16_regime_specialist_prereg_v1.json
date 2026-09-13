@@ -1,0 +1,83 @@
+{
+  "spec_id": "universal-factor-zoo-v16-regime-specialist-prereg-v1",
+  "status": "PREREGISTERED_BEFORE_SUBSTRATE_BUILD",
+  "purpose": "Find a robust pool of causal specialist strategies across market regimes.",
+  "parent_research": "v15-repair-stage1-diagnostic-only",
+  "development_window_utc": ["2023-09-13T00:00:00Z", "2026-09-14T00:00:00Z"],
+  "new_final_holdout_utc": ["2026-09-14T00:00:00Z", "2027-03-14T00:00:00Z"],
+  "final_holdout_read": false,
+  "anchor_cadence": "6h",
+  "point_in_time_rule": "Every factor event timestamp must be at or before anchor_t.",
+  "purge_hours": 48,
+  "feature_families": {
+    "price_trend": ["ret_1h", "ret_6h", "ret_24h", "ret_72h", "ret_7d", "ema_distance", "breakout_distance", "atr_normalized_move", "realized_volatility"],
+    "candle_structure": ["body_to_range", "upper_wick_to_range", "lower_wick_to_range", "range_compression", "swing_geometry", "mechanical_m_pattern", "mechanical_head_shoulders"],
+    "fvg_imbalance": ["bull_fvg_size_atr", "bear_fvg_size_atr", "nearest_fvg_distance_atr", "fvg_fill_fraction", "directional_imbalance"],
+    "order_flow": ["taker_buy_sell_ratio", "signed_volume_delta", "volume_impulse_z", "trade_count_imbalance", "aggressive_flow_persistence"],
+    "derivatives": ["funding_rate", "funding_sum_24h", "funding_sum_72h", "open_interest_change", "basis", "positioning_z", "liquidation_imbalance"],
+    "pump_overheat": ["return_percentile", "volume_percentile", "volatility_expansion", "distance_from_vwap", "parabolic_acceleration"],
+    "market_regime": ["breadth", "btc_direction", "cross_symbol_dispersion", "correlation_shock", "regime_volatility_z"],
+    "execution_risk": ["liquidity_percentile", "expected_slippage", "stop_distance_atr", "data_age"]
+  },
+  "historical_orderbook_policy": {
+    "status": "UNKNOWN_UNAVAILABLE",
+    "allowed": false,
+    "reason": "No complete point-in-time historical bookDepth/bookTicker archive is available for the development window.",
+    "forward_recorder_is_separate_research": true,
+    "current_snapshot_backfill": false
+  },
+  "feature_rules": {
+    "availability_masks_are_not_alpha": true,
+    "missing_values": "UNKNOWN_AND_FAIL_CLOSED",
+    "threshold_fit": "train_partition_only",
+    "pattern_parameters": "deterministic_and_locked_before_search",
+    "forbidden_columns": ["future_return", "outcome", "pnl", "profit", "win", "loss", "exit", "mfe", "mae", "final_holdout"]
+  },
+  "genome": {
+    "side": ["long", "short"],
+    "clauses": [2, 3, 4, 5, 6, 7, 8],
+    "top_level_combine": "AND",
+    "max_terms": 12,
+    "max_terms_per_family": 4,
+    "minimum_family_diversity": 3,
+    "stop_atr_multiples": [0.5, 1.0, 1.5, 2.0, 3.0],
+    "take_profit_atr_multiples": [0.5, 1.0, 1.5, 2.0, 3.0],
+    "maximum_hold_hours": [1, 3, 6, 12, 24, 48],
+    "threshold_quantiles": [0.1, 0.2, 0.3, 0.5, 0.7, 0.8, 0.9],
+    "noise_genes": 12,
+    "noise_probability": 0.05
+  },
+  "regime_specialists": {
+    "regimes": ["trend_up", "trend_down", "range", "high_volatility", "low_volatility", "funding_extreme"],
+    "regime_gate_is_causal": true,
+    "specialist_must_have_regime_clause": true,
+    "pool_minimum_specialists": 3,
+    "pool_maximum_specialists": 8,
+    "pool_weighting": "frozen_equal_risk_then_regime_gate",
+    "no_live_adaptive_dna": true
+  },
+  "walk_forward": {
+    "train": ["2023-09-13T00:00:00Z", "2024-09-09T00:00:00Z"],
+    "selection": ["2024-09-09T00:00:00Z", "2025-03-09T00:00:00Z"],
+    "validation_blocks": [
+      ["2025-03-09T00:00:00Z", "2025-06-09T00:00:00Z"],
+      ["2025-06-09T00:00:00Z", "2025-09-09T00:00:00Z"],
+      ["2025-09-09T00:00:00Z", "2025-12-09T00:00:00Z"],
+      ["2025-12-09T00:00:00Z", "2026-03-09T00:00:00Z"],
+      ["2026-03-09T00:00:00Z", "2026-06-09T00:00:00Z"],
+      ["2026-06-09T00:00:00Z", "2026-09-09T00:00:00Z"]
+    ],
+    "block_purge_hours": 48,
+    "selection_rule": "candidate must pass at least 4 of 6 blocks and have no block expectancy below -0.03R",
+    "pool_rule": "pool median block expectancy >= 0.03R and worst block expectancy >= 0R"
+  },
+  "gates": {
+    "selection": {"minimum_trades": 100, "minimum_effective_anchors": 60, "minimum_expectancy_r": 0.0, "minimum_profit_factor": 1.05, "maximum_drawdown_r": 25.0, "minimum_positive_month_fraction": 0.50},
+    "validation_block": {"minimum_trades": 40, "minimum_effective_anchors": 25, "minimum_expectancy_r": -0.03, "maximum_drawdown_r": 15.0},
+    "pool_validation": {"minimum_total_trades": 150, "minimum_effective_anchors": 90, "minimum_median_expectancy_r": 0.03, "minimum_worst_block_expectancy_r": 0.0, "minimum_positive_block_fraction": 0.667, "maximum_drawdown_r": 20.0, "maximum_symbol_trade_share": 0.20, "noise_gene_count": 0}
+  },
+  "nulls": {"families": ["symbolwise_circular_outcome_shift", "within_month_outcome_permutation"], "worlds_per_family": 100, "evaluations_per_world": 1536, "alpha": 0.05, "binding_family_is_hardest": true},
+  "compute": {"real_worlds": 12, "random_worlds": 12, "discovery_null_worlds": 60, "islands": 12, "population_per_island": 20, "generations": 16, "evaluations_per_world": 3840, "mutation_edits": [1, 2, 3], "crossover_probability": 0.35, "clone_cap": 1, "random_equal_compute": true},
+  "ai_overlay": {"enabled": false, "future_comparison_only": true, "may_change_dna": false, "may_change_gates": false},
+  "certification": {"development_pass_required": true, "null_pass_required": true, "new_final_holdout_required": true, "no_rescue_after_final": true}
+}

@@ -1,0 +1,29 @@
+name: Strategy Evolution Certification v13
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-certification-v13
+  workflow_dispatch:
+
+jobs:
+  certification-v13:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout frozen v13 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-evolution-certification-v13
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Run 30 real + 200 null certification worlds
+        run: python scripts/strategy_evolution_certification_v13.py
+      - name: Upload v13 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-certification-v13
+          path: backtest_results/strategy_evolution_certification_v13/
+          if-no-files-found: error

@@ -1,0 +1,68 @@
+name: Structure Confluence Backtest v3.1 Research
+
+on:
+  push:
+    branches:
+      - research/structure-backtest-v3-1
+    paths:
+      - 'scripts/backtest_structure_confluence_v2.py'
+      - 'scripts/backtest_structure_confluence_v3_research.py'
+      - 'scripts/backtest_structure_confluence_v3_1.py'
+      - 'scripts/run_structure_v3_1_aligned.py'
+      - '.github/workflows/structure-backtest-v3-1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - binance-scanner
+    timeout-minutes: 120
+    steps:
+      - name: Checkout v3.1 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/structure-backtest-v3-1
+          clean: false
+
+      - name: Verify Python
+        run: python3.10 --version
+
+      - name: Verify imports
+        run: python3.10 -c 'import requests; import sys; sys.path.insert(0,"scripts"); import backtest_structure_confluence_v2; import backtest_structure_confluence_v3_research; import backtest_structure_confluence_v3_1; print("imports ok")'
+
+      - name: Run v3.1 structural stop and HTF research
+        shell: bash
+        run: |
+          python3.10 scripts/run_structure_v3_1_aligned.py \
+            --days 365 \
+            --top-symbols 80 \
+            --min-current-quote-volume 10000000 \
+            --min-event-quote-volume 5000000 \
+            --pump-threshold 0.15 \
+            --dump-threshold 0.15 \
+            --cost-rate 0.001 \
+            --output-dir backtest_results/structure_v3_1
+
+      - name: Commit reproducible v3.1 research results
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add backtest_results/structure_v3_1
+          if git diff --cached --quiet; then echo 'No result changes.'; exit 0; fi
+          git commit -m 'Record structure backtest v3.1 research results [skip ci]'
+          git push origin HEAD:research/structure-backtest-v3-1
+
+      - name: Upload v3.1 research artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-backtest-v3-1-research
+          path: backtest_results/structure_v3_1/
+          if-no-files-found: warn

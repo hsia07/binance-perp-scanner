@@ -1,0 +1,144 @@
+name: v15 corrected Development Stage 1 fix1
+
+on:
+  push:
+    branches: [research/v15-engine-integrity-fix1]
+    paths:
+      - .github/workflows/v15-stage1-evolution-fix1.yml
+      - research_specs/universal_factor_zoo_v15_engine_integrity_authorized_v1.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONHASHSEED: '0'
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy==2.3.5 pandas==2.2.3
+      - name: Download frozen substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-development-substrate-v1
+          path: v15_substrate
+          run-id: 34782926882
+          github-token: ${{ github.token }}
+      - name: Download frozen gene registry
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: v15_registry
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - name: Assemble and verify locked inputs
+        run: |
+          cp v15_registry/gene_registry.csv v15_substrate/gene_registry.csv
+          python scripts/run_universal_factor_zoo_v15_stage1_fix1.py --mode preflight \
+            --root v15_substrate \
+            --parent research_specs/universal_factor_zoo_v15_prereg_v1.json \
+            --impl research_specs/universal_factor_zoo_v15_engine_implementation_v1.json \
+            --audit research_specs/v15_input_lock_v1/environment_audit_summary.json \
+            --repair research_specs/universal_factor_zoo_v15_engine_integrity_authorized_v1.json \
+            --manifest research_specs/v15_input_lock_v1/input_manifest.json \
+            --out preflight.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v15-fix1-preflight
+          path: preflight.json
+          if-no-files-found: error
+
+  evolve:
+    needs: preflight
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: real
+            group: 0
+          - mode: real
+            group: 1
+          - mode: random
+            group: 0
+          - mode: random
+            group: 1
+          - mode: "null"
+            group: 0
+          - mode: "null"
+            group: 1
+          - mode: "null"
+            group: 2
+          - mode: "null"
+            group: 3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy==2.3.5 pandas==2.2.3
+      - name: Download frozen substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-development-substrate-v1
+          path: v15_substrate
+          run-id: 34782926882
+          github-token: ${{ github.token }}
+      - name: Download frozen gene registry
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: v15_registry
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - name: Assemble and run corrected world group
+        run: |
+          cp v15_registry/gene_registry.csv v15_substrate/gene_registry.csv
+          python scripts/run_universal_factor_zoo_v15_stage1_fix1.py --mode ${{ matrix.mode }} --group ${{ matrix.group }} \
+            --root v15_substrate \
+            --parent research_specs/universal_factor_zoo_v15_prereg_v1.json \
+            --impl research_specs/universal_factor_zoo_v15_engine_implementation_v1.json \
+            --audit research_specs/v15_input_lock_v1/environment_audit_summary.json \
+            --repair research_specs/universal_factor_zoo_v15_engine_integrity_authorized_v1.json \
+            --manifest research_specs/v15_input_lock_v1/input_manifest.json \
+            --out result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v15-fix1-${{ matrix.mode }}-${{ matrix.group }}
+          path: result
+          if-no-files-found: error
+
+  aggregate:
+    needs: evolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy==2.3.5 pandas==2.2.3
+      - name: Download all world groups
+        uses: actions/download-artifact@v4
+        with:
+          pattern: v15-fix1-*
+          path: parts
+      - name: Aggregate corrected Development Stage 1
+        run: python scripts/aggregate_v15_stage1_fix1.py --parts parts --out final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v15-fix1-stage1-result
+          path: final
+          if-no-files-found: error

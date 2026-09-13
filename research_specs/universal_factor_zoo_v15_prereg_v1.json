@@ -1,0 +1,108 @@
+{
+  "spec_id": "universal-factor-zoo-v15-prereg-v1",
+  "status": "PREREGISTERED_BEFORE_SEARCH",
+  "parent": {
+    "v14_final_status": "FINAL_HOLDOUT_FAIL_NO_DEPLOYMENT_CERTIFICATION",
+    "v14_final_reusable_as_v15_holdout": false
+  },
+  "purpose": "Fresh research generation after the disclosed v14 Final failure",
+  "windows": {
+    "development": {
+      "train": {"start": "2023-09-13T00:00:00Z", "end": "2024-09-01T00:00:00Z"},
+      "selection": {"start": "2024-09-01T00:00:00Z", "end": "2025-03-01T00:00:00Z"},
+      "validation": {"start": "2025-03-01T00:00:00Z", "end": "2025-09-01T00:00:00Z"}
+    },
+    "disclosed_gap": {
+      "start": "2025-09-01T00:00:00Z",
+      "end": "2026-09-14T00:00:00Z",
+      "rule": "Not used for v15 fitting, threshold fitting, selection, or validation."
+    },
+    "final_holdout": {
+      "start": "2026-09-14T00:00:00Z",
+      "end": "2027-03-14T00:00:00Z",
+      "end_exclusive": true,
+      "rule": "Open once only after development, Null certification, and final candidate freeze."
+    }
+  },
+  "causal_contract": {
+    "anchor_cadence": "6h",
+    "feature_timestamp_rule": "Every feature event timestamp must be <= anchor_t.",
+    "forbidden_information": ["future_return", "outcome", "PnL", "MFE", "MAE", "exit_label", "Final_holdout"],
+    "missing_data": "UNKNOWN with explicit availability mask; no zero, median, cross-symbol imputation, or forward-fill.",
+    "historical_orderbook": "If point-in-time historical depth/order-flow coverage is unavailable, the feature remains UNKNOWN and cannot ALLOW a trade."
+  },
+  "feature_families": [
+    "price_volume",
+    "market_breadth",
+    "derivatives_funding_basis",
+    "open_interest_positioning",
+    "structure_fvg_pattern",
+    "pump_overheat",
+    "microstructure_when_point_in_time_available",
+    "synthetic_noise_controls"
+  ],
+  "genome": {
+    "side": ["long", "short"],
+    "clauses": {"min": 2, "max": 6, "top_level_operator": "AND"},
+    "stop_atr": [0.5, 1.0, 1.5, 2.0, 3.0],
+    "take_profit_atr": [0.5, 1.0, 1.5, 2.0, 3.0],
+    "max_hold_hours": [1, 3, 6, 12, 24, 48],
+    "duplicate_template_cap": 1,
+    "noise_gene_cap_for_certification": 0
+  },
+  "evolution": {
+    "real_worlds": 8,
+    "random_worlds": 8,
+    "discovery_null_worlds": 40,
+    "islands": 8,
+    "population_per_island": 16,
+    "generations": 12,
+    "evaluations_per_world": 1536,
+    "mutation_edits": [1, 2, 3],
+    "crossover_probability": 0.35,
+    "clone_cap": 1,
+    "selection": "Pareto over LCB expectancy, effective anchors, positive months, worst-cost expectancy, drawdown, complexity, and concentration"
+  },
+  "cost_and_outcome": {
+    "round_trip_cost": [0.0020],
+    "funding_cashflow_in_outcome": true,
+    "funding_semantics": "positive funding is paid by longs and received by shorts; only events entry_ts < funding_ts <= exit_ts count",
+    "same_bar_barrier_rule": "adverse_first",
+    "incomplete_path_rule": "fail_closed"
+  },
+  "gates": {
+    "selection": {
+      "n_min": 100,
+      "effective_anchors_min": 60,
+      "expectancy_r_min": 0.0,
+      "profit_factor_min": 1.05,
+      "max_drawdown_r": 25.0,
+      "positive_month_fraction_min": 0.50
+    },
+    "validation": {
+      "n_min": 100,
+      "effective_anchors_min": 60,
+      "expectancy_r_min": 0.03,
+      "profit_factor_min": 1.10,
+      "max_drawdown_r": 20.0,
+      "positive_month_fraction_min": 0.55,
+      "max_symbol_trade_share": 0.20,
+      "noise_gene_count": 0
+    },
+    "null": {
+      "families": ["symbolwise_circular_outcome_shift", "within_month_outcome_permutation"],
+      "worlds_per_family": 100,
+      "evaluations_per_world": 1536,
+      "alpha": 0.05,
+      "binding_rule": "hardest family p-value must pass; no family cherry-picking"
+    }
+  },
+  "final_rules": {
+    "candidate_frozen_before_final": true,
+    "search_on_final": false,
+    "reranking_on_final": false,
+    "threshold_refit_on_final": false,
+    "second_final_after_failure": false,
+    "deployment_requires_all_gates": true
+  }
+}

@@ -1,0 +1,36 @@
+name: Strategy Evolution Champion v12
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-champion-v12
+    paths:
+      - 'scripts/strategy_evolution_champion_v12.py'
+      - 'research_specs/strategy_evolution_champion_v12.json'
+      - '.github/workflows/strategy-evolution-champion-v12.yml'
+  workflow_dispatch:
+
+jobs:
+  champion-v12:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout frozen v12 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-evolution-champion-v12
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run 30 real + 100 null champion worlds
+        run: python scripts/strategy_evolution_champion_v12.py
+
+      - name: Upload v12 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-champion-v12
+          path: backtest_results/strategy_evolution_champion_v12/
+          if-no-files-found: error

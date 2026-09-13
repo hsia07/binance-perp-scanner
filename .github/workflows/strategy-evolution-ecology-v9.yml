@@ -1,0 +1,35 @@
+name: Strategy Evolution Ecology v9
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-ecology-v9
+    paths:
+      - research_specs/evolution_ecology_v9.json
+      - scripts/strategy_evolution_ecology_v9.py
+      - scripts/strategy_evolution_ecology_v6.py
+      - .github/workflows/strategy-evolution-ecology-v9.yml
+  workflow_dispatch:
+
+jobs:
+  ecology-v9:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout ecology v9 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-evolution-ecology-v9
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Run reproduction-enabled island ecology
+        run: python scripts/strategy_evolution_ecology_v9.py
+      - name: Upload ecology v9 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-ecology-v9
+          path: backtest_results/strategy_evolution_ecology_v9/
+          if-no-files-found: error
+          retention-days: 90

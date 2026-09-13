@@ -1,0 +1,56 @@
+{
+  "archive_provenance": {
+    "artifacts": [
+      {
+        "downloaded_zip_sha256": "ddbf454541879274035c2b66553256bb3814edbd2292b984b89dd5b48173a252",
+        "head_sha": "761d1cb54258f7be8d525d06e36c14ef285115ca",
+        "id": 10325831153,
+        "members": {
+          "causal_factor_panel.csv.gz": "causal_factor_panel.csv.gz",
+          "funding_cashflow_substrate.csv.gz": "funding_cashflow_substrate.csv.gz",
+          "path_outcome_substrate.csv.gz": "path_outcome_substrate.csv.gz"
+        },
+        "name": "v15-development-substrate-v1",
+        "role": "substrate",
+        "run_id": 34782926882,
+        "sha256": "ddbf454541879274035c2b66553256bb3814edbd2292b984b89dd5b48173a252"
+      },
+      {
+        "downloaded_zip_sha256": "fdbfbfc4c2a08e84b4a21acbbb3dd40bc9154448ca61f07200636d7740338130",
+        "head_sha": "ce2b4feb46cee7a53a1eeb447f119b453cb5759c",
+        "id": 10316899205,
+        "members": {
+          "gene_registry.csv": "gene_registry.csv"
+        },
+        "name": "universal-factor-zoo-v14-gene-registry-v1-fix1",
+        "role": "registry",
+        "run_id": 34756780487,
+        "sha256": "fdbfbfc4c2a08e84b4a21acbbb3dd40bc9154448ca61f07200636d7740338130"
+      },
+      {
+        "downloaded_zip_sha256": "117887b7ede9de5cf0b8428c74bec9adc4aa0a8c1e81c44a3f2338bc06fbd817",
+        "head_sha": "369836ed5edfb7f63f3180f8542fbe84b9d9db40",
+        "id": 10325851231,
+        "members": {
+          "environment_audit_summary.json": "legacy_environment_audit_summary.json"
+        },
+        "name": "v15-substrate-environment-audit-v1",
+        "role": "legacy_audit",
+        "run_id": 34783279372,
+        "sha256": "117887b7ede9de5cf0b8428c74bec9adc4aa0a8c1e81c44a3f2338bc06fbd817"
+      }
+    ],
+    "final_holdout_read": false,
+    "spec_sha256": "dc51c1a6e830a42045b3d0ffaa98d4f944662339b8a4c55ec7f064b985eb4b2b"
+  },
+  "audit_sha256": "958164f8e290349df761ba9f455d9d5055bb8414aa37f99b790bb89f2d4039c9",
+  "files": {
+    "causal_factor_panel.csv.gz": "aa6e2a0f32702fc9bd105a96809becb73fcddfc8593cbec744beed13c1c78685",
+    "funding_cashflow_substrate.csv.gz": "cc24045565021620a8424e1dfa3030ad8e74062e11acb6990452a4c81c188f09",
+    "gene_registry.csv": "381284ec10e4860e8a83e489f649ec873e74f4d2314a1c1af458eb9d55373a82",
+    "path_outcome_substrate.csv.gz": "be2455a7f7ee232ffeb53f84c54e23187e806adc3e1e0ebb30055e0ae00bd43b"
+  },
+  "final_holdout_read": false,
+  "review_state": "AWAITING_COMMIT_REVIEW_NO_SEARCH",
+  "status": "LOCKED_DEVELOPMENT_INPUTS"
+}

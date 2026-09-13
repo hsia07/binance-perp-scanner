@@ -1,0 +1,48 @@
+{
+  "spec_id": "v15-real-development-input-audit-v1",
+  "status": "LOCKED_BEFORE_INPUT_AUDIT",
+  "repository": "hsia07/binance-perp-scanner",
+  "engine_commit": "732310abcdc406ecb9a375eb401eddd672fe11ca",
+  "expected_rows": 806043,
+  "expected_gene_count": 54,
+  "maximum_hold_hours": 48,
+  "search_authorized": false,
+  "final_holdout_read": false,
+  "artifacts": [
+    {
+      "role": "substrate",
+      "id": 10325831153,
+      "run_id": 34782926882,
+      "head_sha": "761d1cb54258f7be8d525d06e36c14ef285115ca",
+      "name": "v15-development-substrate-v1",
+      "sha256": "ddbf454541879274035c2b66553256bb3814edbd2292b984b89dd5b48173a252",
+      "members": {
+        "causal_factor_panel.csv.gz": "causal_factor_panel.csv.gz",
+        "path_outcome_substrate.csv.gz": "path_outcome_substrate.csv.gz",
+        "funding_cashflow_substrate.csv.gz": "funding_cashflow_substrate.csv.gz"
+      }
+    },
+    {
+      "role": "registry",
+      "id": 10316899205,
+      "run_id": 34756780487,
+      "head_sha": "ce2b4feb46cee7a53a1eeb447f119b453cb5759c",
+      "name": "universal-factor-zoo-v14-gene-registry-v1-fix1",
+      "sha256": "fdbfbfc4c2a08e84b4a21acbbb3dd40bc9154448ca61f07200636d7740338130",
+      "members": {
+        "gene_registry.csv": "gene_registry.csv"
+      }
+    },
+    {
+      "role": "legacy_audit",
+      "id": 10325851231,
+      "run_id": 34783279372,
+      "head_sha": "369836ed5edfb7f63f3180f8542fbe84b9d9db40",
+      "name": "v15-substrate-environment-audit-v1",
+      "sha256": "117887b7ede9de5cf0b8428c74bec9adc4aa0a8c1e81c44a3f2338bc06fbd817",
+      "members": {
+        "environment_audit_summary.json": "legacy_environment_audit_summary.json"
+      }
+    }
+  ]
+}

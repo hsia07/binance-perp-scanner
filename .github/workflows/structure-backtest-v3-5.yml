@@ -1,0 +1,56 @@
+name: Structure Confluence Backtest v3.5 Regime Allocation
+
+on:
+  push:
+    branches:
+      - research/structure-backtest-v3-5
+    paths:
+      - scripts/evaluate_regime_allocation_v3_5.py
+      - backtest_results/structure_v3_4/candidate_trades_behavior.csv
+      - .github/workflows/structure-backtest-v3-5.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regime-allocation:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout v3.5 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/structure-backtest-v3-5
+          fetch-depth: 0
+          clean: false
+
+      - name: Verify Python
+        run: |
+          python3.10 --version
+
+      - name: Run frozen v3.5 hard-vs-soft allocation diagnostic
+        run: |
+          python3.10 scripts/evaluate_regime_allocation_v3_5.py \
+            --input backtest_results/structure_v3_4/candidate_trades_behavior.csv \
+            --output-dir backtest_results/structure_v3_5
+
+      - name: Commit reproducible v3.5 research results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backtest_results/structure_v3_5
+          if git diff --cached --quiet; then
+            echo "No result changes to commit"
+          else
+            git commit -m "Record v3.5 regime allocation results [skip ci]"
+            git push origin HEAD:research/structure-backtest-v3-5
+          fi
+
+      - name: Upload v3.5 research artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-backtest-v3-5-regime-allocation
+          path: backtest_results/structure_v3_5
+          if-no-files-found: error
+          retention-days: 90
