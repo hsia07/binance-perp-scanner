@@ -6,6 +6,10 @@ on:
       - research/v15-universal-factor-zoo-prereg-v1
   workflow_dispatch:
 
+permissions:
+  actions: read
+  contents: read
+
 jobs:
   compatibility:
     runs-on: ubuntu-latest
@@ -25,7 +29,7 @@ jobs:
           path: v15_substrate
           repository: hsia07/binance-perp-scanner
           run-id: 34782926882
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ github.token }}
       - name: Download environment audit report
         uses: actions/download-artifact@v4
         with:
@@ -33,7 +37,7 @@ jobs:
           path: v15_audit
           repository: hsia07/binance-perp-scanner
           run-id: 34783279372
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ github.token }}
       - name: Run v15 compatibility gate
         run: >-
           python scripts/v15_engine_compatibility_gate_v1.py
@@ -42,7 +46,11 @@ jobs:
           --audit v15_audit/environment_audit_summary.json
       - name: Write gate report
         run: |
-          python scripts/v15_engine_compatibility_gate_v1.py             --root v15_substrate             --contract research_specs/universal_factor_zoo_v15_evolution_contract_v1.json             --audit v15_audit/environment_audit_summary.json             > v15_engine_compatibility_gate.json
+          python scripts/v15_engine_compatibility_gate_v1.py \
+            --root v15_substrate \
+            --contract research_specs/universal_factor_zoo_v15_evolution_contract_v1.json \
+            --audit v15_audit/environment_audit_summary.json \
+            > v15_engine_compatibility_gate.json
       - name: Upload compatibility report
         uses: actions/upload-artifact@v4
         with:
