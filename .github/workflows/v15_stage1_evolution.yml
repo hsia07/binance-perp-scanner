@@ -1,0 +1,68 @@
+name: v15-stage1-evolution
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/v15-universal-factor-zoo-prereg-v1
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  evolve:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: real
+            group: 0
+          - mode: real
+            group: 1
+          - mode: random
+            group: 0
+          - mode: random
+            group: 1
+          - mode: null
+            group: 0
+          - mode: null
+            group: 1
+          - mode: null
+            group: 2
+          - mode: null
+            group: 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - name: Download v15 substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-development-substrate-v1
+          path: v15_substrate
+          repository: hsia07/binance-perp-scanner
+          run-id: 34782926882
+          github-token: ${{ github.token }}
+      - name: Download environment audit
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-substrate-environment-audit-v1
+          path: v15_audit
+          repository: hsia07/binance-perp-scanner
+          run-id: 34783279372
+          github-token: ${{ github.token }}
+      - name: Run preregistered v15 world group
+        run: |
+          python scripts/run_universal_factor_zoo_v15_stage1_v1.py             --mode ${{ matrix.mode }}             --group ${{ matrix.group }}             --root v15_substrate             --parent research_specs/universal_factor_zoo_v15_prereg_v1.json             --impl research_specs/universal_factor_zoo_v15_engine_implementation_v1.json             --audit v15_audit/environment_audit_summary.json             --out result
+      - name: Upload world group
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-stage1-${{ matrix.mode }}-${{ matrix.group }}
+          path: result
+          if-no-files-found: error
