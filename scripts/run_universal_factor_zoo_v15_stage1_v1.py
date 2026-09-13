@@ -83,7 +83,12 @@ class V15Env(base.Env):
         p=pd.read_csv(self.root/"path_outcome_substrate.csv.gz",low_memory=False)
         c=pd.read_csv(self.root/"funding_cashflow_substrate.csv.gz",low_memory=False)
         for d in (f,p,c):
-            d["anchor_t"]=pd.to_datetime(d["anchor_t"],utc=True).astype("int64")//10**6
+            raw=d["anchor_t"]; nums=pd.to_numeric(raw,errors="coerce")
+            if nums.notna().all():
+                unit="ms" if abs(float(nums.max()))>1e11 else "s"
+                d["anchor_t"]=pd.to_datetime(nums,unit=unit,utc=True).astype("int64")//10**6
+            else:
+                d["anchor_t"]=pd.to_datetime(raw,utc=True).astype("int64")//10**6
             d["symbol"]=d["symbol"].astype(str)
         f=f.sort_values(["anchor_t","symbol"],kind="mergesort").reset_index(drop=True)
         p=p.set_index(["anchor_t","symbol"]).loc[pd.MultiIndex.from_frame(f[["anchor_t","symbol"]])].reset_index()
