@@ -1,0 +1,37 @@
+name: Pump Habitat Bar-Level v1
+
+on:
+  push:
+    branches:
+      - research/pump-habitat-barlevel-v1
+    paths:
+      - 'research_specs/pump_habitat_barlevel_v1.json'
+      - 'scripts/build_pump_habitat_barlevel_v1.py'
+      - '.github/workflows/pump-habitat-barlevel-v1.yml'
+  workflow_dispatch:
+
+jobs:
+  build-habitat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout frozen pump habitat branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump-habitat-barlevel-v1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Build development-only bar-level outcome matrix
+        run: python scripts/build_pump_habitat_barlevel_v1.py
+
+      - name: Upload pump habitat artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump-habitat-barlevel-v1
+          path: backtest_results/pump_habitat_barlevel_v1/
+          if-no-files-found: error
+          compression-level: 6
