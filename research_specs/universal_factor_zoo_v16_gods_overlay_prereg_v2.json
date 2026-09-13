@@ -37,7 +37,17 @@
     "positioning_conflict_z_abs_gte": 2.0,
     "positioning_conflict_funding_rate_abs_gte": 0.0015,
     "fake_control_seed": 160016,
-    "fake_control_permutations": 100
+    "fake_control_permutations": 100,
+    "incremental_test": {
+      "method": "paired_block_bootstrap",
+      "block_keys": ["causal_month", "market_state"],
+      "replicates": 10000,
+      "seed": 160017,
+      "confidence_level": 0.95,
+      "primary_metrics": ["expectancy_r", "profit_factor"],
+      "multiplicity": "Holm-Bonferroni",
+      "alpha": 0.05
+    }
   },
   "agents": {
     "MarketRegimeAI": {
