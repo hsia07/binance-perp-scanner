@@ -21,7 +21,8 @@ class V15Env(base.Env):
     """Repair revision; development only. Original v14/v15 implementations are untouched."""
     def __init__(self, parent_path, impl_path, root, audit_path, repair_path, manifest_path):
         self.repair=json.loads(Path(repair_path).read_text())
-        require(self.repair["status"] == "LOCKED_REPAIR_AFTER_DISCOVERY", "unlocked repair")
+        require(self.repair["status"] in ("LOCKED_REPAIR_AFTER_DISCOVERY",
+            "AUTHORIZED_DEVELOPMENT_SEARCH_AFTER_INPUT_REVIEW"), "unlocked repair")
         repo_root=Path(__file__).resolve().parents[1]
         for name, digest in self.repair["source_sha256"].items():
             require(sha256(repo_root/name) == digest, f"source hash mismatch: {name}")
