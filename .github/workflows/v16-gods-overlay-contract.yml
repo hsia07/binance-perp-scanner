@@ -5,7 +5,7 @@ on:
     branches:
       - research/v16-gods-overlay-prereg
     paths:
-      - "research_specs/universal_factor_zoo_v16_gods_overlay_prereg_v1.json"
+      - "research_specs/universal_factor_zoo_v16_gods_overlay_prereg_v2.json"
       - "scripts/gods_overlay_contract_v1.py"
       - "tests/test_gods_overlay_contract_v1.py"
       - ".github/workflows/v16-gods-overlay-contract.yml"
@@ -39,7 +39,7 @@ jobs:
           import json
           from pathlib import Path
 
-          path = Path("research_specs/universal_factor_zoo_v16_gods_overlay_prereg_v1.json")
+          path = Path("research_specs/universal_factor_zoo_v16_gods_overlay_prereg_v2.json")
           spec = json.loads(path.read_text())
           expected_agents = {
               "MarketRegimeAI",
