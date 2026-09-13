@@ -1,0 +1,28 @@
+{
+  "version": "universal_factor_zoo_v14_stage_registry_v1",
+  "updated_utc": "2026-09-13T01:25:00Z",
+  "final_holdout_status": "LOCKED_UNOPENED",
+  "strategy_evolution_status": "DISABLED_DURING_DATA_FOUNDATION",
+  "stages": {
+    "neutral_point_in_time_parent": {
+      "status": "FROZEN_PASS",
+      "run_id": 34728458722,
+      "artifact_id": 10308143016,
+      "rows": 806043,
+      "anchors": 2876,
+      "symbols": 565,
+      "integrity": "PASS"
+    },
+    "derivative_timestamp_audit": {"status": "FROZEN_PASS", "run_id": 34728427789},
+    "derivative_source_coverage": {"status": "FROZEN_PASS", "run_id": 34728333175},
+    "derivative_parser_smoke": {"status": "FROZEN_PASS", "run_id": 34728675160},
+    "funding_basis_sidecar": {"status": "BUILDING_STRICT_V2", "canonical_run_id": 34730453442},
+    "oi_positioning_sidecar": {"status": "PREREGISTERED_SMOKE_NOT_STARTED"},
+    "aggressive_flow_sidecar": {"status": "DEFERRED_HIGH_VOLUME"},
+    "spread_depth_sidecar": {"status": "DEFERRED_HIGH_VOLUME"},
+    "outcome_or_execution_substrate": {"status": "NOT_STARTED"},
+    "factor_strategy_evolution": {"status": "NOT_ALLOWED_YET"},
+    "final_holdout": {"status": "LOCKED_UNOPENED"}
+  },
+  "promotion_rule": "No stage may be promoted merely because a workflow succeeds. Data stages require integrity and coverage gates; later strategy stages require pre-registered out-of-sample evidence."
+}
