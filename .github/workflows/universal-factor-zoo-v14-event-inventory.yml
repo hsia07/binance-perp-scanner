@@ -1,9 +1,6 @@
 name: Universal Factor Zoo v14 Event Inventory
 
 on:
-  push:
-    branches:
-      - research/universal-factor-zoo-v14-data-foundation
   workflow_dispatch:
 
 jobs:
