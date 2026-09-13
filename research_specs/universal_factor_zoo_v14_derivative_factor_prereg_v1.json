@@ -1,5 +1,5 @@
 {
-  "version": "universal_factor_zoo_v14_derivative_factor_prereg_v2",
+  "version": "universal_factor_zoo_v14_derivative_factor_prereg_v3",
   "research_only": true,
   "status": "CORE_ADMITTED_PENDING_NEUTRAL_PARENT_FREEZE",
   "no_strategy_outcomes_seen_for_selection": true,
@@ -21,7 +21,16 @@
     "metrics_any_day_fraction": 0.9463679565512559,
     "metrics_ge20_days_fraction": 0.9098212265218375
   },
+  "parser_smoke": {
+    "run_id": 34728675160,
+    "artifact_id": 10308607402,
+    "artifact_digest": "sha256:493c69cf074dee9ef45d494dece1c39ab9b9a869590be755fe74fca9d85e5917",
+    "sample": "LTCUSDT 2024-01-15, four 6h UTC anchors",
+    "feature_missing_count": 0,
+    "all_as_known_times_strictly_before_anchor": true
+  },
   "availability_rule": "Every raw observation must have its audited as-known timestamp strictly before anchor_t. Currently forming bars and next-funding values are forbidden.",
+  "metrics_snapshot_rule": "For a target time, use the latest metrics snapshot at or before that target, with maximum age 10 minutes. If older or absent, the dependent feature is missing. The current-anchor snapshot must still be strictly before anchor_t.",
   "standard_windows_hours": [6, 24, 72, 168],
   "cross_sectional_transform": "percentile rank within the same-anchor point-in-time eligible universe, computed only among rows with that factor available",
   "missing_data_rule": "Missing stays missing. Never encode unavailable as zero, never forward-fill across listing gaps or delisting, and never backfill from later observations. Every derivative family emits an explicit availability mask.",
@@ -91,8 +100,8 @@
     }
   },
   "anti_overfit": [
-    "Factor names and trailing windows were frozen before any strategy performance was evaluated with these families.",
-    "Timestamp audit and source coverage were completed before enabling core factor construction.",
+    "Factor names, trailing windows, and metrics freshness rule were frozen before any strategy performance was evaluated with these families.",
+    "Timestamp audit, source coverage, and causal parser smoke were completed before enabling core factor construction.",
     "No threshold, sign, or direction is selected from factor-vs-return plots at this stage.",
     "Construction enabled does not mean strategy use enabled; strategy evolution stays disabled until the neutral parent panel is frozen and integrity-validated.",
     "Noise genes and null-world tests remain mandatory in later evolution.",
