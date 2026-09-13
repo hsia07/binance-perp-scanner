@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse, copy, json, sys
+import argparse, copy, json, sys\nfrom collections import OrderedDict
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -75,7 +75,7 @@ class V15Env(base.Env):
         self.spec["frozen_candidate_gates"]={"selection":gate_map(parent["gates"]["selection"]),
             "validation":gate_map(parent["gates"]["validation"],True)}
         self._load(); self._templates(); self._groups()
-        self.num={}; self.scalars={}; self.masks={}; self.outcomes={}
+        self.num=OrderedDict(); self.scalars=OrderedDict(); self.masks=OrderedDict(); self.outcomes=OrderedDict()
 
     def _load(self):
         f=pd.read_csv(self.root/"causal_factor_panel.csv.gz",low_memory=False)
