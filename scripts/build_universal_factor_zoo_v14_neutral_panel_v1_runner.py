@@ -17,7 +17,10 @@ def primitive_row_aligned(sym,bars,anchor):
     times=[b.t for b in bars]
     w7=base.window(bars,times,anchor,168)
     if len(w7)<160: return None
-    if not w7 or w7[0].t>anchor-168*base.HOUR_MS+base.HOUR_MS: return None
+    # Preregistered minimum causal history is a true 168h span. The first retained
+    # bar must therefore begin no later than anchor-168h; 95% completeness handles
+    # occasional missing bars inside that span.
+    if not w7 or w7[0].t>anchor-168*base.HOUR_MS: return None
     liq=base.daily_liquidity(bars,anchor)
     if liq is None: return None
 
