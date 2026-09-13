@@ -1,0 +1,35 @@
+{
+  "version": "universal_factor_zoo_v14_path_substrate_v1",
+  "research_only": true,
+  "status": "PREREGISTERED_BEFORE_BUILD",
+  "parent": {
+    "workflow_run_id": 34732834772,
+    "artifact_id": 10310887804,
+    "artifact_name": "universal-factor-zoo-v14-oi-positioning-panel-v1",
+    "artifact_digest": "sha256:3e9e8f85dc520bafe4fec7cd5b8dd9eb1473928733eff9df8918f7017bd46eef",
+    "rows_expected": 806043
+  },
+  "data_source": "Binance Vision USD-M 15m klines",
+  "entry_rule": "next 15m bar open at anchor_t",
+  "forward_horizons_hours": [1, 3, 6, 12, 24, 48],
+  "excursion_horizons_hours": [6, 24, 48],
+  "barrier_atr_multiples": [0.5, 1.0, 1.5, 2.0, 3.0],
+  "barrier_reference": "atr14_1h_pct known at anchor multiplied by entry price",
+  "same_bar_ambiguity": "store upper and lower first-hit bar offsets separately; later strategy evaluation applies adverse-first",
+  "maximum_forward_hours": 48,
+  "boundary_rule": "never read any archive bytes on or after locked Final Holdout start 2025-09-13T00:00:00Z",
+  "missing_rule": "missing future path remains missing; never synthesize or forward-fill outcome bars",
+  "shards": [
+    ["2023-09", "2024-02"],
+    ["2024-03", "2024-08"],
+    ["2024-09", "2025-02"],
+    ["2025-03", "2025-08"]
+  ],
+  "strategy_selection_performed": false,
+  "final_holdout_read": false,
+  "anti_overfit": [
+    "Horizons and ATR barrier grid are frozen before any strategy search consumes the substrate.",
+    "No strategy ranking or threshold selection occurs in this build.",
+    "The substrate stores path facts, not a preferred trade direction."
+  ]
+}
