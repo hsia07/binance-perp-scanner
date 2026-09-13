@@ -24,7 +24,7 @@ class V15Env(base.Env):
         assert audit["status"]=="PASS" and audit["final_holdout_read"] is False
         self.root=Path(root)
         self.spec=copy.deepcopy(parent)
-        self.spec["locked_inputs"]["rows_expected"]=int(audit["rows"])
+        self.spec.setdefault("locked_inputs", {})["rows_expected"]=int(audit["rows"])
         self.spec["time_partitions_utc"]["final_holdout_start"]=parent["time_partitions_utc"]["disclosed_gap_end"]
         g=impl["genome"]
         self.spec["genome"]={
