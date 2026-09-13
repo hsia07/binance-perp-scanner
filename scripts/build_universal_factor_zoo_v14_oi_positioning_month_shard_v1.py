@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse,bisect,csv,gzip,io,json,math,statistics,time,urllib.error,urllib.request,zipfile
+import argparse,bisect,csv,gzip,io,json,math,time,urllib.error,urllib.request,zipfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor,as_completed
 from datetime import datetime,timedelta,timezone
@@ -69,15 +69,18 @@ def build_symbol(sym,anchors,days):
     raw.sort(key=lambda x:x[0]);times=[x[0] for x in raw];out=[]
     for a in anchors:
         cur=latest(times,raw,a-1);o6=latest(times,raw,a-6*HOUR);o24=latest(times,raw,a-24*HOUR);o72=latest(times,raw,a-72*HOUR)
+        d6=delta(cur,o6,1);d24=delta(cur,o24,1);d72=delta(cur,o72,1);dv24=delta(cur,o24,2)
+        ratios=(cur[3],cur[4],cur[5],cur[6]) if cur else (None,None,None,None)
+        feature_values=(d6,d24,d72,dv24,*ratios)
         row={'anchor_t':a,'symbol':sym,
-             'open_interest_change_6h':delta(cur,o6,1),'open_interest_change_24h':delta(cur,o24,1),'open_interest_change_72h':delta(cur,o72,1),
-             'open_interest_value_change_24h':delta(cur,o24,2),
-             'top_trader_account_long_short_ratio_last':cur[3] if cur else None,
-             'top_trader_position_long_short_ratio_last':cur[4] if cur else None,
-             'global_account_long_short_ratio_last':cur[5] if cur else None,
-             'taker_buy_sell_volume_ratio_last':cur[6] if cur else None,
+             'open_interest_change_6h':d6,'open_interest_change_24h':d24,'open_interest_change_72h':d72,
+             'open_interest_value_change_24h':dv24,
+             'top_trader_account_long_short_ratio_last':ratios[0],
+             'top_trader_position_long_short_ratio_last':ratios[1],
+             'global_account_long_short_ratio_last':ratios[2],
+             'taker_buy_sell_volume_ratio_last':ratios[3],
              'oi_change_24h_percentile':None,
-             'open_interest_positioning_available':int(cur is not None and o6 is not None and o24 is not None and o72 is not None and all(cur[i] is not None for i in (1,2,3,4,5,6))),
+             'open_interest_positioning_available':int(all(v is not None and math.isfinite(float(v)) for v in feature_values)),
              'latest_metric_t':cur[0] if cur else None,'metric_6h_baseline_t':o6[0] if o6 else None,'metric_24h_baseline_t':o24[0] if o24 else None,'metric_72h_baseline_t':o72[0] if o72 else None}
         if row['latest_metric_t'] is not None and not row['latest_metric_t']<a:raise AssertionError((sym,a,row['latest_metric_t']))
         out.append(row)
