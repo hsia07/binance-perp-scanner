@@ -58,7 +58,9 @@ def main():
     factor = normalize(read_csv(a.factor), "factor")
     path = normalize(read_path_dir(a.path_dir), "path")
     funding = normalize(read_csv(a.funding), "funding")
-    print("FACTOR_RANGE", factor["anchor_t"].min(), factor["anchor_t"].max(), "ROWS", len(factor))\n    print("FACTOR_OUTSIDE", int(((factor["anchor_t"] < start) | (factor["anchor_t"] >= end)).sum()))\n    check_causal_factor(factor, start, end)
+    print("FACTOR_RANGE", factor["anchor_t"].min(), factor["anchor_t"].max(), "ROWS", len(factor))
+    print("FACTOR_OUTSIDE", int(((factor["anchor_t"] < start) | (factor["anchor_t"] >= end)).sum()))
+    check_causal_factor(factor, start, end)
 
     fkeys = factor[["anchor_t", "symbol"]]
     pkeys = path[["anchor_t", "symbol"]]
