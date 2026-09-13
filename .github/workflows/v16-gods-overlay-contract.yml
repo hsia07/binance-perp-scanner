@@ -49,9 +49,13 @@ jobs:
               "FuturesPositionAI",
               "StrategyReviewAI",
           }
+          assert spec["version"].endswith("_v2")
           assert spec["status"] == "PREREGISTERED_DESIGN_ONLY"
           assert set(spec["agents"]) == expected_agents
           assert len(spec["comparison_design"]["arms"]) == 3
+          assert spec["comparison_design"]["same_frozen_genome_list"] is True
+          assert spec["frozen_data_spec"]["fake_control_seed"] == 160016
+          assert spec["frozen_data_spec"]["fake_control_permutations"] == 100
           assert spec["anti_overfit"]["no_v15_rescue"] is True
           assert spec["anti_overfit"]["no_v15_final_reopen"] is True
           assert spec["implementation_status"]["deterministic_engine_implemented"] is False
