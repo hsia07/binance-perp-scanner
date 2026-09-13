@@ -1,6 +1,6 @@
 {
-  "version": "universal_factor_zoo_v14_stage_registry_v1",
-  "updated_utc": "2026-09-13T01:25:00Z",
+  "version": "universal_factor_zoo_v14_stage_registry_v2",
+  "updated_utc": "2026-09-13T01:36:00Z",
   "final_holdout_status": "LOCKED_UNOPENED",
   "strategy_evolution_status": "DISABLED_DURING_DATA_FOUNDATION",
   "stages": {
@@ -16,11 +16,17 @@
     "derivative_timestamp_audit": {"status": "FROZEN_PASS", "run_id": 34728427789},
     "derivative_source_coverage": {"status": "FROZEN_PASS", "run_id": 34728333175},
     "derivative_parser_smoke": {"status": "FROZEN_PASS", "run_id": 34728675160},
-    "funding_basis_sidecar": {"status": "BUILDING_STRICT_V2", "canonical_run_id": 34730453442},
+    "funding_basis_sidecar": {"status": "BUILDING_STRICT_V3", "canonical_run_id": 34730614741},
     "oi_positioning_sidecar": {"status": "PREREGISTERED_SMOKE_NOT_STARTED"},
     "aggressive_flow_sidecar": {"status": "DEFERRED_HIGH_VOLUME"},
     "spread_depth_sidecar": {"status": "DEFERRED_HIGH_VOLUME"},
-    "outcome_or_execution_substrate": {"status": "NOT_STARTED"},
+    "outcome_path_scale_audit": {
+      "status": "FROZEN_PASS",
+      "run_id": 34730882498,
+      "artifact_id": 10308484071,
+      "total_gib": 0.915478871203959
+    },
+    "outcome_or_execution_substrate": {"status": "PREREGISTERED_BUILDER_AND_VALIDATOR_PREPARED_NOT_RUN"},
     "factor_strategy_evolution": {"status": "NOT_ALLOWED_YET"},
     "final_holdout": {"status": "LOCKED_UNOPENED"}
   },
