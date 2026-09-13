@@ -53,8 +53,8 @@ jobs:
           assert set(spec["agents"]) == expected_agents
           assert len(spec["comparison_design"]["arms"]) == 3
           assert spec["anti_overfit"]["no_v15_rescue"] is True
-          assert spec["anti_overfit"]["no_v14_final_reopen"] is True
+          assert spec["anti_overfit"]["no_v15_final_reopen"] is True
           assert spec["implementation_status"]["deterministic_engine_implemented"] is False
-          assert spec["implementation_status"]["production_enabled"] is False
+          assert spec["implementation_status"]["live_trading_enabled"] is False
           print("v16 preregistration invariants: PASS")
           PY
