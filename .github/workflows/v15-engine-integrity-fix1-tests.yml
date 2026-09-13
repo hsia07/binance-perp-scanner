@@ -31,5 +31,7 @@ jobs:
         run: python -m pip install numpy==${{ matrix.numpy }} pandas==${{ matrix.pandas }}
       - name: Synthetic regression tests only
         run: python -m unittest discover -s tests -p test_v15_engine_integrity_fix1.py -v
+      - name: Verify committed real-input evidence (no market download)
+        run: python -m unittest discover -s tests -p test_v15_real_input_lock_v1.py -v
       - name: Compile repaired modules
         run: python -m py_compile scripts/v15_integrity_fix1.py scripts/universal_evolution_v15_core_fix1.py scripts/run_universal_factor_zoo_v15_stage1_fix1.py scripts/aggregate_v15_stage1_fix1.py

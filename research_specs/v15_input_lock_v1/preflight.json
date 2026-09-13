@@ -1,0 +1,14 @@
+{
+  "status": "PASS_INPUT_INTEGRITY",
+  "search_started": false,
+  "search_authorized": false,
+  "final_holdout_read": false,
+  "input_rows": 806043,
+  "gene_count": 54,
+  "eligible_partition_rows": {
+    "train": 365671,
+    "selection": 214784,
+    "validation": 218400
+  },
+  "purged_rows": 7188
+}
