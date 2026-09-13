@@ -8,6 +8,7 @@ on:
       - "research_specs/universal_factor_zoo_v16_gods_overlay_prereg_v2.json"
       - "scripts/gods_overlay_contract_v1.py"
       - "tests/test_gods_overlay_contract_v1.py"
+      - "tests/test_gods_overlay_causal_smoke_v2.py"
       - ".github/workflows/v16-gods-overlay-contract.yml"
   workflow_dispatch:
 
@@ -32,6 +33,9 @@ jobs:
 
       - name: Run contract tests
         run: python -m unittest discover -s tests -p 'test_gods_overlay_contract_v1.py' -v
+
+      - name: Run causal smoke tests
+        run: python -m unittest discover -s tests -p 'test_gods_overlay_causal_smoke_v2.py' -v
 
       - name: Validate preregistration invariants
         run: |
