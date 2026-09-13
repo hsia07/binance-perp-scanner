@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-import argparse, gzip, json
+import argparse
+import json
 from pathlib import Path
 import pandas as pd
 
-KEY_CANDIDATES = [("anchor_t", "symbol"), ("timestamp", "symbol")]
 FORBIDDEN_EXACT = {"outcome", "pnl", "profit", "win", "loss", "mfe", "mae", "exit_label", "tp_hit", "sl_hit", "realized_r"}
 FORBIDDEN_PREFIXES = ("future_", "forward_", "outcome_")
 
-def parse_time(values):\n    if pd.api.types.is_numeric_dtype(values):\n        nums = pd.to_numeric(values, errors="raise")\n        unit = "ms" if nums.abs().max() > 1e11 else "s"\n        return pd.to_datetime(nums, unit=unit, utc=True, errors="raise")\n    return pd.to_datetime(values, utc=True, errors="raise")\n\ndef normalize(df, name):
+def parse_time(values):
+    if pd.api.types.is_numeric_dtype(values):
+        nums = pd.to_numeric(values, errors="raise")
+        unit = "ms" if nums.abs().max() > 1e11 else "s"
+        return pd.to_datetime(nums, unit=unit, utc=True, errors="raise")
+    return pd.to_datetime(values, utc=True, errors="raise")
+
+def normalize(df, name):
     if "anchor_t" not in df.columns:
         if "timestamp" not in df.columns:
             raise ValueError(f"{name}: missing anchor_t/timestamp")
@@ -35,12 +42,8 @@ def check_causal_factor(df, start, end):
     for c in ("input_time_min", "input_time_max"):
         if c in df.columns:
             t = parse_time(df[c])
-            if c == "input_time_min":
-                if (t > df["anchor_t"]).any():
-                    raise ValueError("factor: future input_time_min")
-            else:
-                if (t > df["anchor_t"]).any():
-                    raise ValueError("factor: future input_time_max")
+            if (t > df["anchor_t"]).any():
+                raise ValueError(f"factor: future {c}")
     if (df["anchor_t"] < start).any() or (df["anchor_t"] >= end).any():
         raise ValueError("factor: anchor outside development window")
 
@@ -51,7 +54,8 @@ def main():
     ap.add_argument("--funding", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
     start = pd.Timestamp("2023-09-13T00:00:00Z")
     end = pd.Timestamp("2025-09-01T00:00:00Z")
 
@@ -82,8 +86,7 @@ def main():
         "path_columns": len(path.columns),
         "funding_columns": len(funding.columns),
         "key_unique": True,
-        "development_window": [str(start), str(end)],
-        "outputs": ["causal_factor_panel.csv.gz", "path_outcome_substrate.csv.gz", "funding_cashflow_substrate.csv.gz"]
+        "development_window": [str(start), str(end)]
     }
     (out / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     (out / "REPORT.md").write_text("# v15 substrate build\n\n" + json.dumps(report, indent=2) + "\n")
