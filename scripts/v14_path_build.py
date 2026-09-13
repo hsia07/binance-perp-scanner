@@ -13,7 +13,8 @@ DAILY='https://data.binance.vision/data/futures/um/daily/klines'
 UA={'User-Agent':'v14-path-substrate-v1/1.0'}
 STEP=15*60*1000
 HORIZONS=(1,3,6,12,24,48)
-MULTS=(0.5,1.0,1.5,2.0,3.0,4.0)
+# Must match the preregistered barrier grid exactly.
+MULTS=(0.5,1.0,1.5,2.0,3.0)
 SHARDS={
   0:('2023-09-13T00:00:00+00:00','2024-03-01T00:00:00+00:00'),
   1:('2024-03-01T00:00:00+00:00','2024-09-01T00:00:00+00:00'),
@@ -82,7 +83,8 @@ def features(parent,bar_by_t):
     a=int(parent['anchor_t']); atr=num(parent.get('atr14_1h_pct'))
     seq=[bar_by_t.get(a+i*STEP) for i in range(48*4)]
     entry=seq[0][1] if seq[0] else None
-    out={'anchor_t':a,'symbol':parent['symbol'],'entry_open':entry,'path_bars_available':sum(x is not None for x in seq),'full_48h_path_available':int(all(x is not None for x in seq))}
+    full=int(all(x is not None for x in seq))
+    out={'anchor_t':a,'symbol':parent['symbol'],'entry_open':entry,'path_bars_available':sum(x is not None for x in seq),'full_48h_path_available':full}
     for h in HORIZONS:
         n=h*4; xs=seq[:n]
         ok=entry is not None and all(x is not None for x in xs)
@@ -91,15 +93,17 @@ def features(parent,bar_by_t):
         out[f'mae_{h}h']=min(x[3] for x in xs)/entry-1 if ok else None
     for m in MULTS:
         tag=str(m).replace('.','p'); up=dn=None
-        if entry is not None and atr is not None and atr>0:
+        # First-hit ordering is only knowable when the full 48h path is complete.
+        # Missing bars are never skipped to infer a later first hit.
+        if full and entry is not None and atr is not None and atr>0:
             up_px=entry*(1+m*atr); dn_px=entry*(1-m*atr)
             for i,b in enumerate(seq,1):
-                if b is None:continue
                 if up is None and b[2]>=up_px:up=i
                 if dn is None and b[3]<=dn_px:dn=i
                 if up is not None and dn is not None:break
-        out[f'up_{tag}atr_first_bar']=up; out[f'down_{tag}atr_first_bar']=dn
-        out[f'{tag}atr_same_bar_tie']=int(up is not None and up==dn)
+        out[f'up_{tag}atr_first_bar']=up
+        out[f'down_{tag}atr_first_bar']=dn
+        out[f'{tag}atr_same_bar_tie']=(int(up is not None and up==dn) if full else None)
     return out
 
 def main():
@@ -126,7 +130,7 @@ def main():
         w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
         for r in rows:
             z=features(r,data.get(r['symbol'],{}));complete+=z['full_48h_path_available'];w.writerow(z)
-    summary={'version':'v14_path_substrate_v1','shard':shard,'rows':len(rows),'symbols':len(bysym),'complete_48h_rows':complete,'complete_48h_fraction':complete/len(rows) if rows else 0,'archive_hits':hits,'archive_404':miss,'final_holdout_read':False,'strategy_selection_performed':False,'parent_artifact_id':10310887804,'parent_artifact_digest':'sha256:3e9e8f85dc520bafe4fec7cd5b8dd9eb1473928733eff9df8918f7017bd46eef'}
+    summary={'version':'v14_path_substrate_v1_fix1','shard':shard,'rows':len(rows),'symbols':len(bysym),'complete_48h_rows':complete,'complete_48h_fraction':complete/len(rows) if rows else 0,'archive_hits':hits,'archive_404':miss,'final_holdout_read':False,'strategy_selection_performed':False,'parent_artifact_id':10310887804,'parent_artifact_digest':'sha256:3e9e8f85dc520bafe4fec7cd5b8dd9eb1473928733eff9df8918f7017bd46eef','implementation_fix_only':True,'preregistered_barrier_grid':[0.5,1.0,1.5,2.0,3.0],'incomplete_barrier_rows_quarantined':True}
     (OUT/f'summary_shard_{shard}.json').write_text(json.dumps(summary,indent=2,sort_keys=True))
     print(json.dumps(summary,indent=2,sort_keys=True),flush=True)
 
