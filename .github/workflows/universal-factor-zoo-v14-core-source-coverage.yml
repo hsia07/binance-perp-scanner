@@ -1,0 +1,32 @@
+name: Universal Factor Zoo v14 Core Source Coverage
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-core-source-coverage-v1
+    paths:
+      - 'scripts/universal_factor_zoo_v14_core_source_coverage.py'
+      - '.github/workflows/universal-factor-zoo-v14-core-source-coverage.yml'
+  workflow_dispatch:
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout coverage branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-core-source-coverage-v1
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Audit core derivative source coverage
+        run: python scripts/universal_factor_zoo_v14_core_source_coverage.py
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-core-source-coverage
+          path: backtest_results/universal_factor_zoo_v14_core_source_coverage/
+          if-no-files-found: error
