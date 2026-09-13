@@ -1,10 +1,12 @@
 {
-  "version": "universal_factor_zoo_v14_outcome_path_substrate_prereg_v1",
+  "version": "universal_factor_zoo_v14_outcome_path_substrate_prereg_v2",
   "status": "PREREGISTERED_NOT_BUILT",
   "research_only": true,
   "strategy_performance_evaluated": false,
   "final_holdout_read": false,
   "parent_keys": "exact anchor_t,symbol keys from frozen Neutral parent",
+  "outcome_data_end_utc_exclusive": "2025-09-01T00:00:00Z",
+  "boundary_policy": "No future price or funding observation at or after the development boundary may be downloaded or read. A horizon that crosses the boundary is marked unavailable for that horizon.",
   "market_data": {
     "source": "Binance Vision USD-M historical klines",
     "interval": "15m",
@@ -27,11 +29,12 @@
     "first_down_bar_index_for_each_atr_multiple": true,
     "same_bar_dual_touch_flags": true,
     "future_realized_funding_sum_by_horizon": true,
-    "path_complete_flag": true
+    "path_complete_flag_per_horizon": true
   },
   "ambiguity_policy": {
     "same_15m_bar_hits_both_stop_and_target": "ADVERSE_FIRST",
-    "missing_future_bar": "outcome path unavailable if completeness gate fails",
+    "missing_future_bar": "that horizon is unavailable if completeness gate fails",
+    "development_boundary_crossed": "that horizon is unavailable; do not read post-boundary data",
     "no_interpolation_across_missing_bars": true,
     "target_or_stop_touch_price": "barrier price; transaction-cost stress applied separately"
   },
@@ -40,18 +43,18 @@
     "target_atr_multiples": [1.00,1.50,2.00,2.50,3.00,4.00],
     "max_holding_hours": [6,12,24,48,72],
     "management": ["HOLD_TO_STOP_TARGET_OR_TIME"],
-    "note": "Partial exits, break-even moves, trailing stops, and structural exits are intentionally excluded from v1. Adding them requires a new preregistered substrate version before testing."
+    "note": "Partial exits, break-even moves, trailing stops, and structural exits are intentionally excluded from v1/v2. Adding them requires a new preregistered substrate version before testing."
   },
   "cost_stress_prereg": {
     "round_trip_fee_slippage_fractions": [0.0010,0.0015,0.0020,0.0030],
-    "funding": "use realized future funding from the outcome substrate with the correct position-side sign; never use future funding as an entry factor",
+    "funding": "use only realized future funding strictly before the horizon end and before the development boundary, with correct position-side sign; never use future funding as an entry factor",
     "base_cost_fraction": 0.0010
   },
   "anti_overfit": [
-    "Barrier grid, horizons, ambiguity rules, completeness rule, and cost stresses are frozen before outcome labels are built.",
+    "Barrier grid, horizons, ambiguity rules, completeness rule, development boundary, and cost stresses are frozen before outcome labels are built.",
     "The substrate records reusable path facts and does not rank strategies.",
     "Discovery-only breeding and one-way Development Replication remain mandatory.",
-    "No Final Holdout 15m data may be downloaded or read until a candidate shortlist is frozen.",
-    "Any later management grammar expansion requires a new version and may not retroactively replace v1 evidence."
+    "No September 2025 post-boundary data and no Final Holdout data may be downloaded or read during v14 development-substrate construction.",
+    "Any later management grammar expansion requires a new version and may not retroactively replace v1/v2 evidence."
   ]
 }
