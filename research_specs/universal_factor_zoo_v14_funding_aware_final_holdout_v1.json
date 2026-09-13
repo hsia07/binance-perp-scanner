@@ -1,0 +1,122 @@
+{
+  "version": "universal_factor_zoo_v14_funding_aware_final_holdout_v1",
+  "status": "PREREGISTERED_BEFORE_FINAL_HOLDOUT_OPEN",
+  "research_only": true,
+  "purpose": "Open the untouched Final Holdout exactly once for the frozen funding-aware v14 null-certified candidate. No search, reranking, retuning, gate changes, gene changes, or second Final attempt are permitted after this preregistration.",
+  "locked_parent": {
+    "funding_aware_stage1_run_id": 34765578782,
+    "funding_aware_stage1_artifact_id": 10320701620,
+    "funding_aware_stage1_artifact_digest": "sha256:a1af93c5226e3233795c685875d9c73389e7454774f56e70138346efe576642a",
+    "funding_aware_stage1_version": "universal_factor_zoo_v14_funding_aware_evolution_v2",
+    "certification_run_id": 34766400267,
+    "certification_artifact_id": 10320562981,
+    "certification_artifact_digest": "sha256:97f73caf60a46ddb865e7a1d9f4256308064be99239a495ac3707ba7b17e15b0",
+    "certification_required_label": "FUNDING_AWARE_NULL_CERTIFICATION_PASS_FINAL_UNOPENED",
+    "certification_required_binding_p_max": 0.05,
+    "factor_artifact_id": 10310887804,
+    "factor_artifact_digest": "sha256:3e9e8f85dc520bafe4fec7cd5b8dd9eb1473928733eff9df8918f7017bd46eef",
+    "frozen_training_start_utc": "2023-09-13T00:00:00Z",
+    "frozen_training_end_utc": "2024-09-01T00:00:00Z",
+    "source_head_before_final_prereg": "1704b57c173b4134a3a0ded3b86db8b68b9c1b40"
+  },
+  "frozen_candidate": {
+    "run_idx": 5,
+    "seed": 240006,
+    "observed_validation_score": -0.08924526464663754,
+    "side": "short",
+    "hold_h": 3,
+    "stop_atr": 2.0,
+    "tp_atr": 2.0,
+    "clauses": [
+      {"kind": "threshold", "orientation": "low", "template": "T|realized_funding_sum_72h|0.1"},
+      {"kind": "pair", "leg_directions": ["high", "low"], "template": "P|quotevol_6h_vs_7d_mean6h|ret_6h_percentile|predicate_or"},
+      {"kind": "unary", "orientation": "high", "q": 0.3, "template": "U|taker_long_short_ratio_last|negate"},
+      {"kind": "threshold", "orientation": "high", "template": "T|distance_to_7d_low|0.9"},
+      {"kind": "pair", "leg_directions": ["low", "high"], "template": "P|ret_7d_percentile|open_interest_change_72h|predicate_and"}
+    ]
+  },
+  "final_holdout": {
+    "start_utc_inclusive": "2025-09-13T00:00:00Z",
+    "end_utc_exclusive": "2026-03-13T00:00:00Z",
+    "duration_months": 6,
+    "open_once": true,
+    "no_second_final_window": true,
+    "window_reason_frozen_before_read": "Six calendar months, matching the approximate duration of the frozen selection and validation partitions, beginning at the already-locked Final Holdout start."
+  },
+  "causal_data_reconstruction": {
+    "provider": "Binance Vision public USD-M Futures archives",
+    "anchor_hours_utc": [0, 6, 12, 18],
+    "current_exchange_info_used": false,
+    "point_in_time_universe_rules_identical_to_neutral_panel_v1": true,
+    "stable_quotes": ["USDT", "USDC", "BUSD"],
+    "exclude_dated_delivery_symbols": true,
+    "minimum_history_hours": 168,
+    "minimum_trailing_7d_bar_completeness": 0.95,
+    "liquidity_rule": "median quote-volume across the 7 completed UTC days preceding the anchor",
+    "minimum_median_daily_quote_volume_usd": 1000000,
+    "maximum_symbols_per_anchor": 300,
+    "ranking": "descending causal trailing-7d median daily quote volume, then symbol ascending for deterministic ties",
+    "cross_sectional_percentiles": "computed only inside each anchor's causal selected universe",
+    "funding_feature_rule": "realized funding observations with calc_time in [anchor-72h, anchor) only",
+    "metrics_rule": "current metrics snapshot strictly before anchor and no older than 10 minutes; 72h OI baseline at-or-before anchor-72h and no older than 10 minutes",
+    "missing_feature_rule": "missing stays missing and cannot pass its required clause",
+    "staged_source_access": "implementation may avoid downloading expensive metrics/path data for rows already eliminated by frozen causal predicates; this optimization may depend only on frozen candidate clauses and causal features, never on future outcomes",
+    "future_outcomes_may_not_be_read_until_candidate_mask_is_frozen_for_that_row": true
+  },
+  "frozen_thresholds": {
+    "source": "recomputed deterministically from the locked pre-Final factor artifact using only the original evolution_train partition and original float32/np.quantile semantics",
+    "may_not_fit_any_threshold_on_final": true,
+    "may_not_use_final_for_clipping_or_medians": true
+  },
+  "outcome_decoder": {
+    "entry": "next 15m bar open at anchor_t",
+    "requires_complete_3h_path": true,
+    "same_bar_tp_sl_rule": "adverse_first",
+    "risk_unit": "1R equals 2.0 times atr14_1h_pct of entry",
+    "round_trip_cost_fraction": 0.002,
+    "funding_interval": "(entry_time, exit_time]",
+    "funding_accounting": "short contribution = +sum(realized funding rate), normalized by stop distance in R",
+    "funding_missing_rule": "required archive coverage missing => trade outcome missing; never zero-fill",
+    "stop_rule": "up 2.0 ATR from entry",
+    "take_profit_rule": "down 2.0 ATR from entry",
+    "maximum_hold_hours": 3
+  },
+  "portfolio_execution": {
+    "candidate_order_within_anchor": "descending median_daily_quotevol_7d then symbol ascending",
+    "maximum_new_entries_per_anchor": 3,
+    "maximum_concurrent_positions": 5,
+    "one_position_per_symbol": true,
+    "position_release_time": "entry anchor plus realized trade duration in 15m bars"
+  },
+  "final_pass_gate": {
+    "minimum_trades": 100,
+    "minimum_effective_anchors": 60,
+    "minimum_expectancy_r": 0.03,
+    "minimum_profit_factor": 1.10,
+    "maximum_drawdown_r": 20.0,
+    "minimum_positive_month_fraction": 0.55,
+    "maximum_symbol_trade_share": 0.20,
+    "noise_gene_count_must_equal": 0,
+    "rule": "PASS only if every frozen validation-gate condition passes on the one Final Holdout evaluation. No additional favorable criterion may replace a failed frozen condition."
+  },
+  "interpretation": {
+    "pass_label": "FINAL_HOLDOUT_PASS_RESEARCH_DEPLOYMENT_CERTIFIED",
+    "fail_label": "FINAL_HOLDOUT_FAIL_NO_DEPLOYMENT_CERTIFICATION",
+    "pass_sets_certified_edge": true,
+    "pass_sets_deployment_certified": true,
+    "deployment_certified_means": "passed this preregistered historical research protocol; it is not a guarantee of future profitability",
+    "failure_forbids_rescue_or_retune": true
+  },
+  "anti_overfit": {
+    "champion_is_frozen": true,
+    "no_search_on_final": true,
+    "no_reranking_on_final": true,
+    "no_gate_change_after_final": true,
+    "no_gene_change_after_final": true,
+    "no_cost_change_after_final": true,
+    "no_universe_change_after_final": true,
+    "no_second_holdout_after_failure": true,
+    "implementation_bug_fixes_may_restore_but_not_relax_this_preregistration": true
+  },
+  "final_holdout_read_at_preregistration": false
+}
