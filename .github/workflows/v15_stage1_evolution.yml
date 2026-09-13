@@ -2,9 +2,6 @@ name: v15-stage1-evolution
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - research/v15-universal-factor-zoo-prereg-v1
 
 permissions:
   actions: read
