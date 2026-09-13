@@ -56,6 +56,11 @@ jobs:
           assert spec["comparison_design"]["same_frozen_genome_list"] is True
           assert spec["frozen_data_spec"]["fake_control_seed"] == 160016
           assert spec["frozen_data_spec"]["fake_control_permutations"] == 100
+          test = spec["frozen_data_spec"]["incremental_test"]
+          assert test["method"] == "paired_block_bootstrap"
+          assert test["replicates"] == 10000
+          assert test["multiplicity"] == "Holm-Bonferroni"
+          assert test["alpha"] == 0.05
           assert spec["anti_overfit"]["no_v15_rescue"] is True
           assert spec["anti_overfit"]["no_v15_final_reopen"] is True
           assert spec["implementation_status"]["deterministic_engine_implemented"] is False
