@@ -1,0 +1,112 @@
+{
+  "version": "pump_habitat_barlevel_v1",
+  "research_only": true,
+  "order_placement": false,
+  "protocol_frozen_before_outcome_matrix": true,
+  "development_start_utc": "2023-09-13T00:00:00Z",
+  "locked_final_holdout_start_utc": "2025-09-13T00:00:00Z",
+  "primitive_event_source": "backtest_results/structure_v3_4/pump_events.csv",
+  "bar_source": {
+    "provider": "Binance official public data archive",
+    "market": "USD-M Futures",
+    "archive_family": "data/futures/um/monthly/klines",
+    "interval": "15m",
+    "base_url": "https://data.binance.vision/data/futures/um/monthly/klines",
+    "raw_bars_are_not_committed_to_repo": true
+  },
+  "event_eligibility": {
+    "minimum_pump_return": 0.15,
+    "require_event_resolution_before_final_holdout": true,
+    "require_full_72h_simulation_window_before_final_holdout": true,
+    "pre_event_history_hours": 48,
+    "entry_search_hours": 24,
+    "maximum_holding_hours": 48
+  },
+  "causality": {
+    "event_t_semantics": "v3.4 detect_pumps stores bars[i].t + 1h, so event_t is the first qualifying 1h bar close time, not its open time",
+    "earliest_entry": "15m bar open at or after event_t",
+    "trigger_entries": "a signal evaluated on a 15m close may only enter on the next 15m bar open",
+    "atr": "ATR14 uses only completed 15m bars strictly before the entry or trigger decision",
+    "same_bar_stop_target_ambiguity": "adverse_first",
+    "management_activation": "BE/partial protection becomes active on the bar after the threshold is first touched",
+    "final_holdout_bars_read": false
+  },
+  "sides": [
+    "SHORT_REVERSAL",
+    "LONG_CONTINUATION"
+  ],
+  "entry_modules": {
+    "NEXT_OPEN": {
+      "rule": "enter at the first 15m bar open at or after event_t"
+    },
+    "CONFIRM_0_5ATR": {
+      "rule": "within 24h, SHORT requires a completed close <= event_price - 0.5*event_ATR14; LONG requires close >= event_price + 0.5*event_ATR14; enter next bar open"
+    },
+    "BOS4": {
+      "rule": "within 24h, SHORT requires a completed close below the lows of the previous 4 completed 15m bars; LONG requires a completed close above the highs of the previous 4 completed bars; enter next bar open"
+    }
+  },
+  "stop_modules": {
+    "ATR1_5": {
+      "rule": "1.5 * ATR14 at entry"
+    },
+    "ATR2_0": {
+      "rule": "2.0 * ATR14 at entry"
+    },
+    "SWING8_ATR0_25": {
+      "rule": "SHORT stop=max high of previous 8 completed 15m bars + 0.25*ATR14; LONG stop=min low - 0.25*ATR14; invalid if stop is not beyond entry in adverse direction"
+    }
+  },
+  "target_rr": [1.5, 2.0, 3.0, 4.0],
+  "management_modules": {
+    "STATIC": {
+      "rule": "hold full size to stop, target, or 48h time exit"
+    },
+    "BE_AFTER_1R": {
+      "rule": "after +1R is first touched without an earlier adverse stop, move full remaining stop to entry starting next 15m bar"
+    },
+    "PART25_1R_BE": {
+      "rule": "after +1R is first touched without an earlier adverse stop, realize 25% at +1R and move the remaining 75% stop to entry starting next 15m bar"
+    }
+  },
+  "friction": {
+    "base_round_trip_rate": 0.001,
+    "stress_round_trip_rates": [0.0015, 0.002],
+    "funding_in_v1": false,
+    "note": "Cost is converted to R using total round-trip notional-rate divided by initial price risk. Funding is intentionally omitted from this construction-only v1 and must be added before deployability claims."
+  },
+  "outcome_matrix": {
+    "expected_templates_per_event": 216,
+    "rows_include": [
+      "event_id",
+      "symbol",
+      "event_t",
+      "pump_return",
+      "side",
+      "entry_module",
+      "stop_module",
+      "target_rr",
+      "management",
+      "entry_t",
+      "exit_t",
+      "entry_price",
+      "initial_stop",
+      "target_price",
+      "gross_r",
+      "net_r_base",
+      "net_r_cost_0_0015",
+      "net_r_cost_0_0020",
+      "outcome",
+      "bars_held"
+    ]
+  },
+  "anti_overfit": [
+    "This version constructs a fixed outcome matrix only; it does not rank, evolve, or select a winning strategy.",
+    "All entry/stop/target/management modules are frozen before the first full outcome matrix is observed.",
+    "Only primitive events and bars whose complete simulation window ends before 2025-09-13 are eligible.",
+    "No legacy candidate net_r values are used to score these action templates.",
+    "Same-bar ambiguity is adverse-first.",
+    "Raw bars come from the official Binance public archive and are not fetched from the region-blocked Futures REST API.",
+    "The pump habitat is specialized and must never be described as a universal market ecology."
+  ]
+}
