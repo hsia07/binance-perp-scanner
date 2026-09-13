@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse, json, random
+import argparse, json\nimport numpy as np, random
 from run_universal_factor_zoo_v15_stage1_v1 import V15Env
 
 def main():
@@ -15,7 +15,12 @@ def main():
         g=env.random_g(rng)
         samples.append({"train":env.fast(g,"train"),"selection":env.portfolio(g,"selection"),"valid":env.portfolio(g,"validation")})
     out={"n":env.n,"columns":len(env.cols),"templates":len(env.unary)+len(env.thresh)+len(env.pair),
-         "valid_rows":int(env.valid.sum()),"part_rows":rows,"sample_metrics":samples}
+         "valid_rows":int(env.valid.sum()),"full_path_rows":int(env.full.sum()),
+         "atr_finite_rows":int(np.isfinite(env.atr).sum()),
+         "part_rows":rows,
+         "path_finite_rows":{k:int(np.isfinite(v).sum()) for k,v in env.path.items()},
+         "funding_finite_rows":{k:int(np.isfinite(v).sum()) for k,v in env.funding.items()},
+         "sample_metrics":samples}
     Path(a.out).write_text(json.dumps(out,indent=2,sort_keys=True))
     print(json.dumps(out,indent=2,sort_keys=True))
 if __name__=="__main__":
