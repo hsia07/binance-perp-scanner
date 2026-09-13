@@ -96,6 +96,7 @@
     "islands": 8,
     "population_per_island": 16,
     "generations": 12,
+    "evaluations_per_world": 1536,
     "elite_fraction_per_island": 0.5,
     "migration_every_generations": 4,
     "migrants_per_island": 1,
@@ -104,6 +105,8 @@
     "crossover_probability": 0.35,
     "phenotype_dedupe": true,
     "clone_cap": 1,
+    "train_hall_of_fame_size": 20,
+    "maximum_frozen_genomes_per_world": 5,
     "selection": "Pareto rank first, fixed scalar tie-break second",
     "pareto_objectives": [
       "maximize lcb_expectancy_r",
