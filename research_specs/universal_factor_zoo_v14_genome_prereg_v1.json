@@ -1,0 +1,64 @@
+{
+  "version": "universal_factor_zoo_v14_genome_prereg_v1",
+  "status": "PREREGISTERED_NOT_EXECUTABLE",
+  "research_only": true,
+  "strategy_performance_evaluated": false,
+  "final_holdout_read": false,
+  "time_splits": {
+    "discovery": ["2023-09-13T00:00:00Z", "2024-09-01T00:00:00Z"],
+    "development_replication": ["2024-09-01T00:00:00Z", "2025-09-01T00:00:00Z"],
+    "locked_final_holdout_start": "2025-09-13T00:00:00Z"
+  },
+  "split_policy": "Breeding and fitness optimization may use Discovery only. Development Replication is a one-way screening segment and may not feed mutations, threshold changes, factor additions, or parent selection. Final Holdout stays unopened until a shortlist is frozen.",
+  "entry_clock": "6h neutral-parent anchors only",
+  "directions": ["LONG", "SHORT"],
+  "factor_families": {
+    "price_momentum_location": ["ret_1h","ret_6h","ret_24h","ret_72h","ret_7d","ret_6h_percentile","ret_24h_percentile","ret_7d_percentile","distance_to_24h_high","distance_to_24h_low","distance_to_7d_high","distance_to_7d_low"],
+    "volatility_range": ["realized_vol_24h","realized_vol_7d","range_24h","range_7d","atr14_1h_pct","rv_24h_percentile"],
+    "liquidity_volume": ["median_daily_quotevol_7d","quotevol_6h_vs_7d_mean6h","liquidity_percentile","volume_impulse_percentile"],
+    "market_regime": ["breadth_24h_positive","breadth_24h_gt3pct","breadth_7d_positive","median_ret_24h","median_ret_7d","dispersion_ret_24h","btc_ret_6h","btc_ret_24h","btc_ret_7d","btc_realized_vol_24h","btc_range_7d"],
+    "funding_basis": ["latest_realized_funding","realized_funding_sum_24h","realized_funding_sum_72h","premium_last_completed","premium_mean_6h","premium_mean_24h","premium_z_7d","mark_minus_index_pct_last_completed","funding_percentile","premium_percentile"],
+    "open_interest_positioning": ["open_interest_change_6h","open_interest_change_24h","open_interest_change_72h","open_interest_value_change_24h","top_trader_account_long_short_ratio_last","top_trader_position_long_short_ratio_last","global_account_long_short_ratio_last","taker_buy_sell_volume_ratio_last","oi_change_24h_percentile"]
+  },
+  "operators": {
+    "cross_sectional_percentile_thresholds": [0.10,0.20,0.30,0.70,0.80,0.90],
+    "allowed_comparators": ["<=",">="],
+    "zero_sign_test_allowed_for_return_like_factors": true,
+    "raw_absolute_threshold_search": false
+  },
+  "genome_constraints": {
+    "max_factor_clauses": 4,
+    "max_clauses_from_same_family": 2,
+    "duplicate_factor_clause_forbidden": true,
+    "availability_masks_as_alpha_genes": false,
+    "derivative_factor_requires_family_available": true,
+    "max_strategy_complexity_score": 6
+  },
+  "discovery_fitness_principles": {
+    "minimum_closed_outcomes": 100,
+    "minimum_active_calendar_months": 9,
+    "complexity_penalty_per_clause_above_2": 0.02,
+    "tiny_sample_bonus": false,
+    "dedupe_by_actual_trade_or_outcome_path": true
+  },
+  "noise_controls": {
+    "deterministic_noise_genes": 8,
+    "noise_seed": 140014,
+    "noise_genes_have_same_threshold_grammar_as_real_factors": true,
+    "promotion_forbidden_if_noise_genes_are_selected_at_comparable_or_higher_rate_than_real_factors": true
+  },
+  "null_world": {
+    "required": true,
+    "minimum_permutations": 100,
+    "shuffle_scope": "within calendar month and 6h anchor bucket where feasible",
+    "purpose": "estimate search-selected fitness that arises from the search process even when factor/outcome relation is destroyed"
+  },
+  "replication_gate_principles": {
+    "same_direction_effect_required": true,
+    "positive_after_cost_stress_required": true,
+    "no_gate_relaxation_after_results": true,
+    "development_replication_cannot_create_new_genes": true
+  },
+  "not_in_this_prereg": ["SL/TP/holding-period genes","bar-level execution assumptions","cost model","outcome labels"],
+  "note": "This file freezes factor-search grammar only. It cannot be executed until factor sidecars and a separately preregistered outcome/execution substrate exist."
+}
