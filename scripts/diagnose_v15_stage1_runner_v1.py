@@ -18,7 +18,7 @@ def main():
     out={"n":env.n,"columns":len(env.cols),"templates":len(env.unary)+len(env.thresh)+len(env.pair),
          "valid_rows":int(env.valid.sum()),"full_path_rows":int(env.full.sum()),
          "atr_finite_rows":int(np.isfinite(env.atr).sum()),
-         "part_rows":rows,
+         "part_rows":rows,"t_min":int(env.t.min()),"t_max":int(env.t.max()),"t_iso":[str(pd.to_datetime(env.t.min(),unit="ms",utc=True)),str(pd.to_datetime(env.t.max(),unit="ms",utc=True))],
          "path_finite_rows":{k:int(np.isfinite(v).sum()) for k,v in env.path.items()},
          "funding_finite_rows":{k:int(np.isfinite(v).sum()) for k,v in env.funding.items()},
          "sample_metrics":samples}
