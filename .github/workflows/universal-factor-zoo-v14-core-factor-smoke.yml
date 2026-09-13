@@ -1,0 +1,32 @@
+name: Universal Factor Zoo v14 Core Factor Smoke
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-core-factor-smoke-v1
+    paths:
+      - 'scripts/universal_factor_zoo_v14_core_factor_smoke.py'
+      - '.github/workflows/universal-factor-zoo-v14-core-factor-smoke.yml'
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout smoke branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-core-factor-smoke-v1
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Build causal core derivative sample factors
+        run: python scripts/universal_factor_zoo_v14_core_factor_smoke.py
+      - name: Upload smoke artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-core-factor-smoke
+          path: backtest_results/universal_factor_zoo_v14_core_factor_smoke/
+          if-no-files-found: error
