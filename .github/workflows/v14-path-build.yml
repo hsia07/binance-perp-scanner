@@ -1,8 +1,8 @@
-name: v14 Path Substrate Build
+name: v14 Path Substrate Build Fix1
 
 on:
   push:
-    branches: [research/v14-path-v1]
+    branches: [research/v14-path-v1-fix1]
     paths:
       - 'scripts/v14_path_build.py'
       - '.github/workflows/v14-path-build.yml'
@@ -40,30 +40,41 @@ jobs:
           s=json.load(open('parent/summary.json'))
           assert s['rows']==806043
           assert s['final_holdout_read'] is False
+          assert s['future_return_labels_read'] is False
+          assert s['strategy_outcomes_read'] is False
           print('parent PASS')
           PY
-      - name: Build price path shard
+      - name: Build corrected price path shard
         env:
           SHARD: ${{ matrix.shard }}
         run: python scripts/v14_path_build.py
-      - name: Validate shard
+      - name: Validate corrected shard
         env:
           SHARD: ${{ matrix.shard }}
         run: |
           python - <<'PY'
-          import gzip,csv,json,os
+          import gzip,csv,json,os,re
           s=os.environ['SHARD']; d='backtest_results/v14_path_substrate_v1'
           x=json.load(open(f'{d}/summary_shard_{s}.json'))
           assert x['rows']>0 and x['final_holdout_read'] is False
-          n=0
+          assert x['implementation_fix_only'] is True
+          assert x['preregistered_barrier_grid']==[0.5,1.0,1.5,2.0,3.0]
+          n=0; bad_incomplete=0
           with gzip.open(f'{d}/path_shard_{s}.csv.gz','rt') as f:
-              for _ in csv.DictReader(f): n+=1
+              rd=csv.DictReader(f)
+              assert not any('4p0atr' in c for c in rd.fieldnames)
+              bars=[c for c in rd.fieldnames if re.match(r'^(up|down)_.*atr_first_bar$',c)]
+              for r in rd:
+                  n+=1
+                  if int(r['full_48h_path_available'])==0 and any((r[c] or '').strip() for c in bars):
+                      bad_incomplete+=1
           assert n==x['rows']
+          assert bad_incomplete==0
           print({'status':'PASS','shard':s,'rows':n,'complete':x['complete_48h_fraction']})
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: v14-path-shard-${{ matrix.shard }}
+          name: v14-path-fix1-shard-${{ matrix.shard }}
           path: backtest_results/v14_path_substrate_v1/
           if-no-files-found: error
 
@@ -73,21 +84,37 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: v14-path-shard-*
+          pattern: v14-path-fix1-shard-*
           path: frozen
           merge-multiple: true
-      - name: Validate frozen substrate
+      - name: Validate corrected frozen substrate
         run: |
           python - <<'PY'
-          import glob,json
+          import csv,gzip,glob,json,re
           ss=[json.load(open(p)) for p in sorted(glob.glob('frozen/summary_shard_*.json'))]
           assert len(ss)==4
           assert sum(x['rows'] for x in ss)==806043
           assert all(x['final_holdout_read'] is False for x in ss)
-          print({'status':'PASS','rows':sum(x['rows'] for x in ss),'complete_rows':sum(x['complete_48h_rows'] for x in ss)})
+          assert all(x['implementation_fix_only'] is True for x in ss)
+          files=sorted(glob.glob('frozen/path_shard_*.csv.gz'))
+          assert len(files)==4
+          rows=0; incomplete=0; unsafe=0
+          for p in files:
+              with gzip.open(p,'rt') as f:
+                  rd=csv.DictReader(f)
+                  assert not any('4p0atr' in c for c in rd.fieldnames)
+                  bars=[c for c in rd.fieldnames if re.match(r'^(up|down)_.*atr_first_bar$',c)]
+                  for r in rd:
+                      rows+=1
+                      if int(r['full_48h_path_available'])==0:
+                          incomplete+=1
+                          if any((r[c] or '').strip() for c in bars): unsafe+=1
+          assert rows==806043
+          assert unsafe==0
+          print({'status':'PASS','rows':rows,'complete_rows':sum(x['complete_48h_rows'] for x in ss),'incomplete_rows':incomplete,'unsafe_incomplete_rows':unsafe})
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: v14-path-substrate-v1
+          name: v14-path-substrate-v1-fix1
           path: frozen/
           if-no-files-found: error
