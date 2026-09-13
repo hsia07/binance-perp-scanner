@@ -1,8 +1,8 @@
-name: Universal Factor Zoo v14 Environment Audit v1
+name: Universal Factor Zoo v14 Environment Audit v2
 
 on:
   push:
-    branches: [research/v14-environment-audit-v1]
+    branches: [research/v14-environment-audit-v2]
     paths:
       - 'research_specs/universal_factor_zoo_v14_environment_audit_v1.json'
       - 'scripts/audit_universal_factor_zoo_v14_environment_v1.py'
@@ -29,26 +29,26 @@ jobs:
           path: factor
           run-id: 34732834772
           github-token: ${{ github.token }}
-      - name: Download frozen path substrate
+      - name: Download corrected frozen path substrate
         uses: actions/download-artifact@v4
         with:
-          name: v14-path-substrate-v1
+          name: v14-path-substrate-v1-fix1
           path: path
-          run-id: 34737154520
+          run-id: 34756702120
           github-token: ${{ github.token }}
-      - name: Download frozen gene registry
+      - name: Download corrected frozen gene registry
         uses: actions/download-artifact@v4
         with:
-          name: universal-factor-zoo-v14-gene-registry-v1
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
           path: genes
-          run-id: 34756065998
+          run-id: 34756780487
           github-token: ${{ github.token }}
-      - name: Run fail-closed environment audit
+      - name: Run fail-closed environment audit v2
         run: python scripts/audit_universal_factor_zoo_v14_environment_v1.py
       - name: Upload audit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: universal-factor-zoo-v14-environment-audit-v1
-          path: backtest_results/universal_factor_zoo_v14_environment_audit_v1/
+          name: universal-factor-zoo-v14-environment-audit-v2
+          path: backtest_results/universal_factor_zoo_v14_environment_audit_v2/
           if-no-files-found: warn
