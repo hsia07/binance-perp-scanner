@@ -148,18 +148,32 @@ class V15Env(base.Env):
 def run(args):
     env=V15Env(args.parent,args.impl,args.root,args.audit)
     mode=args.mode
+    base_seed=150001
     if mode=="smoke":
-        w=env.evolve(0,150001,None,"real",None,True)
-        out={"status":"PASS","mode":"smoke","search_started":True,"worlds":[base.wd(w)],
-             "final_holdout_read":False,"funding_cashflow_in_outcome":True,
-             "factor_columns":len(env.cols),"template_count":len(env.unary)+len(env.thresh)+len(env.pair)}
+        worlds=[env.evolve(0,base_seed,None,"real",None,True)]
+    elif mode=="real":
+        start=args.group*4; stop=min(start+4,8)
+        worlds=[env.evolve(i,base_seed+i,None,"real",None,False) for i in range(start,stop)]
+    elif mode=="random":
+        start=args.group*4; stop=min(start+4,8)
+        worlds=[env.random_world(i,base_seed+50000+i) for i in range(start,stop)]
+    elif mode=="null":
+        start=args.group*10; stop=min(start+10,40); worlds=[]
+        for i in range(start,stop):
+            fam="symbolwise_circular_outcome_shift" if i<20 else "within_month_outcome_permutation"
+            worlds.append(env.evolve(i,base_seed+100000+i,env.nullmap(fam,base_seed+900000+i),"null",fam,False))
     else:
-        raise SystemExit("only smoke is authorized by this runner version")
+        raise SystemExit(mode)
+    out={"status":"PASS","mode":mode,"group":args.group,"search_started":True,
+         "worlds":[base.wd(w) for w in worlds],"final_holdout_read":False,
+         "funding_cashflow_in_outcome":True,"factor_columns":len(env.cols),
+         "template_count":len(env.unary)+len(env.thresh)+len(env.pair)}
     Path(args.out).write_text(json.dumps(out,indent=2,sort_keys=True))
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
-    ap.add_argument("--mode",choices=["smoke"],required=True)
+    ap.add_argument("--mode",choices=["smoke","real","random","null"],required=True)
+    ap.add_argument("--group",type=int,default=0)
     ap.add_argument("--root",required=True); ap.add_argument("--parent",required=True)
     ap.add_argument("--impl",required=True); ap.add_argument("--audit",required=True); ap.add_argument("--out",required=True)
     run(ap.parse_args())
