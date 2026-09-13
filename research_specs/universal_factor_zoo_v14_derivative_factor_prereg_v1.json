@@ -1,0 +1,75 @@
+{
+  "version": "universal_factor_zoo_v14_derivative_factor_prereg_v1",
+  "research_only": true,
+  "status": "DISABLED_PENDING_TIMESTAMP_AUDIT",
+  "no_strategy_outcomes_seen_for_selection": true,
+  "anchor_interval_hours": 6,
+  "availability_rule": "Every raw observation must have an audited as-known timestamp strictly before anchor_t. Currently forming bars and next-funding values are forbidden.",
+  "standard_windows_hours": [6, 24, 72, 168],
+  "cross_sectional_transform": "percentile rank within the point-in-time eligible universe at the same anchor",
+  "missing_data_rule": "missing stays missing; never forward-fill across listing gaps or delisting; no backfill from later observations",
+  "families": {
+    "funding_basis": {
+      "enabled": false,
+      "candidate_sources": ["fundingRate", "premiumIndexKlines", "markPriceKlines", "indexPriceKlines"],
+      "features": [
+        "latest_realized_funding",
+        "realized_funding_sum_24h",
+        "realized_funding_sum_72h",
+        "premium_last_completed",
+        "premium_mean_6h",
+        "premium_mean_24h",
+        "premium_z_7d",
+        "mark_minus_index_pct_last_completed",
+        "funding_percentile",
+        "premium_percentile"
+      ]
+    },
+    "open_interest_positioning": {
+      "enabled": false,
+      "candidate_sources": ["metrics"],
+      "features": [
+        "open_interest_change_6h",
+        "open_interest_change_24h",
+        "open_interest_change_72h",
+        "open_interest_value_change_24h",
+        "top_trader_long_short_ratio_last",
+        "global_long_short_ratio_last",
+        "taker_long_short_ratio_last",
+        "oi_change_24h_percentile"
+      ]
+    },
+    "aggressive_flow": {
+      "enabled": false,
+      "candidate_sources": ["aggTrades", "trades"],
+      "features": [
+        "taker_buy_quote_share_6h",
+        "taker_buy_quote_share_24h",
+        "signed_quote_flow_6h",
+        "signed_quote_flow_24h",
+        "trade_count_impulse_6h_vs_7d",
+        "aggressive_flow_percentile"
+      ]
+    },
+    "spread_depth": {
+      "enabled": false,
+      "candidate_sources": ["bookTicker", "bookDepth"],
+      "features": [
+        "median_spread_bps_1h",
+        "median_spread_bps_6h",
+        "depth_imbalance_last",
+        "depth_imbalance_mean_1h",
+        "depth_imbalance_mean_6h",
+        "spread_percentile",
+        "depth_imbalance_percentile"
+      ]
+    }
+  },
+  "anti_overfit": [
+    "Factor names and trailing windows are frozen before any strategy performance is evaluated with these families.",
+    "A source family may enter the factor zoo only after the timestamp audit confirms a causal cutoff rule.",
+    "No threshold, sign, or direction is selected from factor-vs-return plots at this stage.",
+    "Noise genes and null-world tests remain mandatory in later evolution.",
+    "Final Holdout remains unopened by this data-engineering stage."
+  ]
+}
