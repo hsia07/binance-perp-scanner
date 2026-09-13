@@ -1,0 +1,84 @@
+name: v15-stage1-aggregate
+
+on:
+  push:
+    branches:
+      - research/v15-universal-factor-zoo-prereg-v1
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download real 0
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-stage1-real-0
+          path: parts/real0
+          run-id: 34784690691
+          github-token: ${{ github.token }}
+      - name: Download real 1
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-stage1-real-1
+          path: parts/real1
+          run-id: 34784690691
+          github-token: ${{ github.token }}
+      - name: Download random 0
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-stage1-random-0
+          path: parts/random0
+          run-id: 34784690691
+          github-token: ${{ github.token }}
+      - name: Download random 1
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-stage1-random-1
+          path: parts/random1
+          run-id: 34784690691
+          github-token: ${{ github.token }}
+      - name: Download null 0
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-stage1-null-0
+          path: parts/null0
+          run-id: 34784690691
+          github-token: ${{ github.token }}
+      - name: Download null 1
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-stage1-null-1
+          path: parts/null1
+          run-id: 34784690691
+          github-token: ${{ github.token }}
+      - name: Download null 2
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-stage1-null-2
+          path: parts/null2
+          run-id: 34784690691
+          github-token: ${{ github.token }}
+      - name: Download null 3
+        uses: actions/download-artifact@v4
+        with:
+          name: v15-stage1-null-3
+          path: parts/null3
+          run-id: 34784690691
+          github-token: ${{ github.token }}
+      - name: Aggregate
+        run: python scripts/aggregate_v15_stage1_v1.py --parts parts --out v15_stage1_aggregate.json
+      - name: Upload aggregate
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-stage1-aggregate-v1
+          path: v15_stage1_aggregate.json
+          if-no-files-found: error
