@@ -7,7 +7,9 @@ on:
     paths:
       - research_specs/universal_factor_zoo_v14_funding_aware_final_holdout_v1.json
       - scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1.py
+      - scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1_fix1.py
       - scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1.py
+      - scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1_fix1.py
       - .github/workflows/universal-factor-zoo-v14-funding-aware-final-holdout-v1.yml
   workflow_dispatch:
 
@@ -28,12 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 20
+          fetch-depth: 30
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
       - name: Compile Final Holdout code
-        run: python -m py_compile scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1.py scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1.py
+        run: python -m py_compile scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1.py scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1_fix1.py scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1.py scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1_fix1.py
       - name: Verify preregistration predates any Final-capable code
         run: |
           git merge-base --is-ancestor 56078ce3b1bc9771fa2486c2fdd269016e19a111 HEAD
@@ -96,8 +98,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - name: Open Final once and reconstruct causal point-in-time neutral panel
-        run: python scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1.py
+      - name: Continue the same preregistered Final opening with URL encoding fix
+        run: python scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1_fix1.py
       - name: Validate final neutral substrate contract
         run: |
           python - <<'PY'
@@ -157,7 +159,7 @@ jobs:
           run-id: 34766400267
           github-token: ${{ github.token }}
       - name: Evaluate only the frozen null-certified candidate on Final
-        run: python scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1.py
+        run: python scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1_fix1.py
       - name: Validate one-shot Final output contract
         run: |
           python - <<'PY'
