@@ -1,0 +1,49 @@
+{
+  "name": "universal_factor_zoo_v14_gene_registry_v1",
+  "status": "PREREGISTERED_BEFORE_BUILD",
+  "purpose": "Create an outcome-blind gene registry from the frozen causal OI-positioning factor panel for later evolutionary search.",
+  "parents": {
+    "factor_artifact_id": 10310887804,
+    "factor_artifact_digest": "sha256:3e9e8f85dc520bafe4fec7cd5b8dd9eb1473928733eff9df8918f7017bd46eef",
+    "factor_rows_expected": 806043,
+    "path_artifact_id": 10312374007,
+    "path_artifact_digest": "sha256:3a9b574aea7ff0d6e0de4fc6735f936fb85e0cacae70dda0e49979d277a67ca7"
+  },
+  "hard_exclusions": [
+    "anchor_t",
+    "symbol",
+    "trailing_7d_bar_count",
+    "eligible_universe_n",
+    "selected_universe_n",
+    "funding_basis_available",
+    "open_interest_positioning_available"
+  ],
+  "forbidden_sources": ["future_return", "outcome", "label", "path_", "mfe", "mae", "first_hit", "final_holdout"],
+  "quality_rules": {
+    "minimum_finite_coverage": 0.95,
+    "require_nonconstant": true,
+    "missing_values_stay_missing": true,
+    "availability_masks_are_not_alpha_genes": true
+  },
+  "transform_grammar": {
+    "primitive": ["identity", "negate"],
+    "unary": ["signed_log1p", "abs", "clip_train_q01_q99"],
+    "time_series": ["delta_1_anchor", "delta_4_anchor", "rolling_z_28_anchors", "rolling_z_112_anchors"],
+    "cross_section": ["rank_same_anchor"],
+    "thresholds": {
+      "space": "training_only_quantiles",
+      "quantiles": [0.1, 0.2, 0.3, 0.5, 0.7, 0.8, 0.9]
+    },
+    "pairwise": ["rank_difference", "predicate_and", "predicate_or"]
+  },
+  "anti_overfit": {
+    "thresholds_must_be_fit_inside_training_partition": true,
+    "validation_and_final_cannot_define_gene_parameters": true,
+    "path_substrate_may_score_genomes_but_may_not_supply_gene_inputs": true,
+    "implementation_fixes_may_not_relax_preregistered_rules": true
+  },
+  "final_holdout_read": false,
+  "strategy_selection": false,
+  "future_labels_read": false,
+  "outcomes_read": false
+}
