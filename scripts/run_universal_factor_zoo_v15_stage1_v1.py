@@ -25,7 +25,13 @@ class V15Env(base.Env):
         self.root=Path(root)
         self.spec=copy.deepcopy(parent)
         self.spec.setdefault("locked_inputs", {})["rows_expected"]=int(audit["rows"])
-        self.spec["time_partitions_utc"]["final_holdout_start"]=parent["time_partitions_utc"]["disclosed_gap_end"]
+        w=parent["windows"]["development"]
+        self.spec["time_partitions_utc"]={
+            "evolution_train":[w["train"]["start"],w["train"]["end"]],
+            "frozen_selection":[w["selection"]["start"],w["selection"]["end"]],
+            "frozen_validation":[w["validation"]["start"],w["validation"]["end"]],
+            "final_holdout_start":parent["windows"]["final_holdout"]["start"]
+        }
         g=impl["genome"]
         self.spec["genome"]={
             "side":g["side"], "minimum_clauses":min(g["clauses"]), "maximum_clauses":max(g["clauses"]),
@@ -40,7 +46,7 @@ class V15Env(base.Env):
             "threshold_templates":{"quantiles":g["threshold_quantiles"]},
             "synthetic_noise_controls":{"count":g["synthetic_noise_count"],"clause_sampling_probability":g["noise_clause_probability"]}
         }
-        self.spec["outcome_decoder"]={"fitness_cost_scenario":impl["outcome"]["round_trip_cost"],"funding_cashflow_in_outcome":True}
+        self.spec["outcome_decoder"]={"fitness_cost_scenario":parent["cost_and_outcome"]["round_trip_cost"][0],"funding_cashflow_in_outcome":True}
         self.spec["search_execution"]={
             "maximum_new_entries_per_anchor":impl["portfolio"]["maximum_new_entries_per_anchor"],
             "maximum_concurrent_positions_for_frozen_validation":impl["portfolio"]["maximum_concurrent_positions"],
@@ -60,7 +66,14 @@ class V15Env(base.Env):
             "positive_month_fraction_weight":0.25,"drawdown_penalty_per_r":0.02,
             "complexity_penalty_per_clause":0.03,"symbol_concentration_penalty":0.25,
             "lcb_z":1.0,"prior_effective_anchors":30}
-        self.spec["frozen_candidate_gates"]={"selection":parent["gates"]["selection"],"validation":parent["gates"]["validation"]}
+        def gate_map(x, validation=False):
+            z={"minimum_trades":x["n_min"],"minimum_effective_anchors":x["effective_anchors_min"],
+               "minimum_expectancy_r":x["expectancy_r_min"],"minimum_profit_factor":x["profit_factor_min"],
+               "maximum_drawdown_r":x["max_drawdown_r"],"minimum_positive_month_fraction":x["positive_month_fraction_min"]}
+            if validation: z["maximum_symbol_trade_share"]=x["max_symbol_trade_share"]; z["noise_gene_count_must_equal"]=x["noise_gene_count"]
+            return z
+        self.spec["frozen_candidate_gates"]={"selection":gate_map(parent["gates"]["selection"]),
+            "validation":gate_map(parent["gates"]["validation"],True)}
         self._load(); self._templates(); self._groups()
         self.num={}; self.scalars={}; self.masks={}; self.outcomes={}
 
