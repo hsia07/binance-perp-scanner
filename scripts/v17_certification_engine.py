@@ -258,11 +258,13 @@ class SearchEngine:
                            "island": island, "generation": generation,
                            "evaluations": evaluations, "budget": budget,
                            "champion_id": champion[0]["id"],
-                           "champion_genome_hash": digest(champion[0]["genome"])})
+                           "champion_genome_hash": digest(champion[0]["genome"]),
+                           "fitness_snapshot": dict(champion[1])})
                 self.emit({"event": "champion_update", "world_id": request.world_id,
                            "island": island, "generation": generation,
                            "organism_id": champion[0]["id"],
-                           "genome_hash": digest(champion[0]["genome"])})
+                           "genome_hash": digest(champion[0]["genome"]),
+                           "fitness_snapshot": dict(champion[1])})
             if generation + 1 == generations:
                 break
             next_populations = []

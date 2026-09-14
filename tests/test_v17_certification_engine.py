@@ -87,6 +87,10 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(events[-1]["event"], "world_end")
         self.assertTrue(any(x["event"] == "migration" for x in events))
         self.assertTrue(any(x["event"] == "death" for x in events))
+        summaries = [x for x in events if x["event"] == "generation_summary"]
+        self.assertTrue(summaries)
+        self.assertEqual(summaries[0]["fitness_snapshot"]["n"], 200)
+        self.assertIn("effective_anchor_count", summaries[0]["fitness_snapshot"])
 
     def test_new_world_restarts_population(self):
         spec = tiny_spec(); env = FakeEnv()

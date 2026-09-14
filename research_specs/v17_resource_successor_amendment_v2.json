@@ -4,7 +4,8 @@
     "Memory-map the verified 1.54 GiB matrix read-only so workers share file-backed pages instead of retaining or recomputing private vectors.",
     "Bound clause-mask cache to 128 and outcome cache to 24 entries.",
     "Restore concurrency to eight workers with 30-second initial loading stagger after memory regression verification.",
-    "Keep the shared cross-run generation ledger and reviewed-successor registration."
+    "Keep the shared cross-run generation ledger and reviewed-successor registration.",
+    "Emit the already-computed Train champion fitness snapshot and render Score, trades, independent anchors, expectancy, PF, and drawdown in the localhost observer; telemetry remains a write-only side channel."
   ],
   "incident": {
     "completed_results": 4,

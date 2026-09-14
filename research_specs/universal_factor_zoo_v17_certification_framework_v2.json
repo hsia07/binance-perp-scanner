@@ -214,7 +214,7 @@
     "artifacts": [
       {
         "path": "scripts/v17_certification_engine.py",
-        "sha256": "cac34fa3b838a9f496ddf0033e745880f36662fa82cff82fcf743d0fdf9e6cd1"
+        "sha256": "7b66c3d7994f34e6d5b1c4d78303cbe83c804f14a2bc9386f602dfcb034b0cca"
       },
       {
         "path": "scripts/run_v17_certification_world.py",
@@ -234,7 +234,7 @@
       },
       {
         "path": "tests/test_v17_certification_engine.py",
-        "sha256": "889c9345391e6f7336ad95046279d26746d19b745dea10b5927c6c8f133de9fb"
+        "sha256": "b012318553c5dccc533d811449815c9f99ea99ceccae7cab0f464f857c3f44c3"
       },
       {
         "path": "scripts/build_v17_vector_cache.py",
@@ -270,7 +270,7 @@
     "artifacts": [
       {
         "path": "scripts/v17_certification_engine.py",
-        "sha256": "cac34fa3b838a9f496ddf0033e745880f36662fa82cff82fcf743d0fdf9e6cd1"
+        "sha256": "7b66c3d7994f34e6d5b1c4d78303cbe83c804f14a2bc9386f602dfcb034b0cca"
       }
     ]
   },
@@ -286,7 +286,7 @@
     "artifacts": [
       {
         "path": "scripts/v17_certification_engine.py",
-        "sha256": "cac34fa3b838a9f496ddf0033e745880f36662fa82cff82fcf743d0fdf9e6cd1"
+        "sha256": "7b66c3d7994f34e6d5b1c4d78303cbe83c804f14a2bc9386f602dfcb034b0cca"
       },
       {
         "path": "scripts/run_v17_certification_world.py",
@@ -314,7 +314,7 @@
       },
       {
         "path": "research_specs/v17_resource_successor_amendment_v2.json",
-        "sha256": "cfe246af5d7a68a310d169e4c2fa34e056ba50b63682e6fee1dd34598826dffa"
+        "sha256": "766df766cd85a7c9ece20a0d65485bd4b5b97bf5a9ff9275f008afa7707ab955"
       }
     ]
   },
@@ -322,7 +322,7 @@
     "artifacts": [
       {
         "path": "scripts/v17_certification_engine.py",
-        "sha256": "cac34fa3b838a9f496ddf0033e745880f36662fa82cff82fcf743d0fdf9e6cd1"
+        "sha256": "7b66c3d7994f34e6d5b1c4d78303cbe83c804f14a2bc9386f602dfcb034b0cca"
       },
       {
         "path": "scripts/v17_live_observer.py",
@@ -330,11 +330,11 @@
       },
       {
         "path": "observer/v17_live.html",
-        "sha256": "c66d7feb5d16bb110ab89fc0af9a36b59a39083b2157319f9f66f1ee47710973"
+        "sha256": "8dcef4dcad2bf6dc6e715f96907ba995670dcb594de3a8f89d6b31903c04e7ad"
       },
       {
         "path": "tests/test_v17_certification_engine.py",
-        "sha256": "889c9345391e6f7336ad95046279d26746d19b745dea10b5927c6c8f133de9fb"
+        "sha256": "b012318553c5dccc533d811449815c9f99ea99ceccae7cab0f464f857c3f44c3"
       }
     ]
   },
