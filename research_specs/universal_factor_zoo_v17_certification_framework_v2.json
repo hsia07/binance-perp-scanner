@@ -2,12 +2,22 @@
   "spec_id": "universal-factor-zoo-v17-certification-framework-v2",
   "status": "PREREGISTERED_BEFORE_SEARCH",
   "purpose": "Independent certification framework: test whether a full search engine can separate real data from null and no-edge worlds without optional stopping or restart drift.",
-  "parent_generations": ["v14", "v15", "v16"],
+  "parent_generations": [
+    "v14",
+    "v15",
+    "v16"
+  ],
   "parent_history_is_adaptive_evidence": true,
   "final_holdout_read": false,
   "v14_final_reuse": false,
-  "development_window_utc": ["2023-09-13T00:00:00Z", "2025-09-01T00:00:00Z"],
-  "new_final_holdout_utc": ["2026-09-14T00:00:00Z", "2027-03-14T00:00:00Z"],
+  "development_window_utc": [
+    "2023-09-13T00:00:00Z",
+    "2025-09-01T00:00:00Z"
+  ],
+  "new_final_holdout_utc": [
+    "2026-09-14T00:00:00Z",
+    "2027-03-14T00:00:00Z"
+  ],
   "input_policy": {
     "required_manifest": "v15_real_input_audit_v1",
     "future_columns": "forbidden",
@@ -23,7 +33,11 @@
     "islands": 12,
     "population_per_island": 20,
     "generations": 16,
-    "mutation_edits": [1, 2, 3],
+    "mutation_edits": [
+      1,
+      2,
+      3
+    ],
     "crossover_probability": 0.35,
     "clone_cap": 1,
     "random_baseline_equal_compute": true,
@@ -33,11 +47,27 @@
     "no_midrun_peeking": true
   },
   "worlds": {
-    "real": {"count": 12, "transform": "identity"},
-    "random_baseline": {"count": 12, "transform": "none", "search": "pure_random_equal_budget"},
-    "null_symbolwise_circular": {"count": 500, "transform": "symbolwise_circular_outcome_shift"},
-    "null_within_month": {"count": 500, "transform": "within_month_outcome_permutation"},
-    "no_edge_fake": {"count": 100, "transform": "iid_return_shock_preserving_row_availability"}
+    "real": {
+      "count": 12,
+      "transform": "identity"
+    },
+    "random_baseline": {
+      "count": 12,
+      "transform": "none",
+      "search": "pure_random_equal_budget"
+    },
+    "null_symbolwise_circular": {
+      "count": 500,
+      "transform": "symbolwise_circular_outcome_shift"
+    },
+    "null_within_month": {
+      "count": 500,
+      "transform": "within_month_outcome_permutation"
+    },
+    "no_edge_fake": {
+      "count": 100,
+      "transform": "iid_return_shock_preserving_row_availability"
+    }
   },
   "null_statistics": {
     "empirical_p": "(1 + count(null_best_score >= observed_best_score)) / (1 + worlds_in_family)",
@@ -47,15 +77,51 @@
     "fixed_world_counts": true
   },
   "candidate_gates": {
-    "validation": {"minimum_trades": 100, "minimum_effective_anchors": 60, "minimum_expectancy_r": 0.03, "minimum_profit_factor": 1.10, "maximum_drawdown_r": 20.0, "minimum_positive_month_fraction": 0.55, "maximum_symbol_trade_share": 0.20, "noise_gene_count": 0},
-    "null_certification": {"must_pass_both_families": true, "maximum_binding_p": 0.02, "minimum_fake_world_false_king_rate": 0.05},
-    "deployment": {"requires_new_final_pass": true, "requires_blinded_mechanism_review": true}
+    "validation": {
+      "minimum_trades": 100,
+      "minimum_effective_anchors": 60,
+      "minimum_expectancy_r": 0.03,
+      "minimum_profit_factor": 1.1,
+      "maximum_drawdown_r": 20.0,
+      "minimum_positive_month_fraction": 0.55,
+      "maximum_symbol_trade_share": 0.2,
+      "noise_gene_count": 0
+    },
+    "null_certification": {
+      "must_pass_both_families": true,
+      "maximum_binding_p": 0.02,
+      "maximum_fake_world_false_king_rate": 0.05
+    },
+    "deployment": {
+      "requires_new_final_pass": true,
+      "requires_blinded_mechanism_review": true
+    }
   },
   "mechanism_review": {
     "blinded": true,
-    "reviewer_may_see": ["genome", "factor_definitions", "causal_timestamps", "side", "stop", "take_profit", "hold"],
-    "reviewer_may_not_see": ["expectancy", "profit_factor", "rank", "null_p", "world_label", "final_result"],
-    "required_outputs": ["mechanism_statement", "mechanism_falsification_test", "plausibility", "reviewer_hash"]
+    "reviewer_may_see": [
+      "genome",
+      "factor_definitions",
+      "causal_timestamps",
+      "side",
+      "stop",
+      "take_profit",
+      "hold"
+    ],
+    "reviewer_may_not_see": [
+      "expectancy",
+      "profit_factor",
+      "rank",
+      "null_p",
+      "world_label",
+      "final_result"
+    ],
+    "required_outputs": [
+      "mechanism_statement",
+      "mechanism_falsification_test",
+      "plausibility",
+      "reviewer_hash"
+    ]
   },
   "governance": {
     "generation_ledger_required": true,
@@ -71,6 +137,36 @@
     "fake_world_sanity_required": true,
     "new_final_holdout_required": true,
     "final_holdout_read_during_development": false
+  },
+  "telemetry": {
+    "enabled": true,
+    "side_channel_only": true,
+    "must_not_change_rng_or_selection": true,
+    "events": [
+      "world_start",
+      "generation_summary",
+      "organism_birth",
+      "mutation",
+      "crossover",
+      "migration",
+      "death",
+      "champion_update",
+      "world_end"
+    ],
+    "fields": [
+      "world_id",
+      "island_id",
+      "generation",
+      "organism_id",
+      "parent_ids",
+      "operation",
+      "genome_hash",
+      "fitness_snapshot",
+      "death_reason",
+      "trade_simulation_summary"
+    ],
+    "sampling": "all_real_worlds_and_all_null_worlds",
+    "dashboard_is_non_certifying": true
   }
 }
 
