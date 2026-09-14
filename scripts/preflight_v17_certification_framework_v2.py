@@ -15,6 +15,7 @@ def main():
     assert d['worlds']['no_edge_fake']['count']==100
     assert d['null_statistics']['binding_family']=='maximum_family_p'
     assert d['candidate_gates']['null_certification']['maximum_binding_p']==0.02
+    assert d['candidate_gates']['null_certification']['maximum_fake_world_false_king_rate']==0.05
     assert d['governance']['automatic_restart'] is False
     result={'status':'PASS','spec_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'final_holdout_read':False,'full_null_rescore_only':False,'fixed_null_worlds':1000,'fake_worlds':100,'equal_compute':True,'restart_requires_review':True}
     pathlib.Path(a.out).write_text(json.dumps(result,indent=2,sort_keys=True)+'\n'); print(json.dumps(result,indent=2,sort_keys=True))
