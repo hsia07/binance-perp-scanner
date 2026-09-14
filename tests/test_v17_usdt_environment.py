@@ -23,3 +23,15 @@ def test_locked_data_contains_only_usdt_after_adapter_load():
     expected = symbols.symbol.str.endswith("USDT")
     assert int(expected.sum()) == 752_993
     assert int((~expected).sum()) == 53_050
+
+    env = V17USDTEnv(
+        "research_specs/universal_factor_zoo_v15_prereg_v1.json",
+        "research_specs/universal_factor_zoo_v15_engine_implementation_v1.json",
+        root,
+        "research_specs/v15_input_lock_v1/environment_audit_summary.json",
+        "research_specs/v17_v15_adapter_authorized_v1.json",
+        "research_specs/v17_input_manifest_v1.json",
+    )
+    assert env.integrity["input_rows"] == 752_993
+    assert not hasattr(env, "d")
+    assert not hasattr(env, "syms")

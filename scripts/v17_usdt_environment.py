@@ -48,13 +48,15 @@ class V17USDTEnv(V15Env):
                 require((timestamp_ms(f[name]) <= f.anchor_t.to_numpy(np.int64)).all(), "future feature timestamp")
         reg = pd.read_csv(self.root / "gene_registry.csv")
         self.cols = registry_columns(reg, f, self.repair["expected_gene_count"])
-        self.d = f
         self.n = len(f)
         self.t = f.anchor_t.to_numpy(np.int64)
-        self.syms = f.symbol.to_numpy()
-        names = sorted(set(self.syms)); sm = {s: i for i, s in enumerate(names)}
+        # Keep only compact search arrays after validation.  Retaining the full
+        # float64 dataframe (and a second object-string symbol array) costs
+        # several GB of committed memory in every persistent worker.
+        symbols = f.symbol.to_numpy()
+        names = sorted(set(symbols)); sm = {s: i for i, s in enumerate(names)}
         self.symnames = names
-        self.sym = np.fromiter((sm[s] for s in self.syms), dtype=np.int32, count=self.n)
+        self.sym = np.fromiter((sm[s] for s in symbols), dtype=np.int32, count=self.n)
         self.raw = {x: pd.to_numeric(f[x], errors="raise").to_numpy(np.float32) for x in self.cols}
         tp = self.spec["time_partitions_utc"]
         windows = {k: tp[key] for k, key in (("train", "evolution_train"),

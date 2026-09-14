@@ -28,12 +28,12 @@ def file_sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def initialize(data_root, spec_path, result_dir, event_dir):
+def initialize(data_root, spec_path, result_dir, event_dir, stagger_seconds):
     global ENV, SPEC, RESULT_DIR, EVENT_DIR
     # Stagger large dataframe loads.  Deterministic per-worker offset; no RNG.
     identity = current_process()._identity
     if identity:
-        time.sleep((identity[-1] - 1) * 8)
+        time.sleep((identity[-1] - 1) * stagger_seconds)
     SPEC = json.loads(Path(spec_path).read_text())
     RESULT_DIR, EVENT_DIR = Path(result_dir), Path(event_dir)
     ENV = V17USDTEnv(
@@ -61,16 +61,23 @@ def main():
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--run-root", type=Path, required=True)
-    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--predecessor")
+    parser.add_argument("--review-artifact", type=Path)
     parser.add_argument("--spec", type=Path, default=Path("research_specs/universal_factor_zoo_v17_certification_framework_v2.json"))
     args = parser.parse_args()
-    if args.workers < 1 or args.workers > 32: raise SystemExit("workers must be 1..32")
+    spec = json.loads(args.spec.read_text())
+    maximum_workers = int(spec["execution"]["maximum_workers"])
+    if args.workers < 1 or args.workers > maximum_workers:
+        raise SystemExit(f"workers must be 1..{maximum_workers}")
+    if bool(args.predecessor) != bool(args.review_artifact):
+        raise SystemExit("--predecessor and --review-artifact must be supplied together")
     run_dir = args.run_root / args.run_id
     # Existing directories are never treated as resumable evidence.
     run_dir.mkdir(parents=True, exist_ok=False)
     results, events = run_dir / "results", run_dir / "events"
     results.mkdir(); events.mkdir()
-    spec = json.loads(args.spec.read_text()); plan = make_world_plan(spec)
+    plan = make_world_plan(spec)
     readiness = audit(spec)
     if not readiness["search_authorized"]:
         raise SystemExit("BLOCKED: v17 execution locks did not verify")
@@ -80,14 +87,21 @@ def main():
                 "world_plan_hash": digest([asdict(x) for x in plan]),
                 "worlds": [asdict(x) for x in plan], "final_holdout_read": False}
     atomic_json(run_dir / "locked_run_manifest.json", manifest)
-    ledger = Ledger(run_dir / "ledger.sqlite")
-    ledger.register(args.run_id, spec_hash)
+    # One protected ledger per run root makes STOPPED visible across separate
+    # run directories.  A successor must explicitly name its predecessor and
+    # an exact reviewed artifact.
+    ledger = Ledger(args.run_root / "generation_ledger.sqlite")
+    if args.predecessor:
+        ledger.register_successor(args.run_id, spec_hash, args.predecessor, args.review_artifact)
+    else:
+        ledger.register(args.run_id, spec_hash)
     ledger.transition(args.run_id, spec_hash, "REGISTERED", "RUNNING")
     completed = []
     try:
         with concurrent.futures.ProcessPoolExecutor(
                 max_workers=args.workers, initializer=initialize,
-                initargs=(str(args.data_root), str(args.spec), str(results), str(events))) as pool:
+                initargs=(str(args.data_root), str(args.spec), str(results), str(events),
+                          int(spec["execution"]["worker_initialization_stagger_seconds"]))) as pool:
             futures = {pool.submit(execute_world, asdict(request)): request.world_id for request in plan}
             for future in concurrent.futures.as_completed(futures):
                 completed.append(future.result())

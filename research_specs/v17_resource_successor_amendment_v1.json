@@ -1,0 +1,60 @@
+{
+  "changes": [
+    "Drop unused full factor dataframe and duplicate object-string symbol array after compact arrays are built.",
+    "Reduce maximum workers from 12 to 6.",
+    "Increase deterministic initialization stagger from 8 to 30 seconds.",
+    "Use one generation ledger at the run root and require explicit predecessor plus review artifact for a successor."
+  ],
+  "incident": {
+    "completed_results": 9,
+    "completed_world_ids": [
+      "random:0000",
+      "real:0000",
+      "real:0001",
+      "real:0002",
+      "real:0003",
+      "real:0004",
+      "real:0005",
+      "real:0006",
+      "real:0007"
+    ],
+    "null_world_results_observed": 0,
+    "predecessor_manifest_sha256": "c2f2dd5f1a950725649ec84a6be56d142faedff352a974f0ef585cdb802cbb0d",
+    "predecessor_result_bundle_sha256": "19722117566f1d4494de655c05321d8f6cbc10128e3242b934b9c50aa82bfab5",
+    "predecessor_stderr_sha256": "c189041a7ada910a492e41261ddd420c1b10108a4dad794ca729b33b9f0b4f3c",
+    "reason": "Twelve persistent workers exhausted system commit after each retained an unnecessary full pandas factor dataframe and duplicate object-string symbol array.",
+    "stop_type": "operator_resource_safety_stop_via_worker_termination"
+  },
+  "new_evidence_boundary": "Successor reruns all 1124 worlds from the beginning into a new directory. None of the nine predecessor Real results are imported, resumed, or included in certification.",
+  "predecessor": "codex-v17-20260914-b",
+  "predecessor_terminal_state": "STOPPED",
+  "resource_evidence": {
+    "after_fix_single_worker_commit_gib": 1.085,
+    "after_fix_single_worker_working_set_gib": 0.354,
+    "before_stop_free_physical_kib": 17276,
+    "before_stop_free_virtual_kib": 955024,
+    "eight_worker_free_physical_gib_after_all_loaded": 12.32,
+    "eight_worker_free_virtual_gib_after_all_loaded": 2.32,
+    "eight_worker_load_stress_completed": true,
+    "selected_successor_workers": 6,
+    "worker_commit_gib_before_fix_range": [
+      3.18,
+      4.69
+    ]
+  },
+  "schema_version": "v17-resource-successor-amendment-v1",
+  "status": "PREREGISTERED_SUCCESSOR_AWAITING_HUMAN_REVIEW",
+  "successor_run_id": "codex-v17-20260914-c",
+  "unchanged": [
+    "input rows and hashes",
+    "USDT universe",
+    "world plan and fixed world counts",
+    "all seeds",
+    "3840 evaluations per world",
+    "genome and operators",
+    "fitness and gates",
+    "partitions",
+    "empirical null statistics and false-king calculation",
+    "Final remains unread"
+  ]
+}
