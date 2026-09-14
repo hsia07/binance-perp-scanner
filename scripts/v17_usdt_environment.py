@@ -8,6 +8,10 @@ modify the v15 source or open Final.
 """
 from __future__ import annotations
 
+import hashlib
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -21,11 +25,76 @@ def usdt_only(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 class V17USDTEnv(V15Env):
+    VECTOR_CACHE_LIMIT = 64
+    MASK_CACHE_LIMIT = 128
+    OUTCOME_CACHE_LIMIT = 24
+
+    def __init__(self, *args, **kwargs):
+        data_root = Path(args[2] if len(args) > 2 else kwargs["root"])
+        self._vector_cache_dir = data_root / ".v17_vector_cache_v1"
+        self._vector_matrix = None
+        self._vector_index = {}
+        super().__init__(*args, **kwargs)
+        manifest_path = self._vector_cache_dir / "manifest.json"
+        if manifest_path.exists():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            templates = list(self.unary) + [
+                f"N|{i}" for i in range(int(self.spec["template_semantics"]
+                                            ["synthetic_noise_controls"]["count"]))]
+            require(manifest.get("schema") == 1, "invalid vector cache schema")
+            require(manifest.get("rows") == self.n, "vector cache row mismatch")
+            require(manifest.get("templates") == templates, "vector cache template mismatch")
+            matrix_path = self._vector_cache_dir / manifest["matrix_file"]
+            require(matrix_path.is_file(), "vector cache matrix missing")
+            matrix = np.load(matrix_path, mmap_mode="r")
+            require(matrix.dtype == np.float32 and matrix.shape == (len(templates), self.n),
+                    "vector cache matrix shape or dtype mismatch")
+            self._vector_matrix = matrix
+            self._vector_index = {name: index for index, name in enumerate(templates)}
+            self.num.clear()
+
+    def vec(self, template_id):
+        if template_id in self._vector_index:
+            return self._vector_matrix[self._vector_index[template_id]]
+        # The inherited v15 cache is unbounded (up to hundreds of 752,993-row
+        # vectors).  LRU eviction changes recomputation only, never values.
+        if template_id in self.num:
+            value = self.num.pop(template_id)
+            self.num[template_id] = value
+            return value
+        value = super().vec(template_id)
+        while len(self.num) > self.VECTOR_CACHE_LIMIT:
+            self.num.popitem(last=False)
+        return value
+
+    def vector_cache_identity(self):
+        manifest_path = self._vector_cache_dir / "manifest.json"
+        if not manifest_path.exists():
+            return None
+        raw = manifest_path.read_bytes()
+        return hashlib.sha256(raw).hexdigest()
+
+    def cmask(self, clause):
+        value = super().cmask(clause)
+        while len(self.masks) > self.MASK_CACHE_LIMIT:
+            self.masks.popitem(last=False)
+        return value
+
     def outcome(self, genome, cost=None):
         # Zero/NaN ATR rows are rejected by the inherited validity mask.  Keep
         # their intermediate divisions from flooding long-run stderr.
         with np.errstate(divide="ignore", invalid="ignore"):
-            return super().outcome(genome, cost)
+            value = super().outcome(genome, cost)
+        actual_cost = float(self.spec["outcome_decoder"]["fitness_cost_scenario"]
+                            if cost is None else cost)
+        key = ("v15", genome["side"], float(genome["stop_atr"]),
+               float(genome["tp_atr"]), int(genome["hold_h"]), actual_cost)
+        if key in self.outcomes:
+            cached = self.outcomes.pop(key)
+            self.outcomes[key] = cached
+        while len(self.outcomes) > self.OUTCOME_CACHE_LIMIT:
+            self.outcomes.popitem(last=False)
+        return value
 
     def _load(self):
         def table(name, label):

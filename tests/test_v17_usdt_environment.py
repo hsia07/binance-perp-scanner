@@ -1,4 +1,5 @@
 import sys
+import numpy as np
 from pathlib import Path
 
 import pandas as pd
@@ -35,3 +36,8 @@ def test_locked_data_contains_only_usdt_after_adapter_load():
     assert env.integrity["input_rows"] == 752_993
     assert not hasattr(env, "d")
     assert not hasattr(env, "syms")
+    cache = root / ".v17_vector_cache_v1"
+    if cache.exists():
+        assert env.vector_cache_identity() == "6f42e7424b9695346500a8e5826a91d47f2c6a728fb81fa887a714b4d597115b"
+        assert isinstance(env._vector_matrix, np.memmap)
+        assert env._vector_matrix.shape == (548, 752_993)

@@ -20,6 +20,7 @@ from v17_certification_engine import (JsonlTelemetry, SearchEngine, aggregate, d
                                       make_world_plan, WorldRequest)
 from v17_run_ledger import Ledger
 from audit_v17_readiness import audit
+from build_v17_vector_cache import verify as verify_vector_cache
 
 ENV = SPEC = RESULT_DIR = EVENT_DIR = None
 
@@ -28,11 +29,14 @@ def file_sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def initialize(data_root, spec_path, result_dir, event_dir, stagger_seconds):
+def initialize(data_root, spec_path, result_dir, event_dir, stagger_seconds, initial_workers):
     global ENV, SPEC, RESULT_DIR, EVENT_DIR
     # Stagger large dataframe loads.  Deterministic per-worker offset; no RNG.
     identity = current_process()._identity
-    if identity:
+    # Replacement workers are naturally staggered by world completion.  Delay
+    # only the initial cohort; otherwise every recycled worker would pay the
+    # startup offset again.
+    if identity and identity[-1] <= initial_workers:
         time.sleep((identity[-1] - 1) * stagger_seconds)
     SPEC = json.loads(Path(spec_path).read_text())
     RESULT_DIR, EVENT_DIR = Path(result_dir), Path(event_dir)
@@ -61,7 +65,7 @@ def main():
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--run-root", type=Path, required=True)
-    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--predecessor")
     parser.add_argument("--review-artifact", type=Path)
     parser.add_argument("--spec", type=Path, default=Path("research_specs/universal_factor_zoo_v17_certification_framework_v2.json"))
@@ -72,6 +76,8 @@ def main():
         raise SystemExit(f"workers must be 1..{maximum_workers}")
     if bool(args.predecessor) != bool(args.review_artifact):
         raise SystemExit("--predecessor and --review-artifact must be supplied together")
+    vector_cache = verify_vector_cache(
+        args.data_root, spec["execution"]["vector_cache_manifest_sha256"])
     run_dir = args.run_root / args.run_id
     # Existing directories are never treated as resumable evidence.
     run_dir.mkdir(parents=True, exist_ok=False)
@@ -85,7 +91,8 @@ def main():
     manifest = {"run_id": args.run_id, "status": "LOCKED_BEFORE_EXECUTION",
                 "spec_sha256": spec_hash, "world_count": len(plan),
                 "world_plan_hash": digest([asdict(x) for x in plan]),
-                "worlds": [asdict(x) for x in plan], "final_holdout_read": False}
+                "worlds": [asdict(x) for x in plan], "final_holdout_read": False,
+                "vector_cache": vector_cache}
     atomic_json(run_dir / "locked_run_manifest.json", manifest)
     # One protected ledger per run root makes STOPPED visible across separate
     # run directories.  A successor must explicitly name its predecessor and
@@ -101,7 +108,8 @@ def main():
         with concurrent.futures.ProcessPoolExecutor(
                 max_workers=args.workers, initializer=initialize,
                 initargs=(str(args.data_root), str(args.spec), str(results), str(events),
-                          int(spec["execution"]["worker_initialization_stagger_seconds"]))) as pool:
+                          int(spec["execution"]["worker_initialization_stagger_seconds"]),
+                          args.workers)) as pool:
             futures = {pool.submit(execute_world, asdict(request)): request.world_id for request in plan}
             for future in concurrent.futures.as_completed(futures):
                 completed.append(future.result())

@@ -1,6 +1,6 @@
 {
   "spec_id": "universal-factor-zoo-v17-certification-framework-v2",
-  "status": "PREREGISTERED_SUCCESSOR_HUMAN_REVIEWED",
+  "status": "PREREGISTERED_SUCCESSOR_AWAITING_HUMAN_REVIEW",
   "purpose": "Independent certification framework: test whether a full search engine can separate real data from null and no-edge worlds without optional stopping or restart drift.",
   "parent_generations": [
     "v14",
@@ -64,9 +64,11 @@
     "candidate_freeze_statistic": "highest_selection_score_after_selection_gate",
     "world_statistic": "frozen_candidate_validation_score",
     "validation_may_select_candidate": false,
-    "maximum_workers": 6,
+    "maximum_workers": 8,
     "worker_initialization_stagger_seconds": 30,
-    "resource_successor_amendment": "research_specs/v17_resource_successor_amendment_v1.json"
+    "resource_successor_amendment": "research_specs/v17_resource_successor_amendment_v2.json",
+    "vector_cache_manifest_sha256": "6f42e7424b9695346500a8e5826a91d47f2c6a728fb81fa887a714b4d597115b",
+    "vector_cache_matrix_sha256": "be051eb2802fee8c1c6e8c404a7c66536c485fea7a5bdb356ff3cbf4b67d8234"
   },
   "worlds": {
     "real": {
@@ -168,9 +170,8 @@
     "cross_generation_attempts_are_not_independent_tests": true,
     "final_failure": "STOP_NO_RESCUE_NO_SECOND_FINAL",
     "shared_generation_ledger": "run_root/generation_ledger.sqlite",
-    "predecessor": "codex-v17-20260914-b",
-    "successor": "codex-v17-20260914-c",
-    "human_review_record": "C:/v17_certification_runs/reviews/codex-v17-20260914-c.review.json"
+    "predecessor": "codex-v17-20260914-c",
+    "successor": "codex-v17-20260914-d"
   },
   "certification": {
     "development_pass_required": true,
@@ -221,19 +222,23 @@
       },
       {
         "path": "scripts/run_v17_fullscale.py",
-        "sha256": "fdea242051ca30c328e570e04f71c07157153b613fadf090cbddd6e17edcd41f"
+        "sha256": "dd13bd00c9cd517601e0797b26c4c19716dde900dd0880ffc5f332e4425a9d4d"
       },
       {
         "path": "scripts/v17_usdt_environment.py",
-        "sha256": "187ff8c1d18001619f73faefc7b1c3da66bc4f0ef971ada37d15400ed6bb54f7"
+        "sha256": "827352a82aad394a8b58d0d54d3b136957e4a471bef86e81748699d7aa0e9a57"
       },
       {
         "path": "tests/test_v17_usdt_environment.py",
-        "sha256": "76c7b4818d20d868a76ef83eddaa1bd837df2e0803625f7caa1d6c6822f56368"
+        "sha256": "9a1d86b9651f669e373b0ac110caeeb074cf2f8f9819e8cabeeb8e8f10a83ac1"
       },
       {
         "path": "tests/test_v17_certification_engine.py",
         "sha256": "889c9345391e6f7336ad95046279d26746d19b745dea10b5927c6c8f133de9fb"
+      },
+      {
+        "path": "scripts/build_v17_vector_cache.py",
+        "sha256": "da7f755acfd6e5bbd247dca05d47b14c57e03c25c4413af0da65d0abe1a8310a"
       }
     ]
   },
@@ -253,7 +258,7 @@
       },
       {
         "path": "scripts/v17_usdt_environment.py",
-        "sha256": "187ff8c1d18001619f73faefc7b1c3da66bc4f0ef971ada37d15400ed6bb54f7"
+        "sha256": "827352a82aad394a8b58d0d54d3b136957e4a471bef86e81748699d7aa0e9a57"
       },
       {
         "path": "research_specs/v17_preexecution_amendment_usdt_v1.json",
@@ -297,7 +302,7 @@
       },
       {
         "path": "scripts/run_v17_fullscale.py",
-        "sha256": "fdea242051ca30c328e570e04f71c07157153b613fadf090cbddd6e17edcd41f"
+        "sha256": "dd13bd00c9cd517601e0797b26c4c19716dde900dd0880ffc5f332e4425a9d4d"
       },
       {
         "path": "research_specs/v17_preexecution_amendment_usdt_v1.json",
@@ -306,6 +311,10 @@
       {
         "path": "research_specs/v17_resource_successor_amendment_v1.json",
         "sha256": "a047117d17b200669912079a7b86fec4c82ac868bfcedb336ab020df47f999c6"
+      },
+      {
+        "path": "research_specs/v17_resource_successor_amendment_v2.json",
+        "sha256": "cfe246af5d7a68a310d169e4c2fa34e056ba50b63682e6fee1dd34598826dffa"
       }
     ]
   },
