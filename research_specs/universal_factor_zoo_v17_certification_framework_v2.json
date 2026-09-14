@@ -46,6 +46,21 @@
     "no_optional_stopping": true,
     "no_midrun_peeking": true
   },
+  "execution": {
+    "base_seed": 170017,
+    "evaluations_per_world": 3840,
+    "islands": 12,
+    "population_per_island": 20,
+    "generations": 16,
+    "elite_fraction": 0.2,
+    "migration_every_generations": 4,
+    "crossover_probability": 0.35,
+    "train_hall_of_fame_size": 40,
+    "primary_real_world": "real:0000",
+    "candidate_freeze_statistic": "highest_selection_score_after_selection_gate",
+    "world_statistic": "frozen_candidate_validation_score",
+    "validation_may_select_candidate": false
+  },
   "worlds": {
     "real": {
       "count": 12,
@@ -66,8 +81,15 @@
     },
     "no_edge_fake": {
       "count": 100,
-      "transform": "iid_return_shock_preserving_row_availability"
+      "transform": "partitionwise_independent_outcome_permutation"
     }
+  },
+  "statistics": {
+    "alpha": 0.02,
+    "maximum_false_king_rate": 0.05,
+    "primary_real_world": "real:0000",
+    "other_real_worlds_are_robustness_diagnostics_only": true,
+    "real_worlds_may_not_be_best_of_12": true
   },
   "null_statistics": {
     "empirical_p": "(1 + count(null_best_score >= observed_best_score)) / (1 + worlds_in_family)",
@@ -77,6 +99,14 @@
     "fixed_world_counts": true
   },
   "candidate_gates": {
+    "selection": {
+      "minimum_trades": 100,
+      "minimum_effective_anchors": 60,
+      "minimum_expectancy_r": 0.0,
+      "minimum_profit_factor": 1.05,
+      "maximum_drawdown_r": 25.0,
+      "minimum_positive_month_fraction": 0.5
+    },
     "validation": {
       "minimum_trades": 100,
       "minimum_effective_anchors": 60,
@@ -167,6 +197,93 @@
     ],
     "sampling": "all_real_worlds_and_all_null_worlds",
     "dashboard_is_non_certifying": true
+  },
+  "engine_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_certification_engine.py",
+        "sha256": "cac34fa3b838a9f496ddf0033e745880f36662fa82cff82fcf743d0fdf9e6cd1"
+      },
+      {
+        "path": "scripts/run_v17_certification_world.py",
+        "sha256": "05bd6238c3e09318522299129a0d3ad1f960e5ac0f01a7329035e68fdb907d74"
+      },
+      {
+        "path": "scripts/run_v17_fullscale.py",
+        "sha256": "728e8c59c9daa6534437cf2a870873f3b71fe3266f087d865ebbf6b0a5590b0c"
+      }
+    ]
+  },
+  "partition_lock": {
+    "artifacts": [
+      {
+        "path": "research_specs/v17_input_manifest_v1.json",
+        "sha256": "288b40c7cfa0321dfb1a4c365245f4643ea2ff72a7a5e62e120352edb4ed1902"
+      },
+      {
+        "path": "research_specs/universal_factor_zoo_v15_prereg_v1.json",
+        "sha256": "2bc8da426db9e25f00a3ffe9ba3403fd00d146df2336fa69643a833dc761b263"
+      },
+      {
+        "path": "research_specs/v17_gene_registry.csv",
+        "sha256": "4a89c3736a9490cbf55e5646ea6ec31066e0b3d40c2208b725c739a0f1a9ac04"
+      }
+    ]
+  },
+  "selection_statistic_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_certification_engine.py",
+        "sha256": "cac34fa3b838a9f496ddf0033e745880f36662fa82cff82fcf743d0fdf9e6cd1"
+      }
+    ]
+  },
+  "null_transform_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/run_v17_certification_world.py",
+        "sha256": "05bd6238c3e09318522299129a0d3ad1f960e5ac0f01a7329035e68fdb907d74"
+      }
+    ]
+  },
+  "fake_experiment_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_certification_engine.py",
+        "sha256": "cac34fa3b838a9f496ddf0033e745880f36662fa82cff82fcf743d0fdf9e6cd1"
+      },
+      {
+        "path": "scripts/run_v17_certification_world.py",
+        "sha256": "05bd6238c3e09318522299129a0d3ad1f960e5ac0f01a7329035e68fdb907d74"
+      }
+    ]
+  },
+  "governance_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_run_ledger.py",
+        "sha256": "04995fc64950f9700f6cbb35b5b98618e3e2c74ee81e0572647a51a8a8858818"
+      },
+      {
+        "path": "scripts/run_v17_fullscale.py",
+        "sha256": "728e8c59c9daa6534437cf2a870873f3b71fe3266f087d865ebbf6b0a5590b0c"
+      }
+    ]
+  },
+  "telemetry_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_certification_engine.py",
+        "sha256": "cac34fa3b838a9f496ddf0033e745880f36662fa82cff82fcf743d0fdf9e6cd1"
+      },
+      {
+        "path": "scripts/v17_live_observer.py",
+        "sha256": "2c54147f07e557f0324928ee4e4d31bfb8734715ec1e1455e85aed6e09fb268f"
+      },
+      {
+        "path": "observer/v17_live.html",
+        "sha256": "339b8ffb28de3f0fc3560edb2318b7eaad6ab6ae8d80eb7c7ecd9ba3b7f1ee13"
+      }
+    ]
   }
 }
-

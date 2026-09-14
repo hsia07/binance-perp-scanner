@@ -1,4 +1,7 @@
 import unittest
+import hashlib
+import tempfile
+from pathlib import Path
 from scripts.audit_v17_readiness import audit
 
 
@@ -11,13 +14,33 @@ class ReadinessTests(unittest.TestCase):
         self.assertFalse(result['search_authorized'])
 
     def test_truthy_placeholders_do_not_unlock(self):
-        result = audit({'engine_lock': True, 'partition_lock': {}})
+        result = audit({'engine_lock': True, 'partition_lock': {'artifacts': []}})
+        self.assertEqual(len(result['blockers']), 7)
+
+    def test_hash_mismatch_does_not_unlock(self):
+        result = audit({'engine_lock': {'artifacts': [{'path': 'scripts/audit_v17_readiness.py',
+                                                       'sha256': '0'*64}]}})
         self.assertEqual(len(result['blockers']), 7)
 
     def test_never_authorizes_final_or_certifies(self):
         result = audit({})
         self.assertFalse(result['certification_executed'])
         self.assertFalse(result['final_read_authorized'])
+
+    def test_exact_artifact_locks_authorize_development_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); locks = {}
+            for index, key in enumerate(('engine_lock', 'partition_lock', 'selection_statistic_lock',
+                                         'null_transform_lock', 'fake_experiment_lock',
+                                         'governance_lock', 'telemetry_lock')):
+                path = root / f'{index}.txt'; path.write_text(key)
+                locks[key] = {'artifacts': [{'path': path.name,
+                                             'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}]}
+            result = audit(locks, root)
+            self.assertEqual(result['status'], 'READY_FOR_DEVELOPMENT_SEARCH')
+            self.assertTrue(result['search_authorized'])
+            self.assertFalse(result['certification_executed'])
+            self.assertFalse(result['final_read_authorized'])
 
 
 if __name__ == '__main__':

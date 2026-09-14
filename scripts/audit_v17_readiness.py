@@ -1,10 +1,16 @@
 """Readiness audit, not a certificate. Never reads market data or runs search."""
 import json
 import sys
+import hashlib
 from pathlib import Path
 
 
-def audit(spec):
+def _sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def audit(spec, repo_root=None):
+    repo_root = Path(repo_root or Path(__file__).resolve().parents[1])
     required = {
         'engine_lock': 'Executable engine, input hashes and regression tests not locked',
         'partition_lock': 'Exact train/selection/validation boundaries not locked',
@@ -14,10 +20,25 @@ def audit(spec):
         'governance_lock': 'Runtime terminal-state enforcement and review provenance not implemented',
         'telemetry_lock': 'Blind publication policy and RNG-equivalence tests not implemented',
     }
-    blockers = [message for key, message in required.items()
-                if not isinstance(spec.get(key), dict) or not spec[key].get('sha256')]
-    return {'status': 'BLOCKED' if blockers else 'REQUIRES_ARTIFACT_VERIFICATION',
-            'search_authorized': False, 'certification_executed': False,
+    blockers = []
+    for key, message in required.items():
+        lock = spec.get(key)
+        artifacts = lock.get('artifacts') if isinstance(lock, dict) else None
+        valid = isinstance(artifacts, list) and bool(artifacts)
+        if valid:
+            for artifact in artifacts:
+                valid = (isinstance(artifact, dict) and set(artifact) == {'path', 'sha256'}
+                         and isinstance(artifact['sha256'], str) and len(artifact['sha256']) == 64)
+                if not valid:
+                    break
+                path = repo_root / artifact['path']
+                valid = path.is_file() and _sha(path) == artifact['sha256']
+                if not valid:
+                    break
+        if not valid:
+            blockers.append(message)
+    return {'status': 'BLOCKED' if blockers else 'READY_FOR_DEVELOPMENT_SEARCH',
+            'search_authorized': not blockers, 'certification_executed': False,
             'final_read_authorized': False, 'blockers': blockers}
 
 

@@ -1,0 +1,17 @@
+{
+  "audit_sha256": "958164f8e290349df761ba9f455d9d5055bb8414aa37f99b790bb89f2d4039c9",
+  "files": {
+    "causal_factor_panel.csv.gz": "aa6e2a0f32702fc9bd105a96809becb73fcddfc8593cbec744beed13c1c78685",
+    "funding_cashflow_substrate.csv.gz": "cc24045565021620a8424e1dfa3030ad8e74062e11acb6990452a4c81c188f09",
+    "gene_registry.csv": "4a89c3736a9490cbf55e5646ea6ec31066e0b3d40c2208b725c739a0f1a9ac04",
+    "path_outcome_substrate.csv.gz": "be2455a7f7ee232ffeb53f84c54e23187e806adc3e1e0ebb30055e0ae00bd43b"
+  },
+  "final_holdout_read": false,
+  "registry_provenance": {
+    "method": "outcome-blind rebuild from exact locked v15 causal factor substrate",
+    "registry_repository_path": "research_specs/v17_gene_registry.csv",
+    "source_script": "scripts/build_universal_factor_zoo_v14_gene_registry_v1.py"
+  },
+  "spec_id": "v17-development-input-view-v1",
+  "status": "LOCKED_DEVELOPMENT_INPUTS"
+}

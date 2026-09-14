@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Loopback live observer that tails v17 engine JSONL without an AI relay."""
+from __future__ import annotations
+
+import argparse
+import json
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+
+class EventHub:
+    def __init__(self, directory: Path):
+        self.directory, self.events, self.offsets = directory, [], {}
+        self.condition = threading.Condition()
+
+    def scan(self):
+        found = []
+        for path in sorted(self.directory.glob("*.jsonl")):
+            offset = self.offsets.get(path, 0)
+            size = path.stat().st_size
+            if size < offset:
+                raise RuntimeError("event file truncated: " + str(path))
+            if size == offset:
+                continue
+            with path.open("r", encoding="utf-8") as stream:
+                stream.seek(offset)
+                for line in stream:
+                    if line.strip():
+                        event = json.loads(line)
+                        event["event_file"] = path.name
+                        found.append(event)
+                self.offsets[path] = stream.tell()
+        found.sort(key=lambda x: (x.get("emitted_at_ns", 0), x["event_file"],
+                                  x.get("telemetry_sequence", 0)))
+        if found:
+            with self.condition:
+                self.events.extend(found)
+                self.condition.notify_all()
+
+    def follow(self):
+        while True:
+            self.scan(); time.sleep(.15)
+
+    def batch(self, cursor, timeout=2):
+        with self.condition:
+            if cursor == len(self.events):
+                self.condition.wait(timeout)
+            return list(enumerate(self.events[cursor:cursor + 200], start=cursor + 1))
+
+
+def handler(hub):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        def do_GET(self):
+            if self.headers.get("Host", "").split(":")[0] not in ("127.0.0.1", "localhost"):
+                self.send_error(403); return
+            if self.path == "/":
+                body = (Path(__file__).parents[1] / "observer/v17_live.html").read_bytes()
+                self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body))); self.send_header("Cache-Control", "no-store")
+                self.end_headers(); self.wfile.write(body); return
+            if self.path != "/events":
+                self.send_error(404); return
+            try: cursor = int(self.headers.get("Last-Event-ID", "0"))
+            except ValueError: self.send_error(409); return
+            if cursor < 0 or cursor > len(hub.events): self.send_error(409); return
+            self.send_response(200); self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-store"); self.send_header("X-Accel-Buffering", "no")
+            self.end_headers()
+            try:
+                while True:
+                    batch = hub.batch(cursor)
+                    if not batch: self.wfile.write(b": heartbeat\n\n")
+                    for identifier, event in batch:
+                        payload = json.dumps(event, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+                        self.wfile.write(f"id: {identifier}\ndata: {payload}\n\n".encode()); cursor = identifier
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError): pass
+        def log_message(self, *_): pass
+    return Handler
+
+
+def main():
+    parser = argparse.ArgumentParser(); parser.add_argument("event_dir", type=Path)
+    parser.add_argument("--port", type=int, default=8765); args = parser.parse_args()
+    args.event_dir.mkdir(parents=True, exist_ok=True)
+    hub = EventHub(args.event_dir); hub.scan()
+    threading.Thread(target=hub.follow, daemon=True).start()
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), handler(hub))
+    print(f"LIVE http://127.0.0.1:{args.port} events={args.event_dir}", flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__": main()
