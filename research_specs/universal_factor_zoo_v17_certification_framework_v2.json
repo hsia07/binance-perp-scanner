@@ -321,7 +321,7 @@
       },
       {
         "path": "observer/v17_live.html",
-        "sha256": "f20f15c92a256c962b4ae3f06ddec94e999bfef5590f33f1991b1a174e3654ef"
+        "sha256": "c66d7feb5d16bb110ab89fc0af9a36b59a39083b2157319f9f66f1ee47710973"
       },
       {
         "path": "tests/test_v17_certification_engine.py",
