@@ -1,6 +1,6 @@
 {
   "spec_id": "universal-factor-zoo-v17-certification-framework-v2",
-  "status": "PREREGISTERED_SUCCESSOR_AWAITING_HUMAN_REVIEW",
+  "status": "PREREGISTERED_SUCCESSOR_HUMAN_REVIEWED",
   "purpose": "Independent certification framework: test whether a full search engine can separate real data from null and no-edge worlds without optional stopping or restart drift.",
   "parent_generations": [
     "v14",
@@ -169,7 +169,8 @@
     "final_failure": "STOP_NO_RESCUE_NO_SECOND_FINAL",
     "shared_generation_ledger": "run_root/generation_ledger.sqlite",
     "predecessor": "codex-v17-20260914-b",
-    "successor": "codex-v17-20260914-c"
+    "successor": "codex-v17-20260914-c",
+    "human_review_record": "C:/v17_certification_runs/reviews/codex-v17-20260914-c.review.json"
   },
   "certification": {
     "development_pass_required": true,
