@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import json
 import threading
 import time
@@ -11,8 +12,11 @@ from pathlib import Path
 
 
 class EventHub:
-    def __init__(self, directory: Path):
-        self.directory, self.events, self.offsets = directory, [], {}
+    def __init__(self, directory: Path, retained_events: int = 50_000):
+        self.directory = directory
+        self.events = deque(maxlen=retained_events)
+        self.offsets = {}
+        self.next_id = 0
         self.condition = threading.Condition()
 
     def scan(self):
@@ -36,7 +40,9 @@ class EventHub:
                                   x.get("telemetry_sequence", 0)))
         if found:
             with self.condition:
-                self.events.extend(found)
+                for event in found:
+                    self.next_id += 1
+                    self.events.append((self.next_id, event))
                 self.condition.notify_all()
 
     def follow(self):
@@ -45,9 +51,10 @@ class EventHub:
 
     def batch(self, cursor, timeout=2):
         with self.condition:
-            if cursor == len(self.events):
+            if cursor == self.next_id:
                 self.condition.wait(timeout)
-            return list(enumerate(self.events[cursor:cursor + 200], start=cursor + 1))
+            return [(identifier, event) for identifier, event in self.events
+                    if identifier > cursor][:200]
 
 
 def handler(hub):
@@ -65,7 +72,7 @@ def handler(hub):
                 self.send_error(404); return
             try: cursor = int(self.headers.get("Last-Event-ID", "0"))
             except ValueError: self.send_error(409); return
-            if cursor < 0 or cursor > len(hub.events): self.send_error(409); return
+            if cursor < 0 or cursor > hub.next_id: self.send_error(409); return
             self.send_response(200); self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-store"); self.send_header("X-Accel-Buffering", "no")
             self.end_headers()
