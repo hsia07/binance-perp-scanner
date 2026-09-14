@@ -1,0 +1,40 @@
+{
+  "amendment_id": "v17-preexecution-amendment-usdt-v1",
+  "status": "LOCKED_BEFORE_ANY_WORLD_RESULT",
+  "trigger": "Independent implementation review found non-USDT quote assets in the locked raw Development substrate and a telemetry hash mismatch after dashboard changes.",
+  "aborted_launch": {
+    "run_id": "codex-v17-20260914-a",
+    "worlds_started": 0,
+    "result_files": 0,
+    "reason": "readiness audit rejected stale telemetry artifact hashes before manifest or ledger registration"
+  },
+  "data_finding": {
+    "raw_rows": 806043,
+    "usdt_rows": 752993,
+    "excluded_non_usdt_rows": 53050,
+    "raw_symbols": 565,
+    "usdt_symbols": 525,
+    "excluded_quote_assets": ["USDC", "BUSD"]
+  },
+  "locked_changes": [
+    "Filter factor, path-outcome and funding tables identically to symbol suffix USDT before arrays, ranks, outcomes, partitions or null mappings are built.",
+    "Store factor, path and funding numerical arrays as float32 after finite-value validation.",
+    "Stagger worker initialization deterministically by eight seconds per worker slot.",
+    "Use at most twelve workers on the 31.8 GB host.",
+    "Refresh artifact hashes after code and dashboard changes."
+  ],
+  "unchanged": [
+    "world counts",
+    "search budget per world",
+    "RNG seeds",
+    "genome space",
+    "fitness and gates",
+    "primary real world",
+    "null statistics",
+    "Development partitions",
+    "Final remains unread"
+  ],
+  "optional_stopping": false,
+  "outcome_observed_before_amendment": false,
+  "final_holdout_read": false
+}

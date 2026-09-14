@@ -97,6 +97,14 @@ class EngineTests(unittest.TestCase):
         births_b = [x["genome_hash"] for x in b if x["event"] == "organism_birth"][:8]
         self.assertNotEqual(births_a, births_b)
 
+    def test_telemetry_on_off_is_result_and_rng_equivalent(self):
+        request = WorldRequest("real:0000", "real", 0, 123, None, "identity")
+        events = []
+        with_telemetry = SearchEngine(FakeEnv(), tiny_spec(), events.append).evolve(request)
+        without_telemetry = SearchEngine(FakeEnv(), tiny_spec()).evolve(request)
+        self.assertEqual(with_telemetry, without_telemetry)
+        self.assertTrue(events)
+
     def test_empirical_p_includes_plus_one(self):
         self.assertEqual(empirical_p(3, [1, 2, 3, 4]), 3 / 5)
         self.assertEqual(empirical_p(None, [1]), 1)

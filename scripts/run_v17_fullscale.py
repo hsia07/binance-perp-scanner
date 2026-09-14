@@ -8,11 +8,13 @@ import hashlib
 import json
 import os
 import sys
+import time
+from multiprocessing import current_process
 from dataclasses import asdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_universal_factor_zoo_v15_stage1_fix1 import V15Env
+from v17_usdt_environment import V17USDTEnv
 from run_v17_certification_world import atomic_json, mapping_for
 from v17_certification_engine import (JsonlTelemetry, SearchEngine, aggregate, digest,
                                       make_world_plan, WorldRequest)
@@ -28,9 +30,13 @@ def file_sha(path):
 
 def initialize(data_root, spec_path, result_dir, event_dir):
     global ENV, SPEC, RESULT_DIR, EVENT_DIR
+    # Stagger large dataframe loads.  Deterministic per-worker offset; no RNG.
+    identity = current_process()._identity
+    if identity:
+        time.sleep((identity[-1] - 1) * 8)
     SPEC = json.loads(Path(spec_path).read_text())
     RESULT_DIR, EVENT_DIR = Path(result_dir), Path(event_dir)
-    ENV = V15Env(
+    ENV = V17USDTEnv(
         "research_specs/universal_factor_zoo_v15_prereg_v1.json",
         "research_specs/universal_factor_zoo_v15_engine_implementation_v1.json",
         data_root, "research_specs/v15_input_lock_v1/environment_audit_summary.json",

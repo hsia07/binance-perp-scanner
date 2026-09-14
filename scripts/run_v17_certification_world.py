@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_universal_factor_zoo_v15_stage1_fix1 import V15Env
+from v17_usdt_environment import V17USDTEnv
 from v17_certification_engine import JsonlTelemetry, SearchEngine, make_world_plan
 from audit_v17_readiness import audit
 
@@ -63,7 +63,7 @@ def main():
     if args.world not in requests:
         raise SystemExit("world is not in locked plan")
     request = requests[args.world]
-    env = V15Env(
+    env = V17USDTEnv(
         "research_specs/universal_factor_zoo_v15_prereg_v1.json",
         "research_specs/universal_factor_zoo_v15_engine_implementation_v1.json",
         args.data_root,
