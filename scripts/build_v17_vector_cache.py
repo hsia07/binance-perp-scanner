@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from v17_usdt_environment import V17USDTEnv
+from v17_usdt_environment import VECTOR_CACHE_DIRECTORY, V17USDTEnv
 
 
 def sha256(path: Path, block: int = 8 * 1024 * 1024) -> str:
@@ -33,7 +33,7 @@ def environment(data_root: Path) -> V17USDTEnv:
 
 
 def build(data_root: Path) -> dict:
-    target = data_root / ".v17_vector_cache_v1"
+    target = data_root / VECTOR_CACHE_DIRECTORY
     target.mkdir(parents=True, exist_ok=True)
     manifest_path, final_matrix = target / "manifest.json", target / "vectors.npy"
     if manifest_path.exists() or final_matrix.exists():
@@ -63,7 +63,7 @@ def build(data_root: Path) -> dict:
 
 
 def verify(data_root: Path, expected_manifest_sha256: str | None = None) -> dict:
-    target = data_root / ".v17_vector_cache_v1"
+    target = data_root / VECTOR_CACHE_DIRECTORY
     manifest_path = target / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if expected_manifest_sha256 and sha256(manifest_path) != expected_manifest_sha256:

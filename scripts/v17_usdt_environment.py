@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Locked v17 Development view: trade USDT-quoted symbols only.
+"""Locked v17 Development view: trade eligible USDT-quoted symbols only.
 
 The source substrate hashes and raw row count remain the v15 locked inputs.
 This adapter filters all three one-to-one tables *before* building the gene
@@ -19,9 +19,22 @@ from run_universal_factor_zoo_v15_stage1_fix1 import V15Env, ms
 from v15_integrity_fix1 import keyed_frame, registry_columns, partition_masks, require, timestamp_ms
 
 
+# Dollar-pegged base assets have near-zero ATR against USDT.  Expressing fixed
+# trading costs in ATR risk units then produces economically meaningless
+# double-digit R outcomes.  USTC is deliberately absent: it was already
+# de-pegged and volatile throughout this Development substrate.
+PEGGED_BASE_ASSETS = frozenset({
+    "USDC", "BUSD", "FDUSD", "TUSD", "USDP", "DAI", "USDE", "USD1", "PYUSD",
+})
+VECTOR_CACHE_DIRECTORY = ".v17_vector_cache_v2"
+
+
 def usdt_only(frame: pd.DataFrame) -> pd.DataFrame:
     require("symbol" in frame, "symbol column missing")
-    return frame.loc[frame.symbol.str.endswith("USDT")].reset_index(drop=True)
+    symbols = frame.symbol.astype(str)
+    quoted = symbols.str.endswith("USDT")
+    bases = symbols.str[:-4]
+    return frame.loc[quoted & ~bases.isin(PEGGED_BASE_ASSETS)].reset_index(drop=True)
 
 
 class V17USDTEnv(V15Env):
@@ -31,7 +44,7 @@ class V17USDTEnv(V15Env):
 
     def __init__(self, *args, **kwargs):
         data_root = Path(args[2] if len(args) > 2 else kwargs["root"])
-        self._vector_cache_dir = data_root / ".v17_vector_cache_v1"
+        self._vector_cache_dir = data_root / VECTOR_CACHE_DIRECTORY
         self._vector_matrix = None
         self._vector_index = {}
         super().__init__(*args, **kwargs)
@@ -97,9 +110,17 @@ class V17USDTEnv(V15Env):
         return value
 
     def _load(self):
+        exclusion_counts = {}
+
         def table(name, label):
             frame = keyed_frame(pd.read_csv(self.root / name, low_memory=False), label)
             require(len(frame) == self.repair["expected_rows"], f"{label}: locked raw row count")
+            if label == "factor":
+                symbols = frame.symbol.astype(str)
+                quoted = symbols.str.endswith("USDT")
+                exclusion_counts["non_usdt"] = int((~quoted).sum())
+                exclusion_counts["pegged_base"] = int(
+                    (quoted & symbols.str[:-4].isin(PEGGED_BASE_ASSETS)).sum())
             return usdt_only(frame)
 
         f = table("causal_factor_panel.csv.gz", "factor")
@@ -109,6 +130,8 @@ class V17USDTEnv(V15Env):
         keys = ["anchor_t", "symbol"]
         require(f[keys].equals(p[keys]) and f[keys].equals(c[keys]), "USDT key coverage mismatch")
         require(f.symbol.str.endswith("USDT").all(), "non-USDT symbol reached v17")
+        require(not f.symbol.str[:-4].isin(PEGGED_BASE_ASSETS).any(),
+                "pegged base asset reached v17")
         for frame in (f, p, c):
             numeric = frame.select_dtypes(include="number")
             require(not np.isinf(numeric.to_numpy(dtype=np.float64)).any(), "infinite input value")
@@ -161,7 +184,9 @@ class V17USDTEnv(V15Env):
         self.funding = {x: pd.to_numeric(c[x], errors="raise").to_numpy(np.float32)
                         for x in c.columns if x.startswith("funding_rate_sum_")}
         self.integrity = {"raw_input_rows": self.repair["expected_rows"],
-                          "input_rows": self.n, "non_usdt_rows_excluded": self.repair["expected_rows"] - self.n,
+                          "input_rows": self.n, "non_usdt_rows_excluded": exclusion_counts["non_usdt"],
+                          "pegged_base_rows_excluded": exclusion_counts["pegged_base"],
+                          "pegged_base_assets": sorted(PEGGED_BASE_ASSETS),
                           "symbol_count": len(names), "gene_count": len(self.cols),
                           "eligible_partition_rows": {k: int(v.sum()) for k, v in self.part.items()},
                           "purged_rows": int(self.n - sum(v.sum() for v in self.part.values()))}

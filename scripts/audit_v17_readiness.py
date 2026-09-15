@@ -9,7 +9,7 @@ def _sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def audit(spec, repo_root=None):
+def audit(spec, repo_root=None, allow_diagnostic=False):
     repo_root = Path(repo_root or Path(__file__).resolve().parents[1])
     required = {
         'engine_lock': 'Executable engine, input hashes and regression tests not locked',
@@ -21,6 +21,12 @@ def audit(spec, repo_root=None):
         'telemetry_lock': 'Blind publication policy and RNG-equivalence tests not implemented',
     }
     blockers = []
+    status = spec.get('status')
+    if allow_diagnostic:
+        if status != 'NON_CERTIFYING_ENGINEERING_DIAGNOSTIC':
+            blockers.append('Engineering diagnostic requires an explicitly non-certifying specification')
+    elif status != 'PREREGISTERED_SUCCESSOR_HUMAN_REVIEWED':
+        blockers.append('Formal search requires a preregistered, human-reviewed successor specification')
     for key, message in required.items():
         lock = spec.get(key)
         artifacts = lock.get('artifacts') if isinstance(lock, dict) else None
@@ -37,7 +43,9 @@ def audit(spec, repo_root=None):
                     break
         if not valid:
             blockers.append(message)
-    return {'status': 'BLOCKED' if blockers else 'READY_FOR_DEVELOPMENT_SEARCH',
+    ready_status = ('READY_FOR_ENGINEERING_DIAGNOSTIC' if allow_diagnostic
+                    else 'READY_FOR_DEVELOPMENT_SEARCH')
+    return {'status': 'BLOCKED' if blockers else ready_status,
             'search_authorized': not blockers, 'certification_executed': False,
             'final_read_authorized': False, 'blockers': blockers}
 

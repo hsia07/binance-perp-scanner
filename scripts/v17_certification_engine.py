@@ -52,6 +52,129 @@ def passes_gate(metric: dict, gate: dict) -> bool:
     return bool(ok)
 
 
+PARETO_OBJECTIVES = (
+    ("lcb_expectancy_r", 1),
+    ("effective_anchor_count", 1),
+    ("positive_month_fraction", 1),
+    ("max_drawdown_r", -1),
+    ("max_symbol_trade_share", -1),
+    ("complexity", -1),
+)
+
+
+def pareto_objective_labels() -> list[str]:
+    return [f"{field}:{'max' if direction > 0 else 'min'}"
+            for field, direction in PARETO_OBJECTIVES]
+
+
+def sample_constraint(metric: dict, gate: dict) -> tuple[bool, float]:
+    """Return sample qualification and normalized distance from qualification.
+
+    These are evidence constraints, not edge gates. Expectancy and PF remain
+    out-of-sample Selection checks and cannot compensate for sparse evidence.
+    """
+    minimum_trades = int(gate["minimum_trades"])
+    minimum_anchors = int(gate["minimum_effective_anchors"])
+    trade_deficit = max(0, minimum_trades - int(metric["n"])) / minimum_trades
+    anchor_deficit = max(0, minimum_anchors - int(metric["effective_anchor_count"])) / minimum_anchors
+    violation = trade_deficit + anchor_deficit
+    return violation == 0, float(violation)
+
+
+def metric_snapshot(metric: dict, gate: dict) -> dict:
+    result = dict(metric)
+    qualified, violation = sample_constraint(metric, gate)
+    result["sample_qualified"] = qualified
+    result["sample_constraint_violation"] = violation
+    result["profit_factor_is_capped"] = bool(float(metric["profit_factor"]) >= 999.0)
+    return result
+
+
+def _dominates(left: dict, right: dict) -> bool:
+    better = False
+    for field, direction in PARETO_OBJECTIVES:
+        a = direction * float(left[field]); b = direction * float(right[field])
+        if a < b:
+            return False
+        better = better or a > b
+    return better
+
+
+def _pareto_front(items: list[tuple[dict, dict]]) -> list[tuple[dict, dict]]:
+    """Incrementally construct one non-dominated front deterministically."""
+    front = []
+    for item in items:
+        metric = item[1]
+        if any(_dominates(existing[1], metric) for existing in front):
+            continue
+        front = [existing for existing in front if not _dominates(metric, existing[1])]
+        front.append(item)
+    return front
+
+
+def _crowding(front: list[tuple[dict, dict]]) -> dict[str, float]:
+    distances = {digest(item[0]["genome"]): 0.0 for item in front}
+    if len(front) <= 2:
+        return {key: math.inf for key in distances}
+    for field, direction in PARETO_OBJECTIVES:
+        ordered = sorted(front, key=lambda item: (direction * float(item[1][field]),
+                                                   digest(item[0]["genome"])))
+        low = direction * float(ordered[0][1][field]); high = direction * float(ordered[-1][1][field])
+        distances[digest(ordered[0][0]["genome"])] = math.inf
+        distances[digest(ordered[-1][0]["genome"])] = math.inf
+        if high == low:
+            continue
+        for index in range(1, len(ordered) - 1):
+            key = digest(ordered[index][0]["genome"])
+            if not math.isinf(distances[key]):
+                before = direction * float(ordered[index - 1][1][field])
+                after = direction * float(ordered[index + 1][1][field])
+                distances[key] += (after - before) / (high - low)
+    return distances
+
+
+def constrained_pareto_rank(evaluated: list[tuple[dict, dict]], gate: dict,
+                            limit: int | None = None) -> list[tuple[dict, dict]]:
+    """Constraint-domination followed by Pareto fronts and crowding distance."""
+    qualified, sparse = [], []
+    for item in evaluated:
+        ok, violation = sample_constraint(item[1], gate)
+        (qualified if ok else sparse).append(item if ok else (item, violation))
+    remaining = sorted(qualified, key=lambda item: digest(item[0]["genome"]))
+    ranked = []
+    while remaining and (limit is None or len(ranked) < limit):
+        front = _pareto_front(remaining)
+        distance = _crowding(front)
+        front.sort(key=lambda item: (-distance[digest(item[0]["genome"])],
+                                     -float(item[1]["score"]), digest(item[0]["genome"])))
+        ranked.extend(front)
+        members = {digest(item[0]["genome"]) for item in front}
+        remaining = [item for item in remaining if digest(item[0]["genome"]) not in members]
+    sparse.sort(key=lambda wrapped: (wrapped[1], -float(wrapped[0][1]["score"]),
+                                     digest(wrapped[0][0]["genome"])))
+    ranked.extend(item for item, _ in sparse)
+    return ranked if limit is None else ranked[:limit]
+
+
+def phenotype_deduplicate(evaluated: list[tuple[dict, dict]], gate: dict) -> list[tuple[dict, dict]]:
+    """Keep one deterministic representative for an identical trade phenotype."""
+    representatives = {}
+    for item in evaluated:
+        organism, metric = item
+        key = metric.get("phenotype_hash") or digest(organism["genome"])
+        old = representatives.get(key)
+        if old is None:
+            representatives[key] = item
+            continue
+        def representative_key(candidate):
+            ok, violation = sample_constraint(candidate[1], gate)
+            return (not ok, violation, -float(candidate[1]["score"]),
+                    digest(candidate[0]["genome"]))
+        if representative_key(item) < representative_key(old):
+            representatives[key] = item
+    return list(representatives.values())
+
+
 @dataclass(frozen=True)
 class WorldRequest:
     world_id: str
@@ -111,6 +234,9 @@ class SearchEngine:
     def __init__(self, env, spec: dict, emit: Callable[[dict], None] | None = None):
         self.env = env
         self.spec = spec
+        locked_objectives = spec.get("execution", {}).get("pareto_objectives")
+        if locked_objectives is not None and locked_objectives != pareto_objective_labels():
+            raise ValueError("locked Pareto objectives do not match executable engine")
         self.emit = emit or (lambda event: None)
         self._next_id = 0
         self._world_id = None
@@ -130,15 +256,23 @@ class SearchEngine:
         return organism
 
     def _rank(self, evaluated: list[tuple[dict, dict]]) -> list[tuple[dict, dict]]:
-        # Scalar is frozen in the locked environment and contains risk, complexity,
-        # concentration and LCB penalties.  Deterministic genome hash breaks ties.
-        return sorted(evaluated, key=lambda pair: (-float(pair[1]["score"]),
-                                                    digest(pair[0]["genome"])))
+        # Evidence constraints dominate performance. Among sample-qualified
+        # organisms, Pareto survival preserves different robust niches; the old
+        # scalar score is only a deterministic tie-break inside a front.
+        return constrained_pareto_rank(
+            evaluated, self.spec["candidate_gates"]["selection"])
 
     def _finalize(self, hall: dict, request: WorldRequest, mapping, evaluations: int) -> dict:
         cfg = self.spec["execution"]
-        candidates = sorted(hall.values(), key=lambda x: (-x[1]["score"], digest(x[0])))
-        candidates = candidates[: int(cfg["train_hall_of_fame_size"])]
+        gate = self.spec["candidate_gates"]["selection"]
+        evaluated = [({"genome": genome}, metric) for genome, metric in hall.values()]
+        phenotypes = phenotype_deduplicate(evaluated, gate)
+        ranked = constrained_pareto_rank(
+            phenotypes, gate, int(cfg["train_hall_of_fame_size"]))
+        candidates = [(organism["genome"], metric) for organism, metric in ranked]
+        qualified_count = sum(sample_constraint(metric, gate)[0] for _, metric in phenotypes)
+        certification_archive_count = sum(sample_constraint(metric, gate)[0]
+                                          for _, metric in candidates)
         selection = []
         for genome, train_metric in candidates:
             metric = self.env.portfolio(genome, "selection", mapping)
@@ -158,6 +292,10 @@ class SearchEngine:
             "evaluation_budget": int(cfg["evaluations_per_world"]),
             "actual_train_metric_calls": evaluations,
             "unique_train_genomes": len(hall),
+            "unique_train_phenotypes": len(phenotypes),
+            "train_sample_qualified_count": qualified_count,
+            "certification_archive_count": certification_archive_count,
+            "diagnostic_archive_count": len(candidates) - certification_archive_count,
             "transform_hash": transform_digest(request, mapping),
             "selection_pass_count": len(selection),
             "selected_genome": None if chosen is None else chosen[0],
@@ -259,12 +397,14 @@ class SearchEngine:
                            "evaluations": evaluations, "budget": budget,
                            "champion_id": champion[0]["id"],
                            "champion_genome_hash": digest(champion[0]["genome"]),
-                           "fitness_snapshot": dict(champion[1])})
+                           "fitness_snapshot": metric_snapshot(
+                               champion[1], self.spec["candidate_gates"]["selection"])})
                 self.emit({"event": "champion_update", "world_id": request.world_id,
                            "island": island, "generation": generation,
                            "organism_id": champion[0]["id"],
                            "genome_hash": digest(champion[0]["genome"]),
-                           "fitness_snapshot": dict(champion[1])})
+                           "fitness_snapshot": metric_snapshot(
+                               champion[1], self.spec["candidate_gates"]["selection"])})
             if generation + 1 == generations:
                 break
             next_populations = []

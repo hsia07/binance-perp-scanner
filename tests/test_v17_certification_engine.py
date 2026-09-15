@@ -3,14 +3,21 @@ import random
 import unittest
 
 from scripts.v17_certification_engine import (SearchEngine, WorldRequest, aggregate,
-                                               empirical_p, make_world_plan, wilson_upper)
+                                               constrained_pareto_rank, empirical_p,
+                                               make_world_plan, phenotype_deduplicate,
+                                               pareto_objective_labels, sample_constraint,
+                                               wilson_upper)
 
 
-def metric(score):
-    return {"n": 200, "effective_anchor_count": 100, "expectancy_r": score,
+def metric(score, n=200, anchors=100, phenotype=None, **changes):
+    result = {"n": n, "effective_anchor_count": anchors, "expectancy_r": score,
+            "lcb_expectancy_r": score,
             "profit_factor": 1.5, "max_drawdown_r": 2.0,
             "positive_month_fraction": .8, "max_symbol_trade_share": .1,
-            "noise_gene_count": 0, "score": score}
+            "noise_gene_count": 0, "complexity": 2, "score": score,
+            "phenotype_hash": phenotype or f"p-{score}-{n}-{anchors}"}
+    result.update(changes)
+    return result
 
 
 class FakeEnv:
@@ -57,6 +64,63 @@ def tiny_spec(count=1):
 
 
 class EngineTests(unittest.TestCase):
+    def test_sparse_perfect_pf_cannot_outrank_sample_qualified_genome(self):
+        gate = tiny_spec()["candidate_gates"]["selection"]
+        gate.update(minimum_trades=100, minimum_effective_anchors=60)
+        sparse = ({"genome": {"x": 1}}, metric(50, n=3, anchors=3,
+                  profit_factor=999.0, lcb_expectancy_r=10.0))
+        qualified = ({"genome": {"x": 2}}, metric(.1, n=100, anchors=60))
+        ranked = constrained_pareto_rank([sparse, qualified], gate)
+        self.assertEqual(ranked[0][0]["genome"]["x"], 2)
+        self.assertFalse(sample_constraint(sparse[1], gate)[0])
+        self.assertTrue(sample_constraint(qualified[1], gate)[0])
+
+    def test_sparse_ranking_uses_distance_to_sample_threshold(self):
+        gate = tiny_spec()["candidate_gates"]["selection"]
+        gate.update(minimum_trades=100, minimum_effective_anchors=60)
+        far = ({"genome": {"x": 1}}, metric(99, n=3, anchors=3, profit_factor=999.0))
+        near = ({"genome": {"x": 2}}, metric(-1, n=99, anchors=60))
+        self.assertEqual(constrained_pareto_rank([far, near], gate)[0][0]["genome"]["x"], 2)
+
+    def test_phenotype_deduplication_keeps_one_deterministic_representative(self):
+        gate = tiny_spec()["candidate_gates"]["selection"]
+        low = ({"genome": {"x": 1}}, metric(.1, phenotype="same"))
+        high = ({"genome": {"x": 2}}, metric(.2, phenotype="same"))
+        unique = phenotype_deduplicate([low, high], gate)
+        self.assertEqual(len(unique), 1)
+        self.assertEqual(unique[0][0]["genome"]["x"], 2)
+
+    def test_dominated_candidate_is_in_a_later_pareto_front(self):
+        gate = tiny_spec()["candidate_gates"]["selection"]
+        dominant = ({"genome": {"x": 1}}, metric(
+            .4, n=250, anchors=180, lcb_expectancy_r=.3,
+            positive_month_fraction=.9, max_drawdown_r=1,
+            max_symbol_trade_share=.05, complexity=1))
+        dominated = ({"genome": {"x": 2}}, metric(
+            .2, n=200, anchors=100, lcb_expectancy_r=.1,
+            positive_month_fraction=.7, max_drawdown_r=3,
+            max_symbol_trade_share=.1, complexity=2))
+        ranked = constrained_pareto_rank([dominated, dominant], gate)
+        self.assertEqual([x[0]["genome"]["x"] for x in ranked], [1, 2])
+
+    def test_qualified_archive_excludes_sparse_when_capacity_is_filled(self):
+        gate = tiny_spec()["candidate_gates"]["selection"]
+        gate.update(minimum_trades=100, minimum_effective_anchors=60)
+        qualified = [({"genome": {"x": i}}, metric(.01 * i, n=100 + i, anchors=60 + i))
+                     for i in range(4)]
+        sparse = [({"genome": {"x": 100 + i}}, metric(100, n=2, anchors=2,
+                  profit_factor=999.0)) for i in range(4)]
+        archive = constrained_pareto_rank(sparse + qualified, gate, limit=4)
+        self.assertTrue(all(sample_constraint(item[1], gate)[0] for item in archive))
+
+    def test_formal_pareto_objective_lock_must_match_engine(self):
+        spec = tiny_spec()
+        spec["execution"]["pareto_objectives"] = pareto_objective_labels()
+        SearchEngine(FakeEnv(), spec)
+        spec["execution"]["pareto_objectives"][0] = "score:max"
+        with self.assertRaisesRegex(ValueError, "Pareto objectives"):
+            SearchEngine(FakeEnv(), spec)
+
     def test_plan_is_fixed_and_seeded_by_kind(self):
         one = make_world_plan(tiny_spec(2)); two = make_world_plan(tiny_spec(2))
         self.assertEqual(one, two)
@@ -66,7 +130,7 @@ class EngineTests(unittest.TestCase):
     def test_repository_spec_locks_exactly_1124_worlds(self):
         import json
         from pathlib import Path
-        spec = json.loads(Path('research_specs/universal_factor_zoo_v17_certification_framework_v2.json').read_text())
+        spec = json.loads(Path('research_specs/universal_factor_zoo_v17_certification_framework_v3.json').read_text())
         plan = make_world_plan(spec)
         self.assertEqual(len(plan), 1124)
         self.assertEqual(sum(x.kind == 'circular' for x in plan), 500)

@@ -52,11 +52,15 @@ def main():
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--result-dir", type=Path, required=True)
     parser.add_argument("--event-dir", type=Path, required=True)
-    parser.add_argument("--spec", type=Path, default=Path("research_specs/universal_factor_zoo_v17_certification_framework_v2.json"))
+    parser.add_argument("--spec", type=Path, default=Path("research_specs/universal_factor_zoo_v17_certification_framework_v3.json"))
     parser.add_argument("--smoke", action="store_true", help="non-certifying 24-evaluation plumbing check")
+    parser.add_argument("--engineering-diagnostic", action="store_true",
+                        help="full-budget non-certifying diagnostic under an explicitly diagnostic spec")
     args = parser.parse_args()
+    if args.smoke and args.engineering_diagnostic:
+        raise SystemExit("--smoke and --engineering-diagnostic are mutually exclusive")
     spec = json.loads(args.spec.read_text())
-    readiness = audit(spec)
+    readiness = audit(spec, allow_diagnostic=args.engineering_diagnostic)
     if not args.smoke and not readiness["search_authorized"]:
         raise SystemExit("BLOCKED: v17 execution locks did not verify")
     requests = {x.world_id: x for x in make_world_plan(spec)}
@@ -80,7 +84,8 @@ def main():
     event_path = args.event_dir / (request.world_id.replace(":", "-") + ".jsonl")
     engine = SearchEngine(env, spec, JsonlTelemetry(event_path))
     result = engine.random_search(request, mapping) if request.kind == "random" else engine.evolve(request, mapping)
-    result["certifying_run"] = not args.smoke
+    result["certifying_run"] = not args.smoke and not args.engineering_diagnostic
+    result["engineering_diagnostic"] = bool(args.engineering_diagnostic)
     result["final_holdout_read"] = False
     atomic_json(args.result_dir / (request.world_id.replace(":", "-") + ".json"), result)
     print(json.dumps({"world": request.world_id, "status": result["status"],

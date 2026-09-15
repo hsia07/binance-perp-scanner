@@ -68,7 +68,7 @@ def main():
     parser.add_argument("--workers", type=int, default=7)
     parser.add_argument("--predecessor")
     parser.add_argument("--review-artifact", type=Path)
-    parser.add_argument("--spec", type=Path, default=Path("research_specs/universal_factor_zoo_v17_certification_framework_v2.json"))
+    parser.add_argument("--spec", type=Path, default=Path("research_specs/universal_factor_zoo_v17_certification_framework_v3.json"))
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text())
     maximum_workers = int(spec["execution"]["maximum_workers"])
