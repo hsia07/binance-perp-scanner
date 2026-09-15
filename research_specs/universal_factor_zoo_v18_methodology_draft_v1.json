@@ -45,8 +45,18 @@
     "block_length_days": 7,
     "resamples": 5000,
     "one_sided_confidence": 0.95,
-    "seed_derivation": "sha256(world_id || genome_hash || partition_id || v18-bootstrap-v1)",
-    "same_method_for_real_random_null_fake": true
+    "seed_derivation": "sha256(world_id || partition_id || v18-bootstrap-v2); genome hash is deliberately excluded",
+    "same_method_for_real_random_null_fake": true,
+    "common_random_numbers_within_world_fold": true,
+    "common_draw_rule": "Generate one fixed uniform block-start stream per world/fold and reuse it for every candidate.",
+    "application_stage": "after phenotype deduplication and deterministic archive cap; never inside the 3840-evaluation evolution hot loop",
+    "block_length_sensitivity_diagnostic_days": [
+      3,
+      7,
+      14
+    ],
+    "binding_block_length_days": 7,
+    "binding_block_length_status": "PROVISIONAL_UNTIL_DEPENDENCE_AND_RUNTIME_AUDIT"
   },
   "train_archive": {
     "minimum_trades": 200,
@@ -73,7 +83,8 @@
     "freeze_count": 1,
     "no_candidate_world_statistic": "NEGATIVE_INFINITY",
     "validation_may_replace_frozen_candidate": false,
-    "note": "A hard worst-fold LCB > 0 would make the 3-of-4 positive rule redundant; this draft uses median LCB > 0 and ranks by the worst fold."
+    "note": "A hard worst-fold LCB > 0 would make the 3-of-4 positive rule redundant; this draft uses median LCB > 0 and ranks by the worst fold.",
+    "ranking_note": "Worst-fold LCB is a lower confidence bound, not an upper bound."
   },
   "screening_ladder": {
     "phase_1_noncertifying": {
@@ -110,6 +121,8 @@
     "factor_registry_frozen": false,
     "seeds_frozen": false,
     "human_reviewed": false,
-    "search_authorized": false
+    "search_authorized": false,
+    "bootstrap_runtime_benchmarked": false,
+    "common_random_number_equivalence_tested": false
   }
 }
