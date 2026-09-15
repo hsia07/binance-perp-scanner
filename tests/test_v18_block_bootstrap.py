@@ -63,4 +63,3 @@ def test_candidate_shape_and_off_grid_trades_fail_closed():
         bootstrap_expectancy(np.zeros(3), np.zeros(3, dtype=int), plan)
     with pytest.raises(ValueError, match="outside the fold grid"):
         aggregate_entry_clusters([10, 20, 30], [15], [1.0])
-

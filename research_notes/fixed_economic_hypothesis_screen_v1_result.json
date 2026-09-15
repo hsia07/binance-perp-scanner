@@ -625,7 +625,7 @@
       "side": "long"
     }
   ],
-  "runner_sha256": "b5b8cb3cfafa1d25895a3b8d201a9b5606f64bba4cda2f7a50dd0010a06c6c09",
+  "runner_sha256": "bcb8d30316ca793f5b712288e9fab87763d15889c583e9c47e95b84545db0aef",
   "schema": 1,
   "selection_performed": false,
   "spec_id": "fixed-economic-hypothesis-screen-v1",

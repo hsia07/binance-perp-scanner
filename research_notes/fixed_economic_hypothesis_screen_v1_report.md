@@ -8,8 +8,8 @@ economic hypotheses and one common exit geometry were fixed in the JSON spec
 before the first outcome evaluation. Every hypothesis is reported individually.
 
 - Spec SHA-256: `e38b01cf43ac4a156bec6ca700389b1018aaf5342cbdb5cbebad72f0c6f4f59c`
-- Result SHA-256: `ce619ca1d93b9787993f77c8f4ff07bb503de9e6e7dc735277eaeff867ef8639`
-- Runner SHA-256: `b5b8cb3cfafa1d25895a3b8d201a9b5606f64bba4cda2f7a50dd0010a06c6c09`
+- Result SHA-256: `949947abc63d62be1dfea089b1891c5016ce915ff5b4b5d1a35ecbb36ae7f894`
+- Runner SHA-256: `bcb8d30316ca793f5b712288e9fab87763d15889c583e9c47e95b84545db0aef`
 - Bootstrap module SHA-256: `32d8c05376e584e1d4cc218555b87890a3143d4386ce5807deccb5fb0e9ca1ca`
 - Vector-cache manifest SHA-256: `f847d8dba4a379fb5f274a023ec719e8fb95279c19b79be0c5ca807b3cd8cb4e`
 - Exit geometry: 1.5 ATR stop, 2.0 ATR take profit, 24-hour maximum hold

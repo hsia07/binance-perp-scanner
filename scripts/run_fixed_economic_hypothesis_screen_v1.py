@@ -244,7 +244,8 @@ def main() -> None:
         "results": results,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
+                           encoding="utf-8", newline="\n")
     print(json.dumps({"status": payload["status"], "passing": payload["hypotheses_passing_diagnostic_gate"], "total": len(results), "output": str(args.output)}, sort_keys=True))
 
 
