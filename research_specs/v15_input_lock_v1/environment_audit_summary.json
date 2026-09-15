@@ -1,0 +1,494 @@
+{
+  "anchors": 2876,
+  "archive_provenance": {
+    "artifacts": [
+      {
+        "downloaded_zip_sha256": "ddbf454541879274035c2b66553256bb3814edbd2292b984b89dd5b48173a252",
+        "head_sha": "761d1cb54258f7be8d525d06e36c14ef285115ca",
+        "id": 10325831153,
+        "members": {
+          "causal_factor_panel.csv.gz": "causal_factor_panel.csv.gz",
+          "funding_cashflow_substrate.csv.gz": "funding_cashflow_substrate.csv.gz",
+          "path_outcome_substrate.csv.gz": "path_outcome_substrate.csv.gz"
+        },
+        "name": "v15-development-substrate-v1",
+        "role": "substrate",
+        "run_id": 34782926882,
+        "sha256": "ddbf454541879274035c2b66553256bb3814edbd2292b984b89dd5b48173a252"
+      },
+      {
+        "downloaded_zip_sha256": "fdbfbfc4c2a08e84b4a21acbbb3dd40bc9154448ca61f07200636d7740338130",
+        "head_sha": "ce2b4feb46cee7a53a1eeb447f119b453cb5759c",
+        "id": 10316899205,
+        "members": {
+          "gene_registry.csv": "gene_registry.csv"
+        },
+        "name": "universal-factor-zoo-v14-gene-registry-v1-fix1",
+        "role": "registry",
+        "run_id": 34756780487,
+        "sha256": "fdbfbfc4c2a08e84b4a21acbbb3dd40bc9154448ca61f07200636d7740338130"
+      },
+      {
+        "downloaded_zip_sha256": "117887b7ede9de5cf0b8428c74bec9adc4aa0a8c1e81c44a3f2338bc06fbd817",
+        "head_sha": "369836ed5edfb7f63f3180f8542fbe84b9d9db40",
+        "id": 10325851231,
+        "members": {
+          "environment_audit_summary.json": "legacy_environment_audit_summary.json"
+        },
+        "name": "v15-substrate-environment-audit-v1",
+        "role": "legacy_audit",
+        "run_id": 34783279372,
+        "sha256": "117887b7ede9de5cf0b8428c74bec9adc4aa0a8c1e81c44a3f2338bc06fbd817"
+      }
+    ],
+    "final_holdout_read": false,
+    "spec_sha256": "dc51c1a6e830a42045b3d0ffaa98d4f944662339b8a4c55ec7f064b985eb4b2b"
+  },
+  "audit_spec_sha256": "dc51c1a6e830a42045b3d0ffaa98d4f944662339b8a4c55ec7f064b985eb4b2b",
+  "candidate_scoring_performed": false,
+  "certified_edge": false,
+  "deployment_certified": false,
+  "development_path_labels_read_for_integrity": true,
+  "excluded_metadata": [
+    "eligible_universe_n",
+    "funding_basis_available",
+    "open_interest_positioning_available",
+    "selected_universe_n",
+    "trailing_7d_bar_count"
+  ],
+  "final_holdout_read": false,
+  "full_48h_rows": 806035,
+  "funding_endpoint_coverage": {
+    "funding_rate_sum_down_0p5atr_first_hit": {
+      "missing_required_rows": 128,
+      "required_rows": 738996
+    },
+    "funding_rate_sum_down_1p0atr_first_hit": {
+      "missing_required_rows": 278,
+      "required_rows": 669438
+    },
+    "funding_rate_sum_down_1p5atr_first_hit": {
+      "missing_required_rows": 480,
+      "required_rows": 601413
+    },
+    "funding_rate_sum_down_2p0atr_first_hit": {
+      "missing_required_rows": 742,
+      "required_rows": 533585
+    },
+    "funding_rate_sum_down_3p0atr_first_hit": {
+      "missing_required_rows": 1220,
+      "required_rows": 408298
+    },
+    "funding_rate_sum_hold_12h": {
+      "missing_required_rows": 600,
+      "required_rows": 805263
+    },
+    "funding_rate_sum_hold_1h": {
+      "missing_required_rows": 0,
+      "required_rows": 805263
+    },
+    "funding_rate_sum_hold_24h": {
+      "missing_required_rows": 1200,
+      "required_rows": 805263
+    },
+    "funding_rate_sum_hold_3h": {
+      "missing_required_rows": 0,
+      "required_rows": 805263
+    },
+    "funding_rate_sum_hold_48h": {
+      "missing_required_rows": 2400,
+      "required_rows": 805263
+    },
+    "funding_rate_sum_hold_6h": {
+      "missing_required_rows": 300,
+      "required_rows": 805263
+    },
+    "funding_rate_sum_up_0p5atr_first_hit": {
+      "missing_required_rows": 71,
+      "required_rows": 725814
+    },
+    "funding_rate_sum_up_1p0atr_first_hit": {
+      "missing_required_rows": 138,
+      "required_rows": 648508
+    },
+    "funding_rate_sum_up_1p5atr_first_hit": {
+      "missing_required_rows": 184,
+      "required_rows": 574924
+    },
+    "funding_rate_sum_up_2p0atr_first_hit": {
+      "missing_required_rows": 197,
+      "required_rows": 506633
+    },
+    "funding_rate_sum_up_3p0atr_first_hit": {
+      "missing_required_rows": 181,
+      "required_rows": 389203
+    }
+  },
+  "gene_columns": [
+    "median_daily_quotevol_7d",
+    "ret_1h",
+    "ret_6h",
+    "ret_24h",
+    "ret_72h",
+    "ret_7d",
+    "realized_vol_24h",
+    "realized_vol_7d",
+    "range_24h",
+    "range_7d",
+    "distance_to_24h_high",
+    "distance_to_24h_low",
+    "distance_to_7d_high",
+    "distance_to_7d_low",
+    "atr14_1h_pct",
+    "quotevol_6h",
+    "quotevol_24h",
+    "quotevol_7d",
+    "quotevol_6h_vs_7d_mean6h",
+    "liquidity_percentile",
+    "ret_6h_percentile",
+    "ret_24h_percentile",
+    "ret_7d_percentile",
+    "rv_24h_percentile",
+    "volume_impulse_percentile",
+    "breadth_24h_positive",
+    "breadth_24h_gt3pct",
+    "breadth_7d_positive",
+    "median_ret_24h",
+    "median_ret_7d",
+    "dispersion_ret_24h",
+    "btc_ret_6h",
+    "btc_ret_24h",
+    "btc_ret_7d",
+    "btc_realized_vol_24h",
+    "btc_range_7d",
+    "latest_realized_funding",
+    "realized_funding_sum_24h",
+    "realized_funding_sum_72h",
+    "premium_last_completed",
+    "premium_mean_6h",
+    "premium_mean_24h",
+    "premium_z_7d",
+    "mark_minus_index_pct_last_completed",
+    "funding_percentile",
+    "premium_percentile",
+    "open_interest_change_6h",
+    "open_interest_change_24h",
+    "open_interest_change_72h",
+    "open_interest_value_change_24h",
+    "top_trader_long_short_ratio_last",
+    "global_long_short_ratio_last",
+    "taker_long_short_ratio_last",
+    "oi_change_24h_percentile"
+  ],
+  "gene_count": 54,
+  "gene_finite_coverage": {
+    "atr14_1h_pct": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "breadth_24h_gt3pct": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "breadth_24h_positive": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "breadth_7d_positive": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "btc_range_7d": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "btc_realized_vol_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "btc_ret_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "btc_ret_6h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "btc_ret_7d": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "dispersion_ret_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "distance_to_24h_high": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "distance_to_24h_low": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "distance_to_7d_high": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "distance_to_7d_low": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "funding_percentile": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "global_long_short_ratio_last": {
+      "selection": 0.9989384684147795,
+      "train": 0.9966581982164295,
+      "validation": 0.9991941391941392
+    },
+    "latest_realized_funding": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "liquidity_percentile": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "mark_minus_index_pct_last_completed": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "median_daily_quotevol_7d": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "median_ret_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "median_ret_7d": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "oi_change_24h_percentile": {
+      "selection": 0.9984961635876043,
+      "train": 0.995479543086545,
+      "validation": 0.9991941391941392
+    },
+    "open_interest_change_24h": {
+      "selection": 0.9984961635876043,
+      "train": 0.995479543086545,
+      "validation": 0.9991941391941392
+    },
+    "open_interest_change_6h": {
+      "selection": 0.9984961635876043,
+      "train": 0.9965870960508216,
+      "validation": 0.9991941391941392
+    },
+    "open_interest_change_72h": {
+      "selection": 0.9984821960667462,
+      "train": 0.9954658695931589,
+      "validation": 0.9991895604395604
+    },
+    "open_interest_value_change_24h": {
+      "selection": 0.9984961635876043,
+      "train": 0.995479543086545,
+      "validation": 0.9991941391941392
+    },
+    "premium_last_completed": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "premium_mean_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 0.9999954212454213
+    },
+    "premium_mean_6h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 0.9999816849816849
+    },
+    "premium_percentile": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "premium_z_7d": {
+      "selection": 1.0,
+      "train": 0.9999972653013228,
+      "validation": 0.9999771062271062
+    },
+    "quotevol_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "quotevol_6h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "quotevol_6h_vs_7d_mean6h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "quotevol_7d": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "range_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "range_7d": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "realized_funding_sum_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 0.9998901098901098
+    },
+    "realized_funding_sum_72h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 0.99996336996337
+    },
+    "realized_vol_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "realized_vol_7d": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "ret_1h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "ret_24h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "ret_24h_percentile": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "ret_6h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "ret_6h_percentile": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "ret_72h": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "ret_7d": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "ret_7d_percentile": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "rv_24h_percentile": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    },
+    "taker_long_short_ratio_last": {
+      "selection": 0.998812760727056,
+      "train": 0.9962726057029406,
+      "validation": 0.9990521978021978
+    },
+    "top_trader_long_short_ratio_last": {
+      "selection": 0.9989338125744934,
+      "train": 0.9966499941203979,
+      "validation": 0.9991758241758242
+    },
+    "volume_impulse_percentile": {
+      "selection": 1.0,
+      "train": 1.0,
+      "validation": 1.0
+    }
+  },
+  "input_timestamp_columns_checked": [],
+  "invalid_atr_on_full_path_rows": 772,
+  "key_coverage_equal": true,
+  "key_unique": true,
+  "max_anchor_ms": 1756663200000,
+  "min_anchor_ms": 1694563200000,
+  "missing_funding_policy": "fail_closed_in_outcome_never_zero_fill",
+  "partitions": {
+    "selection": {
+      "effective_anchors_available": 716,
+      "eligible_rows_after_48h_purge": 214784,
+      "purged_rows": 2400,
+      "raw_rows": 217184,
+      "usable_rows": 214588
+    },
+    "train": {
+      "effective_anchors_available": 1408,
+      "eligible_rows_after_48h_purge": 365671,
+      "purged_rows": 2388,
+      "raw_rows": 368059,
+      "usable_rows": 365247
+    },
+    "validation": {
+      "effective_anchors_available": 728,
+      "eligible_rows_after_48h_purge": 218400,
+      "purged_rows": 2400,
+      "raw_rows": 220800,
+      "usable_rows": 218240
+    }
+  },
+  "point_in_time_lineage_independently_revalidated": false,
+  "quarantined_incomplete_path_rows": 8,
+  "rows": 806043,
+  "scope": "FULL_ROW_INPUT_INTEGRITY_NOT_STRATEGY_CERTIFICATION",
+  "search_authorized": false,
+  "search_started": false,
+  "status": "PASS",
+  "symbols": 565
+}

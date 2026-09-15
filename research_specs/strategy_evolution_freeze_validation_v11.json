@@ -1,0 +1,87 @@
+{
+  "version": "strategy_evolution_freeze_validation_v11",
+  "research_only": true,
+  "order_placement": false,
+  "engine_frozen_before_first_result": true,
+  "source": "backtest_results/structure_v3_7/candidate_trades_v37.csv",
+  "evolution_start_utc": "2023-09-13T00:00:00Z",
+  "freeze_utc": "2024-09-13T00:00:00Z",
+  "validation_end_utc": "2025-09-13T00:00:00Z",
+  "locked_final_holdout_start_utc": "2025-09-13T00:00:00Z",
+  "worlds": {
+    "real_seed_count": 30,
+    "null_seed_count": 30,
+    "base_seed": 20260913,
+    "null_method": "shuffle net_r within each UTC calendar month across evolution+validation development rows; preserve feature rows and each month's exact return distribution"
+  },
+  "ecology": {
+    "islands": 8,
+    "population_per_island": 64,
+    "grace_seasons": 3,
+    "cull_fraction_per_season": 0.25,
+    "crossover_probability": 0.50,
+    "mutation_probability_per_gene": 0.08,
+    "migration_every_seasons": 4,
+    "migrants_per_island": 1,
+    "elite_parent_fraction": 0.50,
+    "minimum_parent_trades": 5,
+    "maximum_exact_clones_per_island": 1
+  },
+  "fitness": {
+    "prior_zero_r_trades": 12,
+    "lcb_z": 1.0,
+    "pf_cap": 3.0,
+    "drawdown_penalty": 0.025,
+    "complexity_penalty": 0.012,
+    "positive_season_weight": 0.10,
+    "log_pf_weight": 0.10,
+    "activity_weight": 0.05,
+    "lcb_avg_r_weight": 0.60,
+    "activity_full_credit_trades": 24,
+    "maturity_half_life_trades": 12
+  },
+  "freeze_selection": {
+    "minimum_evolution_trades": 8,
+    "minimum_age_seasons": 4,
+    "top_unique_genomes_per_world": 20
+  },
+  "validation_gate": {
+    "minimum_validation_trades": 8,
+    "minimum_pf": 1.05,
+    "minimum_avg_r": 0.02,
+    "maximum_drawdown_r": 12.0,
+    "top_genomes_per_world_for_gene_frequency": 5
+  },
+  "genome": {
+    "event_return_min": [0.15, 0.175, 0.20, 0.225, 0.25, 0.30],
+    "target_rr_min": [1.50, 1.75, 2.00, 2.25, 2.50],
+    "risk_pct_max": [0.015, 0.020, 0.025, 0.030],
+    "confluence_min": [0, 2, 3, 4],
+    "require_fib": [false, true],
+    "require_fvg": [false, true],
+    "require_neckline_retest": [false, true],
+    "require_double_pattern": [false, true],
+    "require_one_hour_confirm": [false, true],
+    "require_four_hour_ok": [false, true],
+    "veto_risk_off": [false, true],
+    "veto_strong_btc_momentum": [false, true],
+    "require_alt_hot": [false, true],
+    "veto_high_vol": [false, true],
+    "veto_deep_drawdown": [false, true],
+    "require_v37_ready": [false, true],
+    "behavior_event_n_min": [0, 5, 10, 20],
+    "pump_reversal_rate_min": [0.0, 0.2, 0.3, 0.4, 0.5],
+    "btc_7d_range_max": [999.0, 0.10, 0.20, 0.30]
+  },
+  "anti_overfit": [
+    "Evolution and frozen validation are temporally separated before the first v11 result.",
+    "Organisms may mutate/crossover/cull only before freeze_utc.",
+    "At freeze_utc selected genomes are immutable; validation contains no breeding, mutation, migration, culling or parameter changes.",
+    "Every organism sees every evolution trade matching its genome; there is no random execution-slot advantage.",
+    "Small-sample fitness is strongly shrunk toward zero and ranked using a lower-confidence-bound expectancy term.",
+    "The exact same frozen engine is run on 30 real worlds and 30 monthly-shuffled null worlds.",
+    "2025-09-13 onward remains locked and unread.",
+    "Do not retune v11 after observing results. Any redesign must be a new major research version.",
+    "v11 validates evolutionary filter search only; Entry/SL/TP bar-level evolution remains a later project if this engine beats null."
+  ]
+}

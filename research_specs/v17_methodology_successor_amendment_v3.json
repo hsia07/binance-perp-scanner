@@ -1,0 +1,137 @@
+{
+  "execution_boundary": {
+    "all_1124_worlds_restart_from_zero": true,
+    "diagnostic_results_imported": false,
+    "final_holdout_read": false,
+    "formal_launch_blocked_until_human_review": false,
+    "new_seed_required": true,
+    "predecessor_results_imported": false
+  },
+  "full_budget_engineering_diagnostic": {
+    "actual_train_metric_calls": 3840,
+    "final_island_champion_effective_anchor_range": [
+      75,
+      175
+    ],
+    "final_island_champion_trade_range": [
+      108,
+      309
+    ],
+    "interpretation": "The sparse PF=999 failure mode disappeared while Validation still rejected the frozen candidate.",
+    "search_seed_reused_for_mechanical_comparison_only": 170017,
+    "selection_pass_count": 2,
+    "status": "NON_CERTIFYING_CONTAMINATED_ENGINEERING_EVIDENCE",
+    "train_sample_qualified_count": 2684,
+    "validation_expectancy_r": -0.05948780406060905,
+    "validation_gate_pass": false,
+    "world": "real:0000"
+  },
+  "human_review": {
+    "approved_at_utc": "2026-09-15T04:40:10Z",
+    "authorization": "User explicitly wrote: \u540c\u610f\u555f\u52d5 e",
+    "reviewer": "workspace_user"
+  },
+  "incident": {
+    "completed_result_bundle_sha256": "598c17923bae30b510cb846575ec345bdaac5650f365ead76cda22108f2d02ba",
+    "completed_worlds": 16,
+    "evidence_use": "diagnostic_only_never_reused",
+    "reason": "Post-launch telemetry revealed final-generation island champions dominated by 2-5 trade zero-loss genomes; fixed primary real:0000 had no Selection candidate and all 12 Real worlds failed Validation. Search objective is underpowered and the overall PASS outcome is mathematically impossible."
+  },
+  "methodology_change": {
+    "hall_of_fame_rule": "sample_qualified_candidates_always_precede_sparse_diagnostics",
+    "pareto_objectives": [
+      "lcb_expectancy_r:max",
+      "effective_anchor_count:max",
+      "positive_month_fraction:max",
+      "max_drawdown_r:min",
+      "max_symbol_trade_share:min",
+      "complexity:min"
+    ],
+    "phenotype_deduplication": "exact_trade_set_plus_side_and_exit_parameters",
+    "sample_constraints": {
+      "minimum_effective_anchor_timestamps": 60,
+      "minimum_train_trades": 100
+    },
+    "scalar_score_role": "deterministic_tie_break_only_inside_a_pareto_front",
+    "selection_policy": "sample_constraint_domination_then_pareto_fronts_with_crowding"
+  },
+  "post_universe_correction_diagnostics": {
+    "interpretation": "Both searches retained mature sample-qualified populations; Real and no-edge fake candidates failed frozen Validation, and pegged base symbols were absent from replayed trades.",
+    "records": {
+      "fake-0000": {
+        "actual_train_metric_calls": 3840,
+        "certification_archive_count": 40,
+        "certifying_run": false,
+        "engineering_diagnostic": true,
+        "selection_pass_count": 2,
+        "train_sample_qualified_count": 2627,
+        "usdcusdt_in_validation_trade_sample": false,
+        "validation_expectancy_r": -0.04030781491444661,
+        "validation_gate_pass": false,
+        "validation_profit_factor": 0.8787070897663926
+      },
+      "real-0000": {
+        "actual_train_metric_calls": 3840,
+        "certification_archive_count": 40,
+        "certifying_run": false,
+        "engineering_diagnostic": true,
+        "selection_pass_count": 4,
+        "train_sample_qualified_count": 2644,
+        "usdcusdt_in_validation_trade_sample": false,
+        "validation_expectancy_r": -0.05878164261139318,
+        "validation_gate_pass": false,
+        "validation_profit_factor": 0.6432915771279962
+      }
+    },
+    "spec_path": "C:\\v17_e_diagnostic_20260915_b\\diagnostic_spec.json",
+    "status": "NON_CERTIFYING_CONTAMINATED_ENGINEERING_EVIDENCE"
+  },
+  "predecessor": "codex-v17-20260914-d",
+  "predecessor_terminal_state": "STOPPED",
+  "proposed_successor_run_id": "codex-v17-20260915-e",
+  "schema_version": "v17-methodology-successor-amendment-v3",
+  "status": "PREREGISTERED_SUCCESSOR_HUMAN_REVIEWED",
+  "unchanged": [
+    "12 real worlds with real:0000 fixed primary",
+    "12 equal-budget random worlds",
+    "500 circular and 500 within-month null worlds",
+    "100 no-edge fake worlds",
+    "3840 Train evaluations per world",
+    "Selection freezes before Validation",
+    "clustered effective-anchor metrics",
+    "fixed costs and candidate gates",
+    "no optional stopping",
+    "Final remains unread"
+  ],
+  "universe_correction": {
+    "cache_directory": ".v17_vector_cache_v2",
+    "depegged_asset_retained": "USTC",
+    "economic_rule": "USDT-quoted perpetuals excluding dollar-pegged base assets",
+    "eligible_rows": 751181,
+    "excluded_non_usdt_rows": 53050,
+    "excluded_pegged_base_rows": 1812,
+    "excluded_symbols_present_in_locked_input": [
+      "USDCUSDT"
+    ],
+    "pegged_base_assets": [
+      "BUSD",
+      "DAI",
+      "FDUSD",
+      "PYUSD",
+      "TUSD",
+      "USD1",
+      "USDC",
+      "USDE",
+      "USDP"
+    ],
+    "raw_rows": 806043,
+    "trigger": "Diagnostic trade replay exposed USDCUSDT with return -16.6488R because fixed cost was divided by near-zero ATR.",
+    "usdc_atr14_1h_pct_median": 8.79525714169536e-05,
+    "vector_cache_manifest_sha256": "f847d8dba4a379fb5f274a023ec719e8fb95279c19b79be0c5ca807b3cd8cb4e",
+    "vector_cache_matrix_sha256": "01f6252bb87dae3118bc74436aad59c460ec73a4c84d40d15ce3a4483f629341",
+    "vector_cache_shape": [
+      548,
+      751181
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "spec_id": "v15-engine-integrity-fix1",
+  "status": "LOCKED_REPAIR_AFTER_DISCOVERY",
+  "baseline_commit": "c19b7a0ef8d1bbc63e3fa7f6112c0f4f8610d14f",
+  "search_authorized": false,
+  "input_manifest_sha256": null,
+  "expected_rows": 806043,
+  "expected_gene_count": 54,
+  "partition_purge_hours": 48,
+  "final_holdout_read": false,
+  "certified_edge": false,
+  "deployment_certified": false,
+  "source_sha256": {
+    "scripts/v15_integrity_fix1.py": "da4bd147e83da464b5f384e8f3b6a228bec25a1bc2a8b2b6e966aac3723f0ea9",
+    "scripts/universal_evolution_v15_core_fix1.py": "2703fe168335d11d6a4d2de0633fccc0ef019e41bec9c674c77c94113c2ca0d3",
+    "scripts/run_universal_factor_zoo_v15_stage1_fix1.py": "d6f154739eee759aa91b75fd8c05835528905ee7274cdde1bbb045f5f122d5e6",
+    "scripts/aggregate_v15_stage1_fix1.py": "d624a66cbcbe2af313d7dc727e3f96e5f631f52eb486fa5a68b064da6bc63a95",
+    "research_specs/universal_factor_zoo_v15_prereg_v1.json": "2bc8da426db9e25f00a3ffe9ba3403fd00d146df2336fa69643a833dc761b263",
+    "research_specs/universal_factor_zoo_v15_engine_implementation_v1.json": "20380a614f0bf64e73342c9cf8e9d2be2df65e39c740de50913418589052d533"
+  },
+  "semantics": {
+    "genes": "frozen_registry_enabled_54_no_metadata_or_availability",
+    "drawdown": "exit_time_realized_R_net_simultaneous_exits_not_mark_to_market",
+    "positive_months": "all_UTC_calendar_months_in_partition_exit_month_assignment",
+    "budget": "1536_actual_train_metric_calls_per_world_report_unique_genomes_separately",
+    "boundary": "anchor_plus_48h_strictly_before_exclusive_partition_end",
+    "no_candidate_world": "negative_infinity_in_median_denominator",
+    "continuation": "real_validation_pass_worlds_ge_1_and_real_median_gt_random_and_pooled_null",
+    "performance_gate_changes": false,
+    "after_discovery_amendment": true
+  },
+  "next_action": "VERIFY_AND_LOCK_REAL_DEVELOPMENT_INPUTS_THEN_PREFLIGHT_NO_FINAL"
+}

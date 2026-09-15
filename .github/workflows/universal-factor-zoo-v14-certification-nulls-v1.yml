@@ -1,0 +1,141 @@
+name: Universal Factor Zoo v14 Certification Nulls v1
+
+on:
+  push:
+    branches:
+      - research/v14-certification-nulls-v1
+    paths:
+      - research_specs/universal_factor_zoo_v14_certification_nulls_v1.json
+      - scripts/run_universal_factor_zoo_v14_certification_nulls_v1.py
+      - .github/workflows/universal-factor-zoo-v14-certification-nulls-v1.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Compile certification runner
+        run: python -m py_compile scripts/run_universal_factor_zoo_v14_certification_nulls_v1.py scripts/universal_evolution_v14_core.py scripts/universal_evolution_v14_core_fix1.py
+      - name: Download frozen Stage 1 aggregate
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-universal-evolution-v1-aggregate-fix
+          path: stage1
+          run-id: 34759747522
+          github-token: ${{ github.token }}
+      - name: Verify certification prereg and frozen Stage 1 statistics
+        run: |
+          python - <<'PY'
+          import glob,json
+          c=json.load(open('research_specs/universal_factor_zoo_v14_certification_nulls_v1.json'))
+          b=json.load(open('research_specs/universal_factor_zoo_v14_universal_evolution_v1.json'))
+          assert c['status']=='PREREGISTERED_BEFORE_CERTIFICATION_NULLS'
+          assert c['null_design']['world_count']==200
+          assert c['null_design']['families']['symbolwise_circular_outcome_shift']==100
+          assert c['null_design']['families']['within_month_outcome_permutation']==100
+          assert c['null_design']['evaluations_per_world']==b['evolution']['evaluations_per_world']==1536
+          assert c['certification_test']['family_alpha']==0.05
+          assert c['certification_test']['hardest_preregistered_null_is_binding'] is True
+          p=glob.glob('stage1/**/summary.json',recursive=True)
+          assert len(p)==1,p
+          s=json.load(open(p[0]))
+          o=c['locked_observed_stage1_statistics']
+          assert s['final_holdout_read'] is False
+          assert s['real']['worlds']==o['real_worlds']==8
+          assert s['real']['validation_pass_worlds']==o['real_validation_pass_worlds']==3
+          assert abs(s['real']['median_best_validation_score']-o['real_median_best_validation_score'])<1e-12
+          assert abs(s['best_real_world']['best_validation_score']-o['best_real_validation_score'])<1e-12
+          assert b['anti_overfit']['do_not_open_final_holdout'] is True
+          print({'status':'CERT_PREFLIGHT_PASS','stage1_summary':p[0]})
+          PY
+
+  nulls:
+    needs: preflight
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - name: Download frozen factor parent
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - name: Download corrected path substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          run-id: 34756702120
+          github-token: ${{ github.token }}
+      - name: Download corrected gene registry
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          run-id: 34756780487
+          github-token: ${{ github.token }}
+      - name: Run 10 preregistered certification Null worlds
+        run: python scripts/run_universal_factor_zoo_v14_certification_nulls_v1.py --mode group --group ${{ matrix.group }} --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-cert-null-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
+
+  aggregate:
+    needs: nulls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - name: Download certification null parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: v14-cert-null-*
+          path: parts
+          merge-multiple: false
+      - name: Download frozen Stage 1 aggregate
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-universal-evolution-v1-aggregate-fix
+          path: stage1
+          run-id: 34759747522
+          github-token: ${{ github.token }}
+      - name: Aggregate 200 Null worlds with binding family test
+        run: python scripts/run_universal_factor_zoo_v14_certification_nulls_v1.py --mode aggregate --parts parts --stage1 stage1 --out final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-certification-nulls-v1
+          path: final/
+          if-no-files-found: error

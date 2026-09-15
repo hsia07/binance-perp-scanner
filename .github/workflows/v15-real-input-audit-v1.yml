@@ -1,0 +1,59 @@
+name: v15 real Development input audit v1 (NO SEARCH NO FINAL)
+
+on:
+  push:
+    branches: [research/v15-engine-integrity-fix1]
+    paths:
+      - .github/workflows/v15-real-input-audit-v1.yml
+      - scripts/fetch_v15_locked_inputs_v1.py
+      - scripts/audit_v15_real_inputs_v1.py
+      - tests/test_v15_real_input_audit_v1.py
+      - research_specs/v15_real_input_audit_v1.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned numerical dependencies
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3
+      - name: Run integrity and audit regression tests
+        run: |
+          python -m unittest discover -s tests -p test_v15_engine_integrity_fix1.py -v
+          python -m unittest discover -s tests -p test_v15_real_input_audit_v1.py -v
+      - name: Fetch only hash-pinned Development archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/fetch_v15_locked_inputs_v1.py --spec research_specs/v15_real_input_audit_v1.json --out verified_inputs
+      - name: Full-row audit and loader preflight without scoring
+        run: |
+          python scripts/audit_v15_real_inputs_v1.py \
+            --root verified_inputs --out input_audit \
+            --parent research_specs/universal_factor_zoo_v15_prereg_v1.json \
+            --impl research_specs/universal_factor_zoo_v15_engine_implementation_v1.json \
+            --repair research_specs/universal_factor_zoo_v15_engine_integrity_fix1.json \
+            --audit-spec research_specs/v15_real_input_audit_v1.json
+      - name: Preserve audit evidence (not strategy results)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-real-input-audit-v1
+          path: |
+            input_audit/
+            verified_inputs/archive_provenance.json
+          if-no-files-found: warn

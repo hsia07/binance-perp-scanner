@@ -1,0 +1,25 @@
+name: Universal Factor Zoo v17 Certification Framework v2 Preflight
+on:
+  push:
+    branches: [research/v17-certification-framework-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests -p 'test_v17*.py' -v
+      - name: Record readiness separately from declaration checks
+        run: |
+          python scripts/audit_v17_readiness.py research_specs/universal_factor_zoo_v17_certification_framework_v2.json > /tmp/v17-readiness.json || test "$?" -eq 2
+          cat /tmp/v17-readiness.json
+      - run: python scripts/preflight_v17_certification_framework_v2.py --spec research_specs/universal_factor_zoo_v17_certification_framework_v2.json --out /tmp/v17-preflight.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v17-certification-framework-preflight-v2
+          path: |
+            /tmp/v17-preflight.json
+            /tmp/v17-readiness.json
+

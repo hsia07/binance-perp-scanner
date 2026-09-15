@@ -1,0 +1,128 @@
+{
+  "spec_id": "universal-factor-zoo-v18-methodology-draft-v1",
+  "status": "DRAFT_NOT_AUTHORIZED_FOR_SEARCH_OR_CERTIFICATION",
+  "adaptive_evidence": [
+    "codex-v17-20260915-e",
+    "research_notes/v17_e_failure_autopsy_20260915.md",
+    "research_notes/v18_external_review_decision_20260915.md"
+  ],
+  "purpose": "Executable-design precursor for a temporally stable selector. All historical Development results are adaptive; only the future Final can provide new blind evidence.",
+  "known_v17_lcb_limitation": {
+    "method": "anchor-cluster analytic standard error with prior shrinkage",
+    "z": 1.0,
+    "interpretation": "approximately one standard error, not a one-sided 95% confidence bound",
+    "v18_action": "replace with fixed-seed moving-block bootstrap before any search"
+  },
+  "development": {
+    "evolution_train": [
+      "2023-09-13T00:00:00Z",
+      "2024-09-01T00:00:00Z"
+    ],
+    "walk_forward_folds": [
+      [
+        "2024-09-01T00:00:00Z",
+        "2024-12-01T00:00:00Z"
+      ],
+      [
+        "2024-12-01T00:00:00Z",
+        "2025-03-01T00:00:00Z"
+      ],
+      [
+        "2025-03-01T00:00:00Z",
+        "2025-06-01T00:00:00Z"
+      ],
+      [
+        "2025-06-01T00:00:00Z",
+        "2025-09-01T00:00:00Z"
+      ]
+    ],
+    "boundary_purge_hours": 48,
+    "blind_status": "ALL_DEVELOPMENT_ADAPTIVE_AFTER_V17_E"
+  },
+  "cluster_confidence": {
+    "cashflow_cluster": "all simultaneous exits at one anchor timestamp",
+    "resampling": "moving_block_bootstrap_over_chronological_anchor_clusters",
+    "block_length_days": 7,
+    "resamples": 5000,
+    "one_sided_confidence": 0.95,
+    "seed_derivation": "sha256(world_id || partition_id || v18-bootstrap-v2); genome hash is deliberately excluded",
+    "same_method_for_real_random_null_fake": true,
+    "common_random_numbers_within_world_fold": true,
+    "common_draw_rule": "Generate one fixed uniform block-start stream per world/fold and reuse it for every candidate.",
+    "application_stage": "after phenotype deduplication and deterministic archive cap; never inside the 3840-evaluation evolution hot loop",
+    "block_length_sensitivity_diagnostic_days": [
+      3,
+      7,
+      14
+    ],
+    "binding_block_length_days": 7,
+    "binding_block_length_status": "PROVISIONAL_UNTIL_DEPENDENCE_AND_RUNTIME_AUDIT"
+  },
+  "train_archive": {
+    "minimum_trades": 200,
+    "minimum_effective_anchor_timestamps": 120,
+    "expectancy_operator": ">",
+    "minimum_expectancy_r": 0.0,
+    "cluster_lcb_operator": ">",
+    "minimum_cluster_lcb_expectancy_r": 0.0,
+    "phenotype_deduplicate_before_cap": true,
+    "maximum_candidates": 20
+  },
+  "walk_forward_selector": {
+    "per_fold_minimum_trades": 50,
+    "per_fold_minimum_effective_anchor_timestamps": 30,
+    "minimum_positive_expectancy_folds": 3,
+    "minimum_median_fold_cluster_lcb_r": 0.0,
+    "ranking": [
+      "worst_fold_cluster_lcb_r:max",
+      "median_fold_cluster_lcb_r:max",
+      "maximum_fold_drawdown_r:min",
+      "complexity:min",
+      "genome_hash:ascending"
+    ],
+    "freeze_count": 1,
+    "no_candidate_world_statistic": "NEGATIVE_INFINITY",
+    "validation_may_replace_frozen_candidate": false,
+    "note": "A hard worst-fold LCB > 0 would make the 3-of-4 positive rule redundant; this draft uses median LCB > 0 and ranks by the worst fold.",
+    "ranking_note": "Worst-fold LCB is a lower confidence bound, not an upper bound."
+  },
+  "screening_ladder": {
+    "phase_1_noncertifying": {
+      "remaining_real_worlds": 10,
+      "fake_worlds": 20,
+      "purpose": "catastrophic failure screen only",
+      "fake_fkr_claim_allowed": false
+    },
+    "phase_2_full_development_audit": {
+      "real": 12,
+      "random_equal_budget": 12,
+      "circular_null": 500,
+      "within_month_null": 500,
+      "fake": 100
+    },
+    "phase_3_final": {
+      "window": [
+        "2026-09-14T00:00:00Z",
+        "2027-03-14T00:00:00Z"
+      ],
+      "currently_complete": false,
+      "open_once": true
+    }
+  },
+  "binding_statistics": {
+    "end_to_end_pipeline_null_distribution": true,
+    "dsr": "diagnostic_only",
+    "cpcv_pbo": "diagnostic_only",
+    "false_king": "one_sided_95_percent_wilson_upper_at_most_0.05"
+  },
+  "implementation": {
+    "engine_complete": false,
+    "tests_complete": false,
+    "factor_registry_frozen": false,
+    "seeds_frozen": false,
+    "human_reviewed": false,
+    "search_authorized": false,
+    "bootstrap_runtime_benchmarked": false,
+    "common_random_number_equivalence_tested": false
+  }
+}

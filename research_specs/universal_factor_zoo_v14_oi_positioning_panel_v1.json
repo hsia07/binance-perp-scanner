@@ -1,0 +1,69 @@
+{
+  "version": "universal_factor_zoo_v14_oi_positioning_panel_v1",
+  "research_only": true,
+  "status": "PREREGISTERED_BEFORE_BUILD",
+  "purpose": "Add timestamp-causal open-interest and positioning features to the frozen Core Basis Panel without reading strategy outcomes, future-return labels, or Final Holdout data.",
+  "parent_lock": {
+    "workflow_run_id": 34731409165,
+    "head_sha": "1b406deebc45f41da3f2f355ff94598750a2c4e5",
+    "artifact_id": 10310320849,
+    "artifact_name": "universal-factor-zoo-v14-core-basis-panel-v1",
+    "artifact_digest": "sha256:741e87162ebdfcdaa9f487d6b487766efbd626fb1846247e55f69ff7bf0a26d6",
+    "rows_expected": 806043,
+    "integrity_status": "PASS"
+  },
+  "source": {
+    "archive_family": "metrics",
+    "base": "https://data.binance.vision/data/futures/um/daily/metrics",
+    "timestamp_field": "create_time",
+    "current_snapshot_rule": "latest create_time strictly before anchor_t with age <= 10 minutes",
+    "lag_snapshot_rule": "latest create_time at or before target lag timestamp with age <= 10 minutes",
+    "no_forward_fill_across_missing_day_or_listing_gap": true
+  },
+  "official_semantics_lock": {
+    "sum_open_interest": "Open interest quantity reported by Binance open-interest statistics.",
+    "sum_open_interest_value": "Open interest notional/value reported by Binance open-interest statistics.",
+    "count_toptrader_long_short_ratio": "Top-trader long/short ACCOUNT ratio: top 20% users by margin balance, each account counted once.",
+    "sum_toptrader_long_short_ratio": "Top-trader long/short POSITION ratio: long versus short position amount among top 20% users by margin balance.",
+    "count_long_short_ratio": "Global long/short ACCOUNT ratio.",
+    "sum_taker_long_short_vol_ratio": "Taker buy/sell volume ratio.",
+    "documentation_basis": [
+      "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Open-Interest-Statistics",
+      "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Top-Trader-Long-Short-Ratio",
+      "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Top-Trader-Long-Short-Position-Ratio",
+      "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Long-Short-Ratio",
+      "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Taker-BuySell-Volume"
+    ]
+  },
+  "features": [
+    "open_interest_change_6h",
+    "open_interest_change_24h",
+    "open_interest_change_72h",
+    "open_interest_value_change_24h",
+    "top_trader_long_short_ratio_last",
+    "global_long_short_ratio_last",
+    "taker_long_short_ratio_last",
+    "oi_change_24h_percentile",
+    "open_interest_positioning_available"
+  ],
+  "field_mapping": {
+    "top_trader_long_short_ratio_last": "sum_toptrader_long_short_ratio",
+    "global_long_short_ratio_last": "count_long_short_ratio",
+    "taker_long_short_ratio_last": "sum_taker_long_short_vol_ratio"
+  },
+  "cross_sectional_rule": "oi_change_24h_percentile is average-rank percentile within the same anchor and only among rows where open_interest_change_24h is available.",
+  "missing_data_rule": "Missing stays missing. Missing archives/snapshots are never encoded as zero and never backfilled from future observations.",
+  "availability_mask_rule": "open_interest_positioning_available=1 only when a causal current metrics snapshot exists within the 10-minute freshness limit; it is a data-quality mask and may not be used as a standalone alpha gene.",
+  "anti_overfit": [
+    "No strategy outcomes or future-return labels may be read during construction.",
+    "No feature sign, threshold, direction, or strategy rule is selected in this build.",
+    "Final Holdout remains unopened.",
+    "Availability masks are data-quality gates only, never standalone alpha genes.",
+    "Any implementation failure must be fixed without changing these preregistered research rules."
+  ],
+  "strategy_use_enabled": false,
+  "strategy_selection_performed": false,
+  "future_return_labels_read": false,
+  "strategy_outcomes_read": false,
+  "final_holdout_read": false
+}

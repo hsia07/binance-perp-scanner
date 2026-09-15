@@ -1,0 +1,83 @@
+{
+  "changes": [
+    "Precompute all 548 deterministic 752,993-row factor transforms into one immutable float32 NumPy matrix.",
+    "Memory-map the verified 1.54 GiB matrix read-only so workers share file-backed pages instead of retaining or recomputing private vectors.",
+    "Bound clause-mask cache to 128 and outcome cache to 24 entries.",
+    "Use seven workers with 30-second initial loading stagger after memory regression verification, retaining headroom for the parent and observer processes.",
+    "Keep the shared cross-run generation ledger and reviewed-successor registration.",
+    "Emit the already-computed Train champion fitness snapshot and render Score, trades, independent anchors, expectancy, PF, and drawdown in the localhost observer; telemetry remains a write-only side channel.",
+    "Use the one-sided 95% Wilson upper confidence bound, rather than the 100-fake-world point estimate, for the maximum 5% False King Rate gate.",
+    "Maintain authoritative completed-world progress in the observer across ring-buffer eviction and browser reloads.",
+    "Bound server file polling and browser organism/event retention so multi-hour telemetry remains responsive.",
+    "Disqualify anyone who sees live score telemetry from serving as the later blinded mechanism reviewer."
+  ],
+  "incident": {
+    "completed_results": 4,
+    "completed_world_ids": [
+      "real:0000",
+      "real:0001",
+      "real:0004",
+      "real:0006"
+    ],
+    "null_world_results_observed": 0,
+    "predecessor_manifest_sha256": "66bd032ba4d53f1a0d8ce29624a09cd17251cfa4f1f5b09e693f6682feb6e364",
+    "predecessor_result_bundle_sha256": "637666072c6e3342a4d9dbf7a392259a1b5f3b782638fa29f625db5b5f7a8e40",
+    "predecessor_stderr_sha256": "e0c001b984ecc34a145dd800c05085be6ee1cd4fd3b09ea49e3b5208f08450d1",
+    "reason": "Full search raises each long-lived worker from 1.1 GiB after load to as much as 4.1 GiB committed memory. Six concurrent workers reduced free physical memory to 2.15 GiB and free virtual memory to 1.28 GiB.",
+    "stop_type": "operator_resource_safety_stop_via_worker_termination"
+  },
+  "new_evidence_boundary": "Successor codex-v17-20260914-d reruns all 1124 worlds from the beginning. No results from stopped predecessors b or c are imported, resumed, or included in certification.",
+  "predecessor": "codex-v17-20260914-c",
+  "predecessor_terminal_state": "STOPPED",
+  "regression_evidence": {
+    "actual_train_metric_calls": 3840,
+    "elapsed_seconds_including_load": 192.7,
+    "exact_json_equal": true,
+    "new_result_sha256": "e98649486a1c59c7e9c41a239ddd945927c99799e443d06f2068a9f60ec5393",
+    "observed_worker_commit_gib_max": 1.32,
+    "old_result_sha256": "e98649486a1c59c7e9c41a239ddd945927c99799e443d06f2068a9f60ec5393",
+    "unique_train_genomes": 3005,
+    "world": "real:0000"
+  },
+  "schema_version": "v17-resource-successor-amendment-v2",
+  "status": "PREREGISTERED_SUCCESSOR_HUMAN_REVIEWED",
+  "successor_run_id": "codex-v17-20260914-d",
+  "unchanged": [
+    "input rows and hashes",
+    "USDT universe",
+    "world plan and fixed world counts",
+    "all seeds",
+    "3840 evaluations per world",
+    "genome and operators",
+    "fitness and gates",
+    "partitions",
+    "empirical null statistics and false-king calculation",
+    "Final remains unread"
+  ],
+  "vector_cache": {
+    "dtype": "float32",
+    "manifest_sha256": "6f42e7424b9695346500a8e5826a91d47f2c6a728fb81fa887a714b4d597115b",
+    "matrix_sha256": "be051eb2802fee8c1c6e8c404a7c66536c485fea7a5bdb356ff3cbf4b67d8234",
+    "shape": [
+      548,
+      752993
+    ]
+  },
+  "final_logic_audit": {
+    "cluster_unit": "anchor timestamp",
+    "fake_worlds": 100,
+    "false_king_gate": "one-sided 95% Wilson upper <= 0.05",
+    "final_holdout_read": false,
+    "fixed_primary_real_world": "real:0000",
+    "full_search_evaluations_per_world": 3840,
+    "joint_outcome_duration_funding_mapping": true,
+    "null_worlds": [
+      500,
+      500
+    ],
+    "optional_stopping": false,
+    "random_equal_budget_worlds": 12,
+    "selection_freezes_before_validation": true,
+    "workers": 7
+  }
+}

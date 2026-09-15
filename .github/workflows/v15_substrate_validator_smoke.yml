@@ -1,0 +1,50 @@
+name: v15-substrate-validator-smoke
+
+on:
+  push:
+    branches:
+      - research/v15-universal-factor-zoo-prereg-v1
+  workflow_dispatch:
+
+jobs:
+  validator-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pandas
+        run: python -m pip install pandas
+      - name: Build causal fixture
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          row = {
+            "anchor_t":"2024-01-01T06:00:00Z",
+            "symbol":"BTCUSDT",
+            "ret_1h":0.01,
+            "ret_6h":0.02,
+            "ret_24h":0.03,
+            "funding_rate_8h":0.0001,
+            "oi_change_4h":0.01,
+            "positioning_z":0.0,
+            "input_time_min":"2024-01-01T05:00:00Z",
+            "input_time_max":"2024-01-01T05:30:00Z",
+            "feature_availability_mask":"ret_1h;ret_6h;ret_24h;funding_rate_8h"
+          }
+          pd.DataFrame([row]).to_csv("/tmp/valid.csv",index=False)
+          bad=dict(row)
+          bad["input_time_max"]="2024-01-01T07:00:00Z"
+          pd.DataFrame([bad]).to_csv("/tmp/future.csv",index=False)
+          PY
+      - name: Accept causal ret features
+        run: python scripts/validate_v15_substrate_v1.py /tmp/valid.csv
+      - name: Reject future timestamp
+        run: |
+          if python scripts/validate_v15_substrate_v1.py /tmp/future.csv; then
+            echo "future timestamp was accepted"
+            exit 1
+          fi

@@ -1,0 +1,59 @@
+name: Structure Confluence Backtest v3.6 Regime Autopsy
+
+on:
+  push:
+    branches:
+      - research/structure-backtest-v3-6
+    paths:
+      - scripts/analyze_regime_autopsy_v3_6.py
+      - backtest_results/structure_v3_5/candidate_trades_v35.csv
+      - backtest_results/structure_v3_2/summary_v32.json
+      - .github/workflows/structure-backtest-v3-6.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regime-autopsy:
+    runs-on: [self-hosted, Linux, X64, binance-scanner]
+    timeout-minutes: 120
+    steps:
+      - name: Checkout v3.6 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/structure-backtest-v3-6
+          fetch-depth: 0
+          clean: false
+
+      - name: Verify Python
+        run: |
+          python3.10 --version
+          python3.10 -m py_compile scripts/analyze_regime_autopsy_v3_6.py
+
+      - name: Run v3.6 2024 regime autopsy
+        run: |
+          python3.10 scripts/analyze_regime_autopsy_v3_6.py \
+            --trades backtest_results/structure_v3_5/candidate_trades_v35.csv \
+            --v32-summary backtest_results/structure_v3_2/summary_v32.json \
+            --output-dir backtest_results/structure_v3_6
+
+      - name: Commit reproducible v3.6 research results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backtest_results/structure_v3_6
+          if git diff --cached --quiet; then
+            echo "No result changes to commit"
+          else
+            git commit -m "Record v3.6 2024 regime autopsy results [skip ci]"
+            git push origin HEAD:research/structure-backtest-v3-6
+          fi
+
+      - name: Upload v3.6 research artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-backtest-v3-6-regime-autopsy
+          path: backtest_results/structure_v3_6
+          if-no-files-found: error
+          retention-days: 90

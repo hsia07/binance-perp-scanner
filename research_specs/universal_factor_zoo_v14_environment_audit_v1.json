@@ -1,0 +1,26 @@
+{
+  "version": "universal_factor_zoo_v14_environment_audit_v2",
+  "status": "PREREGISTERED_BEFORE_AUDIT",
+  "purpose": "Fail-closed readiness re-audit after implementation-only Path Fix1 and Gene taxonomy Fix1, before first Universal Evolution run.",
+  "locked_final_start_utc": "2025-09-13T00:00:00Z",
+  "expected_rows": 806043,
+  "parents": {
+    "factor_artifact_id": 10310887804,
+    "factor_artifact_digest": "sha256:3e9e8f85dc520bafe4fec7cd5b8dd9eb1473928733eff9df8918f7017bd46eef",
+    "path_artifact_id": 10317632749,
+    "path_artifact_digest": "sha256:6f678b8b72afc34d4197ca722df5b4f420b5ae95c53f292d0d8c576b5efe347c",
+    "gene_registry_artifact_id": 10316899205,
+    "gene_registry_artifact_digest": "sha256:fdbfbfc4c2a08e84b4a21acbbb3dd40bc9154448ca61f07200636d7740338130"
+  },
+  "fail_closed_checks": [
+    "factor/path exact key-set equality and uniqueness",
+    "6h anchor alignment and no Final Holdout anchors",
+    "path schema exactly matches preregistered horizons and ATR barriers",
+    "incomplete 48h paths contain no inferred barrier first-hit facts",
+    "path shard summaries attest preregistered barrier grid and incomplete-path quarantine",
+    "gene registry contains no metadata, availability mask, path, label, outcome, or Final-derived genes",
+    "gene taxonomy has no unresolved other_causal primitives",
+    "all artifact summaries declare no Final read and no strategy selection"
+  ],
+  "rule": "Any ERROR means NO-GO for Universal Evolution. Warnings may not be converted to PASS by relaxing preregistered rules."
+}

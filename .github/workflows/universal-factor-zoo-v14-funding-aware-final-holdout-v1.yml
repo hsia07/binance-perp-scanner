@@ -1,0 +1,185 @@
+name: Universal Factor Zoo v14 Funding-Aware Final Holdout v1
+
+on:
+  push:
+    branches:
+      - research/v14-funding-aware-final-holdout-v1
+    paths:
+      - research_specs/universal_factor_zoo_v14_funding_aware_final_holdout_v1.json
+      - scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1.py
+      - scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1_fix1.py
+      - scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1.py
+      - scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1_fix1.py
+      - .github/workflows/universal-factor-zoo-v14-funding-aware-final-holdout-v1.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Compile Final Holdout code
+        run: python -m py_compile scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1.py scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1_fix1.py scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1.py scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1_fix1.py
+      - name: Verify preregistration predates any Final-capable code
+        run: |
+          git merge-base --is-ancestor 56078ce3b1bc9771fa2486c2fdd269016e19a111 HEAD
+          git diff --exit-code 56078ce3b1bc9771fa2486c2fdd269016e19a111 -- research_specs/universal_factor_zoo_v14_funding_aware_final_holdout_v1.json
+          python - <<'PY'
+          import json
+          s=json.load(open('research_specs/universal_factor_zoo_v14_funding_aware_final_holdout_v1.json'))
+          assert s['status']=='PREREGISTERED_BEFORE_FINAL_HOLDOUT_OPEN'
+          assert s['final_holdout_read_at_preregistration'] is False
+          assert s['final_holdout']['open_once'] is True
+          assert s['final_holdout']['no_second_final_window'] is True
+          assert s['final_holdout']['start_utc_inclusive']=='2025-09-13T00:00:00Z'
+          assert s['final_holdout']['end_utc_exclusive']=='2026-03-13T00:00:00Z'
+          assert s['anti_overfit']['no_search_on_final'] is True
+          print({'status':'FINAL_PREREG_BARRIER_PASS'})
+          PY
+      - name: Download frozen Stage 1 result
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-evolution-v2
+          path: stage1
+          run-id: 34765578782
+          github-token: ${{ github.token }}
+      - name: Download frozen 200-null certification result
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-certification-nulls-v1
+          path: cert
+          run-id: 34766400267
+          github-token: ${{ github.token }}
+      - name: Verify frozen candidate and certification before opening Final
+        run: |
+          python - <<'PY'
+          import glob,json
+          sp=json.load(open('research_specs/universal_factor_zoo_v14_funding_aware_final_holdout_v1.json'))
+          a=glob.glob('stage1/**/summary.json',recursive=True); c=glob.glob('cert/**/summary.json',recursive=True)
+          assert len(a)==len(c)==1,(a,c)
+          s=json.load(open(a[0])); z=json.load(open(c[0]))
+          assert s['final_holdout_read'] is False
+          assert s['funding_cashflow_in_outcome'] is True
+          assert z['final_holdout_read'] is False
+          assert z['null_certification_pass'] is True
+          assert z['label']==sp['locked_parent']['certification_required_label']
+          assert z['binding_empirical_p']<=0.05
+          assert s['best_real_world']['best_validation']['genome']=={
+            'side':sp['frozen_candidate']['side'],
+            'hold_h':sp['frozen_candidate']['hold_h'],
+            'stop_atr':sp['frozen_candidate']['stop_atr'],
+            'tp_atr':sp['frozen_candidate']['tp_atr'],
+            'clauses':sp['frozen_candidate']['clauses']}
+          print({'status':'FROZEN_CANDIDATE_CERT_PASS','binding_p':z['binding_empirical_p']})
+          PY
+
+  build-final-neutral:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Continue the same preregistered Final opening with URL encoding fix
+        run: python scripts/build_universal_factor_zoo_v14_final_neutral_panel_v1_fix1.py
+      - name: Validate final neutral substrate contract
+        run: |
+          python - <<'PY'
+          import json
+          p='backtest_results/universal_factor_zoo_v14_final_neutral_panel_v1/summary.json'
+          s=json.load(open(p))
+          assert s['status']=='PASS'
+          assert s['final_holdout_opened'] is True
+          assert s['strategy_selection_performed'] is False
+          assert s['future_outcomes_computed'] is False
+          assert s['anchors_total']==s['anchors_expected']
+          assert s['panel_rows']>0
+          print(s)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-funding-aware-final-neutral-v1
+          path: backtest_results/universal_factor_zoo_v14_final_neutral_panel_v1/
+          if-no-files-found: error
+          compression-level: 6
+
+  evaluate-final:
+    needs: build-final-neutral
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+      - name: Download Final neutral panel
+        uses: actions/download-artifact@v4
+        with:
+          name: v14-funding-aware-final-neutral-v1
+          path: neutral
+      - name: Download frozen pre-Final factor panel for train-only thresholds
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          run-id: 34732834772
+          github-token: ${{ github.token }}
+      - name: Download frozen Stage 1 result
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-evolution-v2
+          path: stage1
+          run-id: 34765578782
+          github-token: ${{ github.token }}
+      - name: Download frozen 200-null certification result
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-certification-nulls-v1
+          path: cert
+          run-id: 34766400267
+          github-token: ${{ github.token }}
+      - name: Evaluate only the frozen null-certified candidate on Final
+        run: python scripts/run_universal_factor_zoo_v14_funding_aware_final_holdout_v1_fix1.py
+      - name: Validate one-shot Final output contract
+        run: |
+          python - <<'PY'
+          import json
+          p='backtest_results/universal_factor_zoo_v14_funding_aware_final_holdout_v1/summary.json'
+          s=json.load(open(p))
+          assert s['status']=='PASS_COMPUTE'
+          assert s['final_holdout_opened'] is True
+          assert s['final_holdout_opened_once'] is True
+          assert s['frozen_candidate_unchanged'] is True
+          assert s['search_on_final'] is False
+          assert s['reranking_on_final'] is False
+          assert s['label'] in ('FINAL_HOLDOUT_PASS_RESEARCH_DEPLOYMENT_CERTIFIED','FINAL_HOLDOUT_FAIL_NO_DEPLOYMENT_CERTIFICATION')
+          assert s['deployment_certified']==s['final_gate_pass']
+          assert s['certified_edge']==s['final_gate_pass']
+          print(s)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-aware-final-holdout-v1
+          path: backtest_results/universal_factor_zoo_v14_funding_aware_final_holdout_v1/
+          if-no-files-found: error
+          compression-level: 6

@@ -1,0 +1,78 @@
+name: v16 Gods Overlay Contract
+
+on:
+  push:
+    branches:
+      - research/v16-gods-overlay-prereg
+    paths:
+      - "research_specs/universal_factor_zoo_v16_gods_overlay_prereg_v2.json"
+      - "scripts/gods_overlay_contract_v1.py"
+      - "scripts/validate_v16_substrate_adapter_v1.py"
+      - "tests/test_gods_overlay_contract_v1.py"
+      - "tests/test_gods_overlay_causal_smoke_v2.py"
+      - "tests/test_v16_substrate_adapter_v1.py"
+      - ".github/workflows/v16-gods-overlay-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Compile deterministic evaluator
+        run: python -m py_compile scripts/gods_overlay_contract_v1.py
+
+      - name: Run contract tests
+        run: python -m unittest discover -s tests -p 'test_gods_overlay_contract_v1.py' -v
+
+      - name: Run causal smoke tests
+        run: python -m unittest discover -s tests -p 'test_gods_overlay_causal_smoke_v2.py' -v
+
+      - name: Run substrate adapter tests
+        run: python -m unittest discover -s tests -p 'test_v16_substrate_adapter_v1.py' -v
+
+      - name: Validate preregistration invariants
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("research_specs/universal_factor_zoo_v16_gods_overlay_prereg_v2.json")
+          spec = json.loads(path.read_text())
+          expected_agents = {
+              "MarketRegimeAI",
+              "TechnicalStructureAI",
+              "LiquidityFlowAI",
+              "RiskGuardAI",
+              "FuturesPositionAI",
+              "StrategyReviewAI",
+          }
+          assert spec["version"].endswith("_v2")
+          assert spec["status"] == "PREREGISTERED_DESIGN_ONLY"
+          assert set(spec["agents"]) == expected_agents
+          assert len(spec["comparison_design"]["arms"]) == 3
+          assert spec["comparison_design"]["same_frozen_genome_list"] is True
+          assert spec["frozen_data_spec"]["fake_control_seed"] == 160016
+          assert spec["frozen_data_spec"]["fake_control_permutations"] == 100
+          test = spec["frozen_data_spec"]["incremental_test"]
+          assert test["method"] == "paired_block_bootstrap"
+          assert test["replicates"] == 10000
+          assert test["multiplicity"] == "Holm-Bonferroni"
+          assert test["alpha"] == 0.05
+          assert spec["anti_overfit"]["no_v15_rescue"] is True
+          assert spec["anti_overfit"]["no_v15_final_reopen"] is True
+          assert spec["implementation_status"]["deterministic_engine_implemented"] is False
+          assert spec["implementation_status"]["live_trading_enabled"] is False
+          print("v16 preregistration invariants: PASS")
+          PY

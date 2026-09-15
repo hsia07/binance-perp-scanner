@@ -1,0 +1,67 @@
+{
+  "version": "strategy_evolution_lab_v1",
+  "research_only": true,
+  "order_placement": false,
+  "source": "backtest_results/structure_v3_7/candidate_trades_v37.csv",
+  "base_population": "Frozen Structure v3.7 candidate rows; this lab only evolves entry/filter DNA. It does not alter entry price, stop, target, fees, or realized net_r.",
+  "methodology": {
+    "seed": 20260913,
+    "population_size": 2048,
+    "generations": 14,
+    "elite_fraction": 0.10,
+    "parent_pool_fraction": 0.25,
+    "mutation_probability_per_gene": 0.18,
+    "random_immigrant_fraction": 0.10,
+    "max_validation_candidates": 25,
+    "no_validation_feedback_into_breeding": true,
+    "final_holdout_only_for_discovery_and_validation_passers": true
+  },
+  "splits_utc": {
+    "discovery_start": "2023-09-13T00:00:00Z",
+    "validation_start": "2024-09-13T00:00:00Z",
+    "final_holdout_start": "2025-09-13T00:00:00Z",
+    "end_exclusive": "2026-09-12T00:00:00Z"
+  },
+  "genome": {
+    "event_return_min": [0.15, 0.20, 0.25, 0.30],
+    "target_rr_min": [1.50, 1.75, 2.00, 2.25],
+    "risk_pct_max": [0.020, 0.025, 0.030],
+    "confluence_min": [0, 2, 3, 4],
+    "require_fib": [false, true],
+    "require_fvg": [false, true],
+    "require_neckline_retest": [false, true],
+    "require_double_pattern": [false, true],
+    "require_one_hour_confirm": [false, true],
+    "require_four_hour_ok": [false, true],
+    "veto_risk_off": [false, true],
+    "veto_strong_btc_momentum": [false, true]
+  },
+  "discovery_gate": {
+    "minimum_trades": 40,
+    "pf_min": 1.10,
+    "avg_r_min": 0.02
+  },
+  "validation_gate": {
+    "minimum_trades": 40,
+    "pf_min": 1.10,
+    "avg_r_min": 0.02,
+    "bootstrap_probability_mean_r_positive_min": 0.80
+  },
+  "final_holdout_reporting": {
+    "minimum_trades_for_interpretation": 30,
+    "cost_stress_note": "Not recomputed in v1 because row-level net_r is inherited from the frozen base simulation. Exit/fee evolution belongs in a later bar-level lab."
+  },
+  "fitness": {
+    "formula": "avg_r + 0.10*log(pf) - 0.0025*max_dd_r - 0.0125*max(0, complexity-3)",
+    "minimum_trades_before_fitness": 40,
+    "complexity": "Count of active boolean requirements/vetoes plus non-baseline numeric restrictions."
+  },
+  "anti_overfit_rules": [
+    "Breeding sees discovery only.",
+    "Validation is evaluated once for at most 25 discovery-selected unique genomes and never feeds back into breeding.",
+    "Final holdout is computed only for genomes that pass both frozen discovery and validation gates.",
+    "A final-holdout pass is still retrospective evidence, not permission to retune PUMP20_v1 or frozen Structure v3.8.",
+    "PUMP20 future validation remains a separate experiment; evolution-lab event_return genes cannot modify its frozen 20% threshold.",
+    "Any survivor considered for deployment must be frozen under a new version and undergo future-only paper validation."
+  ]
+}

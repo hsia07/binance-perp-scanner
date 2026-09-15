@@ -1,0 +1,383 @@
+{
+  "spec_id": "universal-factor-zoo-v17-certification-framework-v2",
+  "status": "PREREGISTERED_SUCCESSOR_HUMAN_REVIEWED",
+  "purpose": "Independent certification framework: test whether a full search engine can separate real data from null and no-edge worlds without optional stopping or restart drift.",
+  "parent_generations": [
+    "v14",
+    "v15",
+    "v16"
+  ],
+  "parent_history_is_adaptive_evidence": true,
+  "final_holdout_read": false,
+  "v14_final_reuse": false,
+  "development_window_utc": [
+    "2023-09-13T00:00:00Z",
+    "2025-09-01T00:00:00Z"
+  ],
+  "new_final_holdout_utc": [
+    "2026-09-14T00:00:00Z",
+    "2027-03-14T00:00:00Z"
+  ],
+  "input_policy": {
+    "required_manifest": "v15_real_input_audit_v1",
+    "future_columns": "forbidden",
+    "availability_or_coverage_columns_as_alpha": false,
+    "missing_data": "fail_closed",
+    "purge_hours": 48,
+    "same_bar_resolution": "adverse_first",
+    "trade_universe": "USDT_QUOTED_ONLY",
+    "raw_rows": 806043,
+    "filtered_rows": 752993,
+    "excluded_non_usdt_rows": 53050
+  },
+  "search_contract": {
+    "full_search_required_for_every_world": true,
+    "worlds_may_not_reuse_champion": true,
+    "evaluations_per_world": 3840,
+    "islands": 12,
+    "population_per_island": 20,
+    "generations": 16,
+    "mutation_edits": [
+      1,
+      2,
+      3
+    ],
+    "crossover_probability": 0.35,
+    "clone_cap": 1,
+    "random_baseline_equal_compute": true,
+    "selection_and_validation_run_for_null_worlds": true,
+    "null_worlds_cannot_be_discarded": true,
+    "no_optional_stopping": true,
+    "no_midrun_peeking": true
+  },
+  "execution": {
+    "base_seed": 170017,
+    "evaluations_per_world": 3840,
+    "islands": 12,
+    "population_per_island": 20,
+    "generations": 16,
+    "elite_fraction": 0.2,
+    "migration_every_generations": 4,
+    "crossover_probability": 0.35,
+    "train_hall_of_fame_size": 40,
+    "primary_real_world": "real:0000",
+    "candidate_freeze_statistic": "highest_selection_score_after_selection_gate",
+    "world_statistic": "frozen_candidate_validation_score",
+    "validation_may_select_candidate": false,
+    "maximum_workers": 7,
+    "worker_initialization_stagger_seconds": 30,
+    "resource_successor_amendment": "research_specs/v17_resource_successor_amendment_v2.json",
+    "vector_cache_manifest_sha256": "6f42e7424b9695346500a8e5826a91d47f2c6a728fb81fa887a714b4d597115b",
+    "vector_cache_matrix_sha256": "be051eb2802fee8c1c6e8c404a7c66536c485fea7a5bdb356ff3cbf4b67d8234"
+  },
+  "worlds": {
+    "real": {
+      "count": 12,
+      "transform": "identity"
+    },
+    "random_baseline": {
+      "count": 12,
+      "transform": "none",
+      "search": "pure_random_equal_budget"
+    },
+    "null_symbolwise_circular": {
+      "count": 500,
+      "transform": "symbolwise_circular_outcome_shift"
+    },
+    "null_within_month": {
+      "count": 500,
+      "transform": "within_month_outcome_permutation"
+    },
+    "no_edge_fake": {
+      "count": 100,
+      "transform": "partitionwise_independent_outcome_permutation"
+    }
+  },
+  "statistics": {
+    "alpha": 0.02,
+    "maximum_false_king_rate": 0.05,
+    "primary_real_world": "real:0000",
+    "other_real_worlds_are_robustness_diagnostics_only": true,
+    "real_worlds_may_not_be_best_of_12": true,
+    "false_king_confidence_bound": "one_sided_95_percent_wilson_upper"
+  },
+  "null_statistics": {
+    "empirical_p": "(1 + count(null_best_score >= observed_best_score)) / (1 + worlds_in_family)",
+    "binding_family": "maximum_family_p",
+    "minimum_required": "both_null_families_p < 0.02",
+    "fake_world_false_king_rate": "fraction of 100 independently transformed no-edge worlds passing Selection, frozen Validation, both fixed null-family empirical p thresholds, and all candidate gates",
+    "fixed_world_counts": true,
+    "fake_world_pass_rule": "one-sided 95% Wilson upper bound <= 0.05"
+  },
+  "candidate_gates": {
+    "selection": {
+      "minimum_trades": 100,
+      "minimum_effective_anchors": 60,
+      "minimum_expectancy_r": 0.0,
+      "minimum_profit_factor": 1.05,
+      "maximum_drawdown_r": 25.0,
+      "minimum_positive_month_fraction": 0.5
+    },
+    "validation": {
+      "minimum_trades": 100,
+      "minimum_effective_anchors": 60,
+      "minimum_expectancy_r": 0.03,
+      "minimum_profit_factor": 1.1,
+      "maximum_drawdown_r": 20.0,
+      "minimum_positive_month_fraction": 0.55,
+      "maximum_symbol_trade_share": 0.2,
+      "noise_gene_count": 0
+    },
+    "null_certification": {
+      "must_pass_both_families": true,
+      "maximum_binding_p": 0.02,
+      "maximum_fake_world_false_king_rate": 0.05,
+      "maximum_false_king_rate_upper95": 0.05
+    },
+    "deployment": {
+      "requires_new_final_pass": true,
+      "requires_blinded_mechanism_review": true
+    }
+  },
+  "mechanism_review": {
+    "blinded": true,
+    "reviewer_may_see": [
+      "genome",
+      "factor_definitions",
+      "causal_timestamps",
+      "side",
+      "stop",
+      "take_profit",
+      "hold"
+    ],
+    "reviewer_may_not_see": [
+      "expectancy",
+      "profit_factor",
+      "rank",
+      "null_p",
+      "world_label",
+      "final_result"
+    ],
+    "required_outputs": [
+      "mechanism_statement",
+      "mechanism_falsification_test",
+      "plausibility",
+      "reviewer_hash"
+    ],
+    "live_dashboard_viewer_is_ineligible_as_blinded_reviewer": true
+  },
+  "governance": {
+    "generation_ledger_required": true,
+    "restart_after_stop_requires_human_review_artifact": true,
+    "automatic_restart": false,
+    "stop_generation_is_terminal_without_new_prereg": true,
+    "cross_generation_attempts_are_not_independent_tests": true,
+    "final_failure": "STOP_NO_RESCUE_NO_SECOND_FINAL",
+    "shared_generation_ledger": "run_root/generation_ledger.sqlite",
+    "predecessor": "codex-v17-20260914-c",
+    "successor": "codex-v17-20260914-d",
+    "human_review_record": "C:\\v17_certification_runs\\reviews\\codex-v17-20260914-d.review.json"
+  },
+  "certification": {
+    "development_pass_required": true,
+    "null_pass_required": true,
+    "fake_world_sanity_required": true,
+    "new_final_holdout_required": true,
+    "final_holdout_read_during_development": false
+  },
+  "telemetry": {
+    "enabled": true,
+    "side_channel_only": true,
+    "must_not_change_rng_or_selection": true,
+    "events": [
+      "world_start",
+      "generation_summary",
+      "organism_birth",
+      "mutation",
+      "crossover",
+      "migration",
+      "death",
+      "champion_update",
+      "world_end",
+      "candidate_frozen",
+      "observer_progress"
+    ],
+    "fields": [
+      "world_id",
+      "island",
+      "generation",
+      "organism_id",
+      "parent_ids",
+      "operation",
+      "genome_hash",
+      "fitness_snapshot",
+      "death_reason",
+      "selection",
+      "validation",
+      "validation_gate_pass",
+      "trade_simulation",
+      "completed_worlds",
+      "total_worlds"
+    ],
+    "sampling": "all_real_worlds_and_all_null_worlds",
+    "dashboard_is_non_certifying": true,
+    "localhost_only": true
+  },
+  "engine_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_certification_engine.py",
+        "sha256": "dd5af5d466c2a6dfece8a12e7b7051a72137b3853f97639ba4ddfa60fc2f5564"
+      },
+      {
+        "path": "scripts/run_v17_certification_world.py",
+        "sha256": "b0568321832898c4316eb5e027d23e270a22b748e4767915cbe54be24e0664ee"
+      },
+      {
+        "path": "scripts/run_v17_fullscale.py",
+        "sha256": "dd123a319083ccb6966a2c9ab17e88f8fba8250609c2eba93d4c20f7c8fd3481"
+      },
+      {
+        "path": "scripts/v17_usdt_environment.py",
+        "sha256": "827352a82aad394a8b58d0d54d3b136957e4a471bef86e81748699d7aa0e9a57"
+      },
+      {
+        "path": "tests/test_v17_usdt_environment.py",
+        "sha256": "18d5a1215510f782cdab0ba2dfd7fe591b127a28cb357b2193ac3122d86ff58b"
+      },
+      {
+        "path": "tests/test_v17_certification_engine.py",
+        "sha256": "48703b2d6e78c44a22066d2760d42df30f60355f22f583ce008f8c8996e4aa17"
+      },
+      {
+        "path": "scripts/build_v17_vector_cache.py",
+        "sha256": "da7f755acfd6e5bbd247dca05d47b14c57e03c25c4413af0da65d0abe1a8310a"
+      }
+    ]
+  },
+  "partition_lock": {
+    "artifacts": [
+      {
+        "path": "research_specs/v17_input_manifest_v1.json",
+        "sha256": "288b40c7cfa0321dfb1a4c365245f4643ea2ff72a7a5e62e120352edb4ed1902"
+      },
+      {
+        "path": "research_specs/universal_factor_zoo_v15_prereg_v1.json",
+        "sha256": "2bc8da426db9e25f00a3ffe9ba3403fd00d146df2336fa69643a833dc761b263"
+      },
+      {
+        "path": "research_specs/v17_gene_registry.csv",
+        "sha256": "4a89c3736a9490cbf55e5646ea6ec31066e0b3d40c2208b725c739a0f1a9ac04"
+      },
+      {
+        "path": "scripts/v17_usdt_environment.py",
+        "sha256": "827352a82aad394a8b58d0d54d3b136957e4a471bef86e81748699d7aa0e9a57"
+      },
+      {
+        "path": "research_specs/v17_preexecution_amendment_usdt_v1.json",
+        "sha256": "1d7deb69abcec40a99d474d4697dbb51fb9413e3e37b2bcb4550ae1c457c6c18"
+      },
+      {
+        "path": "tests/test_v17_usdt_environment.py",
+        "sha256": "18d5a1215510f782cdab0ba2dfd7fe591b127a28cb357b2193ac3122d86ff58b"
+      }
+    ]
+  },
+  "selection_statistic_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_certification_engine.py",
+        "sha256": "dd5af5d466c2a6dfece8a12e7b7051a72137b3853f97639ba4ddfa60fc2f5564"
+      },
+      {
+        "path": "tests/test_v17_certification_engine.py",
+        "sha256": "48703b2d6e78c44a22066d2760d42df30f60355f22f583ce008f8c8996e4aa17"
+      }
+    ]
+  },
+  "null_transform_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/run_v17_certification_world.py",
+        "sha256": "b0568321832898c4316eb5e027d23e270a22b748e4767915cbe54be24e0664ee"
+      },
+      {
+        "path": "scripts/v17_usdt_environment.py",
+        "sha256": "827352a82aad394a8b58d0d54d3b136957e4a471bef86e81748699d7aa0e9a57"
+      },
+      {
+        "path": "tests/test_v17_usdt_environment.py",
+        "sha256": "18d5a1215510f782cdab0ba2dfd7fe591b127a28cb357b2193ac3122d86ff58b"
+      }
+    ]
+  },
+  "fake_experiment_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_certification_engine.py",
+        "sha256": "dd5af5d466c2a6dfece8a12e7b7051a72137b3853f97639ba4ddfa60fc2f5564"
+      },
+      {
+        "path": "scripts/run_v17_certification_world.py",
+        "sha256": "b0568321832898c4316eb5e027d23e270a22b748e4767915cbe54be24e0664ee"
+      },
+      {
+        "path": "tests/test_v17_certification_engine.py",
+        "sha256": "48703b2d6e78c44a22066d2760d42df30f60355f22f583ce008f8c8996e4aa17"
+      }
+    ]
+  },
+  "governance_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_run_ledger.py",
+        "sha256": "04995fc64950f9700f6cbb35b5b98618e3e2c74ee81e0572647a51a8a8858818"
+      },
+      {
+        "path": "scripts/run_v17_fullscale.py",
+        "sha256": "dd123a319083ccb6966a2c9ab17e88f8fba8250609c2eba93d4c20f7c8fd3481"
+      },
+      {
+        "path": "research_specs/v17_preexecution_amendment_usdt_v1.json",
+        "sha256": "1d7deb69abcec40a99d474d4697dbb51fb9413e3e37b2bcb4550ae1c457c6c18"
+      },
+      {
+        "path": "research_specs/v17_resource_successor_amendment_v1.json",
+        "sha256": "a047117d17b200669912079a7b86fec4c82ac868bfcedb336ab020df47f999c6"
+      },
+      {
+        "path": "research_specs/v17_resource_successor_amendment_v2.json",
+        "sha256": "0383fb122a0b7fcebe29b15238f5242516781a019aa44c9336fd5498dfc3341e"
+      },
+      {
+        "path": "tests/test_v17_run_ledger.py",
+        "sha256": "4cd671343bc15e138cad31882eab7427b29e823b1ad1589e1a04c45c2a9f2520"
+      }
+    ]
+  },
+  "telemetry_lock": {
+    "artifacts": [
+      {
+        "path": "scripts/v17_certification_engine.py",
+        "sha256": "dd5af5d466c2a6dfece8a12e7b7051a72137b3853f97639ba4ddfa60fc2f5564"
+      },
+      {
+        "path": "scripts/v17_live_observer.py",
+        "sha256": "69335f2469feb222f72ce14987dd652bed9146857ab0de2b0a026c74f4d28066"
+      },
+      {
+        "path": "observer/v17_live.html",
+        "sha256": "8fbaf165d08e232a5b5fa5d105465edc80f8dee0f9f5c7e0373376866e72b843"
+      },
+      {
+        "path": "tests/test_v17_certification_engine.py",
+        "sha256": "48703b2d6e78c44a22066d2760d42df30f60355f22f583ce008f8c8996e4aa17"
+      },
+      {
+        "path": "tests/test_v17_live_observer.py",
+        "sha256": "66b7f007d3378719d87f04ea8763099a2848f78389b1bbce4a9212f467d3b989"
+      }
+    ]
+  },
+  "preexecution_amendment": "research_specs/v17_preexecution_amendment_usdt_v1.json"
+}

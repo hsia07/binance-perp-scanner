@@ -1,0 +1,635 @@
+{
+  "bootstrap_module_sha256": "32d8c05376e584e1d4cc218555b87890a3143d4386ce5807deccb5fb0e9ca1ca",
+  "evolution_performed": false,
+  "final_holdout_read": false,
+  "hypotheses_evaluated": 6,
+  "hypotheses_passing_diagnostic_gate": 0,
+  "input_integrity": {
+    "eligible_partition_rows": {
+      "selection": 200344,
+      "train": 346187,
+      "validation": 198050
+    },
+    "gene_count": 54,
+    "input_rows": 751181,
+    "non_usdt_rows_excluded": 53050,
+    "pegged_base_assets": [
+      "BUSD",
+      "DAI",
+      "FDUSD",
+      "PYUSD",
+      "TUSD",
+      "USD1",
+      "USDC",
+      "USDE",
+      "USDP"
+    ],
+    "pegged_base_rows_excluded": 1812,
+    "purged_rows": 6600,
+    "raw_input_rows": 806043,
+    "symbol_count": 524
+  },
+  "results": [
+    {
+      "aggregate": {
+        "bootstrap_lcb_expectancy_r": -0.087326099506349,
+        "cost_drag_r_posthoc": 0.06192592551780772,
+        "entry_anchors": 1889,
+        "expectancy_r": -0.050707860821344757,
+        "positive_expectancy_folds": 1,
+        "resamples": 5000,
+        "trades": 3622,
+        "zero_cost_expectancy_r_posthoc": 0.011218064696462964,
+        "zero_trade_resamples": 0
+      },
+      "conditions": [
+        {
+          "factor": "ret_24h_percentile",
+          "operator": ">=",
+          "value": 0.9
+        },
+        {
+          "factor": "funding_percentile",
+          "operator": ">=",
+          "value": 0.8
+        },
+        {
+          "factor": "oi_change_24h_percentile",
+          "operator": ">=",
+          "value": 0.8
+        }
+      ],
+      "diagnostic_pass": false,
+      "folds": [
+        {
+          "cost_drag_r_posthoc": 0.05379617968793447,
+          "effective_anchor_count": 402,
+          "entry_condition_rows": 1289,
+          "expectancy_r": -0.11713006067879,
+          "fold_id": "fold_1",
+          "max_drawdown_r": 103.89775405245018,
+          "max_symbol_trade_share": 0.025031289111389236,
+          "n": 799,
+          "plan_fingerprint": "6a38f5cb2b4bccf10d866085151b1cd7f1b79cfd2535550db97f5c006745add5",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.7993936844328433,
+          "zero_cost_expectancy_r_posthoc": -0.06333388099085553
+        },
+        {
+          "cost_drag_r_posthoc": 0.06413274260096984,
+          "effective_anchor_count": 446,
+          "entry_condition_rows": 1674,
+          "expectancy_r": -0.03496004559102758,
+          "fold_id": "fold_2",
+          "max_drawdown_r": 63.192245424259454,
+          "max_symbol_trade_share": 0.029801324503311258,
+          "n": 906,
+          "plan_fingerprint": "d98b0a1525bf04122571f860a881bbf0c2612da74d601e06a2119b094886ce44",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.9363081677004792,
+          "zero_cost_expectancy_r_posthoc": 0.029172697009942256
+        },
+        {
+          "cost_drag_r_posthoc": 0.06025705378974914,
+          "effective_anchor_count": 503,
+          "entry_condition_rows": 1467,
+          "expectancy_r": -0.07398738650708207,
+          "fold_id": "fold_3",
+          "max_drawdown_r": 94.21935516037047,
+          "max_symbol_trade_share": 0.022198731501057084,
+          "n": 946,
+          "plan_fingerprint": "ed8feb6018df07e1205e6e2716acc05145f0eda0fdab19e80bb05bce5d20efc9",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.8698689547593118,
+          "zero_cost_expectancy_r_posthoc": -0.013730332717332934
+        },
+        {
+          "cost_drag_r_posthoc": 0.06818240676957626,
+          "effective_anchor_count": 538,
+          "entry_condition_rows": 1451,
+          "expectancy_r": 0.011935031440384287,
+          "fold_id": "fold_4",
+          "max_drawdown_r": 57.206727745127864,
+          "max_symbol_trade_share": 0.029866117404737384,
+          "n": 971,
+          "plan_fingerprint": "8874728f4514e1ed35bdaeef4f937008216710390768454b4bdf2705b6b1f2df",
+          "positive_month_fraction": 0.6666666666666666,
+          "profit_factor": 1.0228915259054874,
+          "zero_cost_expectancy_r_posthoc": 0.08011743820996055
+        }
+      ],
+      "id": "H1_SHORT_CROWDED_UPSIDE",
+      "rationale": "Extreme relative gains with high funding and rising open interest represent crowded long positioning vulnerable to a 24-hour unwind.",
+      "requirements": {
+        "each_fold_has_enough_anchors": true,
+        "enough_entry_anchors": true,
+        "enough_positive_folds": false,
+        "enough_trades": true,
+        "positive_bootstrap_lcb": false
+      },
+      "side": "short"
+    },
+    {
+      "aggregate": {
+        "bootstrap_lcb_expectancy_r": -0.14672570650671274,
+        "cost_drag_r_posthoc": 0.07558266403542951,
+        "entry_anchors": 2314,
+        "expectancy_r": -0.12089953684837572,
+        "positive_expectancy_folds": 0,
+        "resamples": 5000,
+        "trades": 4507,
+        "zero_cost_expectancy_r_posthoc": -0.04531687281294621,
+        "zero_trade_resamples": 0
+      },
+      "conditions": [
+        {
+          "factor": "ret_24h_percentile",
+          "operator": "<=",
+          "value": 0.1
+        },
+        {
+          "factor": "funding_percentile",
+          "operator": "<=",
+          "value": 0.2
+        },
+        {
+          "factor": "oi_change_24h_percentile",
+          "operator": "<=",
+          "value": 0.2
+        }
+      ],
+      "diagnostic_pass": false,
+      "folds": [
+        {
+          "cost_drag_r_posthoc": 0.08229229516517488,
+          "effective_anchor_count": 570,
+          "entry_condition_rows": 1769,
+          "expectancy_r": -0.07236687963317746,
+          "fold_id": "fold_1",
+          "max_drawdown_r": 92.32778197154403,
+          "max_symbol_trade_share": 0.029281277728482696,
+          "n": 1127,
+          "plan_fingerprint": "6a38f5cb2b4bccf10d866085151b1cd7f1b79cfd2535550db97f5c006745add5",
+          "positive_month_fraction": 0.0,
+          "profit_factor": 0.8749651137810949,
+          "zero_cost_expectancy_r_posthoc": 0.009925415531997408
+        },
+        {
+          "cost_drag_r_posthoc": 0.0811979150936233,
+          "effective_anchor_count": 576,
+          "entry_condition_rows": 1547,
+          "expectancy_r": -0.16582545466213844,
+          "fold_id": "fold_2",
+          "max_drawdown_r": 182.8322214577347,
+          "max_symbol_trade_share": 0.025758969641214352,
+          "n": 1087,
+          "plan_fingerprint": "d98b0a1525bf04122571f860a881bbf0c2612da74d601e06a2119b094886ce44",
+          "positive_month_fraction": 0.0,
+          "profit_factor": 0.7356946396515172,
+          "zero_cost_expectancy_r_posthoc": -0.08462753956851514
+        },
+        {
+          "cost_drag_r_posthoc": 0.07349213989992916,
+          "effective_anchor_count": 546,
+          "entry_condition_rows": 1589,
+          "expectancy_r": -0.12398304515382619,
+          "fold_id": "fold_3",
+          "max_drawdown_r": 130.66792685724795,
+          "max_symbol_trade_share": 0.035922330097087375,
+          "n": 1030,
+          "plan_fingerprint": "ed8feb6018df07e1205e6e2716acc05145f0eda0fdab19e80bb05bce5d20efc9",
+          "positive_month_fraction": 0.0,
+          "profit_factor": 0.7945928067996614,
+          "zero_cost_expectancy_r_posthoc": -0.05049090525389703
+        },
+        {
+          "cost_drag_r_posthoc": 0.06646762656598032,
+          "effective_anchor_count": 622,
+          "entry_condition_rows": 2060,
+          "expectancy_r": -0.12302607561587721,
+          "fold_id": "fold_4",
+          "max_drawdown_r": 155.38193350285292,
+          "max_symbol_trade_share": 0.02058590657165479,
+          "n": 1263,
+          "plan_fingerprint": "8874728f4514e1ed35bdaeef4f937008216710390768454b4bdf2705b6b1f2df",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.7945962628267291,
+          "zero_cost_expectancy_r_posthoc": -0.05655844904989688
+        }
+      ],
+      "id": "H2_LONG_CAPITULATION",
+      "rationale": "Extreme relative losses with low funding and falling open interest represent long liquidation and potential 24-hour rebound.",
+      "requirements": {
+        "each_fold_has_enough_anchors": true,
+        "enough_entry_anchors": true,
+        "enough_positive_folds": false,
+        "enough_trades": true,
+        "positive_bootstrap_lcb": false
+      },
+      "side": "long"
+    },
+    {
+      "aggregate": {
+        "bootstrap_lcb_expectancy_r": -0.03628843298537952,
+        "cost_drag_r_posthoc": 0.04806984142443689,
+        "entry_anchors": 2713,
+        "expectancy_r": -0.0056104426730133015,
+        "positive_expectancy_folds": 2,
+        "resamples": 5000,
+        "trades": 6639,
+        "zero_cost_expectancy_r_posthoc": 0.042459398751423585,
+        "zero_trade_resamples": 0
+      },
+      "conditions": [
+        {
+          "factor": "ret_6h_percentile",
+          "operator": ">=",
+          "value": 0.9
+        },
+        {
+          "factor": "volume_impulse_percentile",
+          "operator": ">=",
+          "value": 0.8
+        },
+        {
+          "factor": "rv_24h_percentile",
+          "operator": ">=",
+          "value": 0.8
+        }
+      ],
+      "diagnostic_pass": false,
+      "folds": [
+        {
+          "cost_drag_r_posthoc": 0.05422248743689835,
+          "effective_anchor_count": 660,
+          "entry_condition_rows": 5531,
+          "expectancy_r": -0.07653612906543969,
+          "fold_id": "fold_1",
+          "max_drawdown_r": 145.22698116954416,
+          "max_symbol_trade_share": 0.033633633633633635,
+          "n": 1665,
+          "plan_fingerprint": "6a38f5cb2b4bccf10d866085151b1cd7f1b79cfd2535550db97f5c006745add5",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.8677922275658311,
+          "zero_cost_expectancy_r_posthoc": -0.022313641628541343
+        },
+        {
+          "cost_drag_r_posthoc": 0.05066765676842137,
+          "effective_anchor_count": 684,
+          "entry_condition_rows": 6272,
+          "expectancy_r": 0.041711890594988386,
+          "fold_id": "fold_2",
+          "max_drawdown_r": 37.27062910143286,
+          "max_symbol_trade_share": 0.04263093788063337,
+          "n": 1642,
+          "plan_fingerprint": "d98b0a1525bf04122571f860a881bbf0c2612da74d601e06a2119b094886ce44",
+          "positive_month_fraction": 0.6666666666666666,
+          "profit_factor": 1.0804580072623675,
+          "zero_cost_expectancy_r_posthoc": 0.09237954736340975
+        },
+        {
+          "cost_drag_r_posthoc": 0.04505356084420786,
+          "effective_anchor_count": 674,
+          "entry_condition_rows": 6147,
+          "expectancy_r": 0.051712185663353255,
+          "fold_id": "fold_3",
+          "max_drawdown_r": 41.98427783232182,
+          "max_symbol_trade_share": 0.03075030750307503,
+          "n": 1626,
+          "plan_fingerprint": "ed8feb6018df07e1205e6e2716acc05145f0eda0fdab19e80bb05bce5d20efc9",
+          "positive_month_fraction": 0.6666666666666666,
+          "profit_factor": 1.100151980292863,
+          "zero_cost_expectancy_r_posthoc": 0.09676574650756112
+        },
+        {
+          "cost_drag_r_posthoc": 0.042439538855785976,
+          "effective_anchor_count": 695,
+          "entry_condition_rows": 5851,
+          "expectancy_r": -0.03657093332811345,
+          "fold_id": "fold_4",
+          "max_drawdown_r": 118.1365099568211,
+          "max_symbol_trade_share": 0.03927315357561548,
+          "n": 1706,
+          "plan_fingerprint": "8874728f4514e1ed35bdaeef4f937008216710390768454b4bdf2705b6b1f2df",
+          "positive_month_fraction": 0.6666666666666666,
+          "profit_factor": 0.9333419963741975,
+          "zero_cost_expectancy_r_posthoc": 0.0058686055276725236
+        }
+      ],
+      "id": "H3_SHORT_VOLUME_CLIMAX",
+      "rationale": "An extreme six-hour rally with exceptional volume and volatility is a price climax that may mean-revert over 24 hours.",
+      "requirements": {
+        "each_fold_has_enough_anchors": true,
+        "enough_entry_anchors": true,
+        "enough_positive_folds": false,
+        "enough_trades": true,
+        "positive_bootstrap_lcb": false
+      },
+      "side": "short"
+    },
+    {
+      "aggregate": {
+        "bootstrap_lcb_expectancy_r": -0.111392077361775,
+        "cost_drag_r_posthoc": 0.04482690665138726,
+        "entry_anchors": 2567,
+        "expectancy_r": -0.08236725292570386,
+        "positive_expectancy_folds": 0,
+        "resamples": 5000,
+        "trades": 5391,
+        "zero_cost_expectancy_r_posthoc": -0.0375403462743166,
+        "zero_trade_resamples": 0
+      },
+      "conditions": [
+        {
+          "factor": "ret_6h_percentile",
+          "operator": "<=",
+          "value": 0.1
+        },
+        {
+          "factor": "volume_impulse_percentile",
+          "operator": ">=",
+          "value": 0.8
+        },
+        {
+          "factor": "rv_24h_percentile",
+          "operator": ">=",
+          "value": 0.8
+        }
+      ],
+      "diagnostic_pass": false,
+      "folds": [
+        {
+          "cost_drag_r_posthoc": 0.050114190907771,
+          "effective_anchor_count": 601,
+          "entry_condition_rows": 3185,
+          "expectancy_r": -0.0841835444129575,
+          "fold_id": "fold_1",
+          "max_drawdown_r": 137.30747776990756,
+          "max_symbol_trade_share": 0.022364217252396165,
+          "n": 1252,
+          "plan_fingerprint": "6a38f5cb2b4bccf10d866085151b1cd7f1b79cfd2535550db97f5c006745add5",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.8388335308751981,
+          "zero_cost_expectancy_r_posthoc": -0.0340693535051865
+        },
+        {
+          "cost_drag_r_posthoc": 0.04800857501943903,
+          "effective_anchor_count": 655,
+          "entry_condition_rows": 3763,
+          "expectancy_r": -0.09699101804817226,
+          "fold_id": "fold_2",
+          "max_drawdown_r": 149.08340054098517,
+          "max_symbol_trade_share": 0.029475197699496764,
+          "n": 1391,
+          "plan_fingerprint": "d98b0a1525bf04122571f860a881bbf0c2612da74d601e06a2119b094886ce44",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.8242165577990976,
+          "zero_cost_expectancy_r_posthoc": -0.048982443028733225
+        },
+        {
+          "cost_drag_r_posthoc": 0.042408081466116895,
+          "effective_anchor_count": 642,
+          "entry_condition_rows": 3914,
+          "expectancy_r": -0.11925828337876333,
+          "fold_id": "fold_3",
+          "max_drawdown_r": 164.36182192806154,
+          "max_symbol_trade_share": 0.024282560706401765,
+          "n": 1359,
+          "plan_fingerprint": "ed8feb6018df07e1205e6e2716acc05145f0eda0fdab19e80bb05bce5d20efc9",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.7884173611693277,
+          "zero_cost_expectancy_r_posthoc": -0.07685020191264644
+        },
+        {
+          "cost_drag_r_posthoc": 0.039241451531034456,
+          "effective_anchor_count": 669,
+          "entry_condition_rows": 4075,
+          "expectancy_r": -0.02999103650158369,
+          "fold_id": "fold_4",
+          "max_drawdown_r": 50.760284980759025,
+          "max_symbol_trade_share": 0.03311735061195104,
+          "n": 1389,
+          "plan_fingerprint": "8874728f4514e1ed35bdaeef4f937008216710390768454b4bdf2705b6b1f2df",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.9414843693579413,
+          "zero_cost_expectancy_r_posthoc": 0.009250415029450768
+        }
+      ],
+      "id": "H4_LONG_VOLATILITY_FLUSH",
+      "rationale": "An extreme six-hour selloff with exceptional volume and volatility is a forced-selling flush that may rebound over 24 hours.",
+      "requirements": {
+        "each_fold_has_enough_anchors": true,
+        "enough_entry_anchors": true,
+        "enough_positive_folds": false,
+        "enough_trades": true,
+        "positive_bootstrap_lcb": false
+      },
+      "side": "long"
+    },
+    {
+      "aggregate": {
+        "bootstrap_lcb_expectancy_r": -0.12114163658936039,
+        "cost_drag_r_posthoc": 0.07749075823389846,
+        "entry_anchors": 1221,
+        "expectancy_r": -0.07266550550176454,
+        "positive_expectancy_folds": 0,
+        "resamples": 5000,
+        "trades": 3090,
+        "zero_cost_expectancy_r_posthoc": 0.004825252732133921,
+        "zero_trade_resamples": 0
+      },
+      "conditions": [
+        {
+          "factor": "ret_24h_percentile",
+          "operator": ">=",
+          "value": 0.9
+        },
+        {
+          "factor": "funding_percentile",
+          "operator": ">=",
+          "value": 0.7
+        },
+        {
+          "factor": "btc_ret_24h",
+          "operator": "<=",
+          "value": 0.0
+        }
+      ],
+      "diagnostic_pass": false,
+      "folds": [
+        {
+          "cost_drag_r_posthoc": 0.06393074592602105,
+          "effective_anchor_count": 242,
+          "entry_condition_rows": 1409,
+          "expectancy_r": -0.18216582996400402,
+          "fold_id": "fold_1",
+          "max_drawdown_r": 116.42411688694847,
+          "max_symbol_trade_share": 0.037300177619893425,
+          "n": 563,
+          "plan_fingerprint": "6a38f5cb2b4bccf10d866085151b1cd7f1b79cfd2535550db97f5c006745add5",
+          "positive_month_fraction": 0.3333333333333333,
+          "profit_factor": 0.7063909039429698,
+          "zero_cost_expectancy_r_posthoc": -0.11823508403798297
+        },
+        {
+          "cost_drag_r_posthoc": 0.07574945013770726,
+          "effective_anchor_count": 325,
+          "entry_condition_rows": 2891,
+          "expectancy_r": -0.038833350787206615,
+          "fold_id": "fold_2",
+          "max_drawdown_r": 67.9841887243092,
+          "max_symbol_trade_share": 0.033214709371293,
+          "n": 843,
+          "plan_fingerprint": "d98b0a1525bf04122571f860a881bbf0c2612da74d601e06a2119b094886ce44",
+          "positive_month_fraction": 0.5,
+          "profit_factor": 0.9301882869519496,
+          "zero_cost_expectancy_r_posthoc": 0.036916099350500636
+        },
+        {
+          "cost_drag_r_posthoc": 0.07667372159112025,
+          "effective_anchor_count": 322,
+          "entry_condition_rows": 2709,
+          "expectancy_r": -0.06278221070985583,
+          "fold_id": "fold_3",
+          "max_drawdown_r": 68.25354452617466,
+          "max_symbol_trade_share": 0.04823529411764706,
+          "n": 850,
+          "plan_fingerprint": "ed8feb6018df07e1205e6e2716acc05145f0eda0fdab19e80bb05bce5d20efc9",
+          "positive_month_fraction": 0.3333333333333333,
+          "profit_factor": 0.8904545950527872,
+          "zero_cost_expectancy_r_posthoc": 0.01389151088126442
+        },
+        {
+          "cost_drag_r_posthoc": 0.08923738988951671,
+          "effective_anchor_count": 332,
+          "entry_condition_rows": 2652,
+          "expectancy_r": -0.043016373997272775,
+          "fold_id": "fold_4",
+          "max_drawdown_r": 63.70847077481449,
+          "max_symbol_trade_share": 0.05515587529976019,
+          "n": 834,
+          "plan_fingerprint": "8874728f4514e1ed35bdaeef4f937008216710390768454b4bdf2705b6b1f2df",
+          "positive_month_fraction": 0.3333333333333333,
+          "profit_factor": 0.9238056916931014,
+          "zero_cost_expectancy_r_posthoc": 0.04622101589224393
+        }
+      ],
+      "id": "H5_SHORT_IDIOSYNCRATIC_EUPHORIA",
+      "rationale": "A coin rallying into positive funding while Bitcoin is not rising is an idiosyncratic crowded move vulnerable to reversal.",
+      "requirements": {
+        "each_fold_has_enough_anchors": true,
+        "enough_entry_anchors": true,
+        "enough_positive_folds": false,
+        "enough_trades": true,
+        "positive_bootstrap_lcb": false
+      },
+      "side": "short"
+    },
+    {
+      "aggregate": {
+        "bootstrap_lcb_expectancy_r": -0.1867191126543996,
+        "cost_drag_r_posthoc": 0.08153519556618506,
+        "entry_anchors": 1468,
+        "expectancy_r": -0.15004728724388877,
+        "positive_expectancy_folds": 0,
+        "resamples": 5000,
+        "trades": 3764,
+        "zero_cost_expectancy_r_posthoc": -0.06851209167770371,
+        "zero_trade_resamples": 0
+      },
+      "conditions": [
+        {
+          "factor": "ret_24h_percentile",
+          "operator": "<=",
+          "value": 0.1
+        },
+        {
+          "factor": "funding_percentile",
+          "operator": "<=",
+          "value": 0.3
+        },
+        {
+          "factor": "btc_ret_24h",
+          "operator": ">=",
+          "value": 0.0
+        }
+      ],
+      "diagnostic_pass": false,
+      "folds": [
+        {
+          "cost_drag_r_posthoc": 0.08676736177046479,
+          "effective_anchor_count": 370,
+          "entry_condition_rows": 3067,
+          "expectancy_r": -0.11052245674335759,
+          "fold_id": "fold_1",
+          "max_drawdown_r": 118.01609632186592,
+          "max_symbol_trade_share": 0.04925053533190578,
+          "n": 934,
+          "plan_fingerprint": "6a38f5cb2b4bccf10d866085151b1cd7f1b79cfd2535550db97f5c006745add5",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.814394981118301,
+          "zero_cost_expectancy_r_posthoc": -0.023755094972892805
+        },
+        {
+          "cost_drag_r_posthoc": 0.0852501763281198,
+          "effective_anchor_count": 363,
+          "entry_condition_rows": 3651,
+          "expectancy_r": -0.17718106141280188,
+          "fold_id": "fold_2",
+          "max_drawdown_r": 181.20038775727153,
+          "max_symbol_trade_share": 0.0308839190628328,
+          "n": 939,
+          "plan_fingerprint": "d98b0a1525bf04122571f860a881bbf0c2612da74d601e06a2119b094886ce44",
+          "positive_month_fraction": 0.0,
+          "profit_factor": 0.7236163398612224,
+          "zero_cost_expectancy_r_posthoc": -0.09193088508468207
+        },
+        {
+          "cost_drag_r_posthoc": 0.07842878197836307,
+          "effective_anchor_count": 365,
+          "entry_condition_rows": 4343,
+          "expectancy_r": -0.17110856334415545,
+          "fold_id": "fold_3",
+          "max_drawdown_r": 167.48019705340266,
+          "max_symbol_trade_share": 0.029535864978902954,
+          "n": 948,
+          "plan_fingerprint": "ed8feb6018df07e1205e6e2716acc05145f0eda0fdab19e80bb05bce5d20efc9",
+          "positive_month_fraction": 0.0,
+          "profit_factor": 0.7284985364223528,
+          "zero_cost_expectancy_r_posthoc": -0.09267978136579237
+        },
+        {
+          "cost_drag_r_posthoc": 0.07577662707307925,
+          "effective_anchor_count": 370,
+          "entry_condition_rows": 3640,
+          "expectancy_r": -0.14100326603480484,
+          "fold_id": "fold_4",
+          "max_drawdown_r": 133.27639803907368,
+          "max_symbol_trade_share": 0.029692470837751856,
+          "n": 943,
+          "plan_fingerprint": "8874728f4514e1ed35bdaeef4f937008216710390768454b4bdf2705b6b1f2df",
+          "positive_month_fraction": 0.16666666666666666,
+          "profit_factor": 0.770365243009024,
+          "zero_cost_expectancy_r_posthoc": -0.06522663896172559
+        }
+      ],
+      "id": "H6_LONG_IDIOSYNCRATIC_PANIC",
+      "rationale": "A coin selloff into low funding while Bitcoin is not falling is an idiosyncratic panic vulnerable to rebound.",
+      "requirements": {
+        "each_fold_has_enough_anchors": true,
+        "enough_entry_anchors": true,
+        "enough_positive_folds": false,
+        "enough_trades": true,
+        "positive_bootstrap_lcb": false
+      },
+      "side": "long"
+    }
+  ],
+  "runner_sha256": "bcb8d30316ca793f5b712288e9fab87763d15889c583e9c47e95b84545db0aef",
+  "schema": 1,
+  "selection_performed": false,
+  "spec_id": "fixed-economic-hypothesis-screen-v1",
+  "spec_sha256": "e38b01cf43ac4a156bec6ca700389b1018aaf5342cbdb5cbebad72f0c6f4f59c",
+  "status": "COMPLETE_ADAPTIVE_DIAGNOSTIC",
+  "vector_cache_manifest_sha256": "f847d8dba4a379fb5f274a023ec719e8fb95279c19b79be0c5ca807b3cd8cb4e"
+}

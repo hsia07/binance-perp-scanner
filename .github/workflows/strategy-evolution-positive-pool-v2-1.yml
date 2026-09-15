@@ -1,0 +1,30 @@
+name: Strategy Evolution Positive Pool v2.1
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-positive-pool-v2-1
+    paths:
+      - 'scripts/archive_positive_discovery_pool_v2_1.py'
+      - '.github/workflows/strategy-evolution-positive-pool-v2-1.yml'
+  workflow_dispatch:
+
+jobs:
+  archive-positive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout positive-pool branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Archive every positive Discovery genome
+        run: python scripts/archive_positive_discovery_pool_v2_1.py
+      - name: Upload positive survivor pool
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-positive-pool-v2-1
+          path: backtest_results/strategy_evolution_positive_pool_v2_1/
+          if-no-files-found: error

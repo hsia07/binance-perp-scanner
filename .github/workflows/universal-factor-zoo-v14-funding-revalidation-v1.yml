@@ -1,0 +1,118 @@
+name: Universal Factor Zoo v14 Funding Revalidation v1
+
+on:
+  push:
+    branches:
+      - research/v14-funding-revalidation-v1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  funding-revalidation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      PYTHONHASHSEED: "0"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install numeric dependencies
+        run: python -m pip install --disable-pip-version-check -q numpy pandas
+
+      - name: Compile frozen revalidation runner
+        run: |
+          python -m py_compile scripts/universal_evolution_v14_core.py
+          python -m py_compile scripts/universal_evolution_v14_core_fix1.py
+          python -m py_compile scripts/run_universal_factor_zoo_v14_funding_revalidation_v1.py
+
+      - name: Download frozen factor parent
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-oi-positioning-panel-v1
+          path: factor
+          repository: hsia07/binance-perp-scanner
+          run-id: 34732834772
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download corrected path substrate
+        uses: actions/download-artifact@v4
+        with:
+          name: v14-path-substrate-v1-fix1
+          path: path
+          repository: hsia07/binance-perp-scanner
+          run-id: 34756702120
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download corrected gene registry
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-gene-registry-v1-fix1
+          path: genes
+          repository: hsia07/binance-perp-scanner
+          run-id: 34756780487
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download frozen Stage 1 aggregate
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-universal-evolution-v1-aggregate-fix
+          path: stage1
+          repository: hsia07/binance-perp-scanner
+          run-id: 34759747522
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download frozen 200-null certification
+        uses: actions/download-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-certification-nulls-v1
+          path: cert
+          repository: hsia07/binance-perp-scanner
+          run-id: 34763237204
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify prereg remains fail-closed
+        run: |
+          python - <<'PY'
+          import json
+          p=json.load(open('research_specs/universal_factor_zoo_v14_funding_revalidation_v1.json'))
+          assert p['status']=='PREREGISTERED_BEFORE_FUNDING_REVALIDATION'
+          assert p['archive_boundary']['final_holdout_read'] is False
+          assert p['anti_overfit']['do_not_change_genome'] is True
+          assert p['anti_overfit']['do_not_change_candidate_gates'] is True
+          assert p['anti_overfit']['do_not_open_final_holdout'] is True
+          assert p['revalidation_protocol']['family_alpha']==0.05
+          assert sum(p['revalidation_protocol']['null_maps']['families'].values())==200
+          print('FUNDING REVALIDATION PREFLIGHT PASS')
+          PY
+
+      - name: Run frozen Champion funding revalidation
+        run: python scripts/run_universal_factor_zoo_v14_funding_revalidation_v1.py --stage1 stage1 --cert cert --out final
+
+      - name: Validate output contract
+        run: |
+          python - <<'PY'
+          import json
+          s=json.load(open('final/summary.json'))
+          assert s['status']=='PASS_COMPUTE'
+          assert s['final_holdout_read'] is False
+          assert s['funding_cashflow_in_outcome'] is True
+          assert s['frozen_champion_genome_unchanged'] is True
+          assert s['frozen_null_revalidation']['worlds']==200
+          print(json.dumps(s,indent=2,sort_keys=True))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-funding-revalidation-v1
+          path: final/
+          if-no-files-found: error

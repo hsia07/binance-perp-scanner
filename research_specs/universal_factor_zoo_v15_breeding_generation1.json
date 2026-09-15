@@ -1,0 +1,180 @@
+{
+  "version": "universal_factor_zoo_v15_breeding_generation1",
+  "status": "PREREGISTERED_BEFORE_GENERATION_SEARCH",
+  "research_only": true,
+  "purpose": "Start a genuine next-generation evolutionary cycle after the v14 funding-aware one-shot Final Holdout failed. Preserve the audited v14 market-gene grammar and realized-funding accounting, breed descendants from the prior pre-Final winners without cloning or privileging the failed Final champion, and keep a fresh later holdout completely out of this generation's search.",
+  "lineage_context": {
+    "parent_stage1_run_id": 34765578782,
+    "parent_stage1_artifact_id": 10320701620,
+    "parent_stage1_artifact_digest": "sha256:a1af93c5226e3233795c685875d9c73389e7454774f56e70138346efe576642a",
+    "parent_null_certification_run_id": 34766400267,
+    "parent_null_certification_artifact_id": 10320562981,
+    "parent_null_certification_artifact_digest": "sha256:97f73caf60a46ddb865e7a1d9f4256308064be99239a495ac3707ba7b17e15b0",
+    "retired_v14_final_run_id": 34767669524,
+    "retired_v14_final_artifact_id": 10320778066,
+    "retired_v14_final_artifact_digest": "sha256:2b2047ba18ba0638549464e65b3d7418ad64c63513442e72dae416b33701f44a",
+    "retired_v14_final_status": "FINAL_HOLDOUT_FAIL_NO_DEPLOYMENT_CERTIFICATION",
+    "retired_v14_final_is_never_reused_as_certification_holdout": true
+  },
+  "locked_inputs": {
+    "factor_artifact_id": 10310887804,
+    "factor_artifact_digest": "sha256:3e9e8f85dc520bafe4fec7cd5b8dd9eb1473928733eff9df8918f7017bd46eef",
+    "path_artifact_id": 10317632749,
+    "path_artifact_digest": "sha256:6f678b8b72afc34d4197ca722df5b4f420b5ae95c53f292d0d8c576b5efe347c",
+    "gene_registry_artifact_id": 10316899205,
+    "gene_registry_artifact_digest": "sha256:fdbfbfc4c2a08e84b4a21acbbb3dd40bc9154448ca61f07200636d7740338130",
+    "funding_cashflow_substrate_run_id": 34764833802,
+    "funding_cashflow_substrate_artifact_id": 10320220816,
+    "funding_cashflow_substrate_artifact_digest": "sha256:85d4535862429e68daf47f7abb7413b865c6805156d19ce79daf6ff3dbd846c7",
+    "rows_expected": 806043,
+    "primitive_market_genes": 54,
+    "market_template_universe": 5211
+  },
+  "search_partitions_utc": {
+    "evolution_train": ["2023-09-13T00:00:00Z", "2024-09-01T00:00:00Z"],
+    "frozen_selection": ["2024-09-01T00:00:00Z", "2025-03-01T00:00:00Z"],
+    "frozen_validation": ["2025-03-01T00:00:00Z", "2025-09-01T00:00:00Z"]
+  },
+  "post_search_stress_window": {
+    "start_utc_inclusive": "2025-09-13T00:00:00Z",
+    "end_utc_exclusive": "2026-03-13T00:00:00Z",
+    "role": "retired Final becomes development stress only after generation search is frozen",
+    "may_select_or_mutate_genomes_during_generation_search": false,
+    "may_be_used_to_decide_whether_generation_advances_to_expensive_certification": true,
+    "may_never_be_called Final again": true
+  },
+  "fresh_final_holdout": {
+    "start_utc_inclusive": "2026-03-13T00:00:00Z",
+    "end_utc_exclusive": "2026-09-01T00:00:00Z",
+    "read_during_this_stage1_generation": false,
+    "open_once_only_after_all_search_stress_and_null_rules_are_frozen": true,
+    "no_retuning_after_open": true
+  },
+  "parent_pool": {
+    "real_parent_source": "all real-world top candidates from parent Stage1 artifact only",
+    "ranking_metric": "pre-Final frozen validation score only",
+    "exclude_noise_genomes": true,
+    "deduplicate_by_canonical_genome_signature": true,
+    "maximum_unique_parents": 16,
+    "retired_Final_outcomes_forbidden_from_parent_ranking": true,
+    "failed_v14_Final_champion_has_no_special_weight": true,
+    "null_parent_source": "the same frozen real parent pool is reused unchanged in every current-generation null world; the null test is conditional on the already-frozen inherited lineage and randomizes only current-generation outcomes",
+    "null_interpretation": "conditional incremental-generation null; prior lineage selection already passed its own 200-world certification before this generation",
+    "random_search_parent_source": "none"
+  },
+  "initial_population_breeding": {
+    "islands": 8,
+    "population_per_island": 16,
+    "bred_descendants_per_island": 4,
+    "fresh_random_per_island": 12,
+    "bred_fraction": 0.25,
+    "exact_parent_clone_allowed": false,
+    "parent_descendant_mutation_edits_min": 1,
+    "parent_descendant_mutation_edits_max": 3,
+    "deterministic_parent_rotation": true,
+    "all_later_generations_use_normal_v14_selection_crossover_mutation_and_migration": true
+  },
+  "template_semantics": {
+    "inherit_exactly_from": "universal_factor_zoo_v14_funding_aware_evolution_v2",
+    "no_new_market_gene_templates": true,
+    "synthetic_noise_controls_unchanged": true,
+    "training_fitted_thresholds_use_train_only": true
+  },
+  "genome": {
+    "inherit_exactly_from": "universal_factor_zoo_v14_funding_aware_evolution_v2",
+    "side": ["long", "short"],
+    "minimum_clauses": 2,
+    "maximum_clauses": 5,
+    "stop_atr_multiples": [0.5, 1.0, 1.5, 2.0, 3.0],
+    "take_profit_atr_multiples": [0.5, 1.0, 1.5, 2.0, 3.0],
+    "maximum_hold_hours": [1, 3, 6, 12, 24, 48]
+  },
+  "outcome_decoder": {
+    "inherit_exactly_from": "universal_factor_zoo_v14_funding_aware_evolution_v2",
+    "fitness_cost_scenario": 0.002,
+    "funding_cashflow_in_outcome": true,
+    "funding_interval": "(entry_time, exit_time]",
+    "funding_missing_rule": "missing required endpoint => missing trade; never zero-fill",
+    "same_bar_tp_sl_rule": "adverse_first"
+  },
+  "evolution": {
+    "real_seed_count": 8,
+    "base_seed": 540001,
+    "islands": 8,
+    "population_per_island": 16,
+    "generations": 12,
+    "evaluations_per_world": 1536,
+    "elite_fraction_per_island": 0.5,
+    "migration_every_generations": 4,
+    "migrants_per_island": 1,
+    "mutation_edits_min": 1,
+    "mutation_edits_max": 3,
+    "crossover_probability": 0.35,
+    "train_hall_of_fame_size": 20,
+    "maximum_frozen_genomes_per_world": 5,
+    "phenotype_dedupe": true,
+    "clone_cap": 1
+  },
+  "frozen_candidate_gates": {
+    "selection": {
+      "minimum_trades": 100,
+      "minimum_effective_anchors": 60,
+      "minimum_expectancy_r": 0.0,
+      "minimum_profit_factor": 1.05,
+      "maximum_drawdown_r": 25.0,
+      "minimum_positive_month_fraction": 0.5
+    },
+    "validation": {
+      "minimum_trades": 100,
+      "minimum_effective_anchors": 60,
+      "minimum_expectancy_r": 0.03,
+      "minimum_profit_factor": 1.10,
+      "maximum_drawdown_r": 20.0,
+      "minimum_positive_month_fraction": 0.55,
+      "maximum_symbol_trade_share": 0.20,
+      "noise_gene_count_must_equal": 0
+    }
+  },
+  "controls": {
+    "random_search": {
+      "seed_count": 8,
+      "equal_evaluation_budget": true,
+      "no_parent_seeding": true
+    },
+    "discovery_nulls": {
+      "world_count": 40,
+      "families": {
+        "symbolwise_circular_outcome_shift": 20,
+        "within_month_outcome_permutation": 20
+      },
+      "same_frozen_real_parent_pool_as_real_worlds": true,
+      "diagnostic_only": true
+    },
+    "certification_nulls_if_stage1_and_stress_pass": {
+      "minimum_world_count": 200,
+      "hardest_family_empirical_p_must_be_lte": 0.05,
+      "same_breeding_algorithm_and_same_frozen_parent_pool_required_in_null_worlds": true
+    }
+  },
+  "stage1_decision_rule": {
+    "label_only": "V15_BREEDING_DISCOVERY_DIAGNOSTIC",
+    "never_claim_certified_edge": true,
+    "continue_only_if": [
+      "at least one real world has a candidate passing every frozen validation gate",
+      "real median best frozen-validation score exceeds equal-budget Random Search median",
+      "real median best frozen-validation score exceeds discovery-null median"
+    ],
+    "next_if_pass": "freeze Stage1 candidates, then evaluate them on the retired 2025-09-13..2026-03-13 stress window without mutation or reranking by search",
+    "next_if_fail": "stop this generation; do not modify gates after seeing outcomes"
+  },
+  "anti_overfit": {
+    "preregistered_before_v15_generation_search": true,
+    "retired_v14_final_failure_may_motivate_a_new_cycle_but_may_not_be_rescued_or_relabelled": true,
+    "retired_Final_not_used_for_parent_ranking_or_generation_fitness": true,
+    "fresh_final_2026_03_13_to_2026_09_01_not_read": true,
+    "no_gate_changes_after_stage1_results": true,
+    "no_budget_changes_after_stage1_results": true,
+    "no_gene_grammar_changes_after_stage1_results": true,
+    "implementation_fixes_may_preserve_but_not_relax_preregistered_rules": true
+  }
+}

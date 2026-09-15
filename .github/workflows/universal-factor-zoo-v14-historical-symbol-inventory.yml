@@ -1,0 +1,35 @@
+name: Universal Factor Zoo v14 Historical Symbol Inventory
+
+on:
+  push:
+    branches:
+      - research/universal-factor-zoo-v14-data-foundation
+    paths:
+      - 'scripts/universal_factor_zoo_v14_historical_symbol_inventory.py'
+      - '.github/workflows/universal-factor-zoo-v14-historical-symbol-inventory.yml'
+  workflow_dispatch:
+
+jobs:
+  symbol-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout v14 data foundation branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/universal-factor-zoo-v14-data-foundation
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Build historical symbol inventory from Binance Vision S3
+        run: python scripts/universal_factor_zoo_v14_historical_symbol_inventory.py
+
+      - name: Upload historical-universe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-factor-zoo-v14-historical-symbol-inventory
+          path: backtest_results/universal_factor_zoo_v14_historical_symbol_inventory/
+          if-no-files-found: error

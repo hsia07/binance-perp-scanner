@@ -1,0 +1,34 @@
+name: Strategy Evolution Ecology v6
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-ecology-v6
+    paths:
+      - research_specs/evolution_ecology_v6.json
+      - scripts/strategy_evolution_ecology_v6.py
+      - .github/workflows/strategy-evolution-ecology-v6.yml
+  workflow_dispatch:
+
+jobs:
+  ecology-v6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout ecology v6 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-evolution-ecology-v6
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Run scarce-resource island ecology
+        run: python scripts/strategy_evolution_ecology_v6.py
+      - name: Upload ecology v6 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-ecology-v6
+          path: backtest_results/strategy_evolution_ecology_v6/
+          if-no-files-found: error
+          retention-days: 90

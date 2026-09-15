@@ -1,0 +1,35 @@
+name: Strategy Evolution Ecology v7
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-ecology-v7
+    paths:
+      - research_specs/evolution_ecology_v7.json
+      - scripts/strategy_evolution_ecology_v7.py
+      - scripts/strategy_evolution_ecology_v6.py
+      - .github/workflows/strategy-evolution-ecology-v7.yml
+  workflow_dispatch:
+
+jobs:
+  ecology-v7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout ecology v7 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/strategy-evolution-ecology-v7
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Run balanced-pressure island ecology
+        run: python scripts/strategy_evolution_ecology_v7.py
+      - name: Upload ecology v7 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-ecology-v7
+          path: backtest_results/strategy_evolution_ecology_v7/
+          if-no-files-found: error
+          retention-days: 90

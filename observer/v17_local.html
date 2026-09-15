@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>煉蠱群島 · DEMO</title>
+<style>
+body{background:#101b28;color:#edf6ff;font:16px system-ui;margin:0;padding:24px}main{max-width:1100px;margin:auto}
+button,input{font:inherit}button{padding:10px;cursor:pointer}#islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin:24px 0}
+article{border-radius:50% 40% 35% 30%;background:#244947;padding:28px;min-height:180px}.bugs{display:flex;flex-wrap:wrap;gap:8px}
+.bug{background:#d4db7c;border:0;border-radius:50%;color:#162027;min-width:44px;min-height:44px}.dead{opacity:.4}
+.pulse{animation:hop .4s ease} @keyframes hop{50%{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+#detail{background:#213042;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}#timeline{width:100%}#status{color:#ffd27a}
+</style></head><body><main>
+<h1>煉蠱群島</h1><p><strong>DEMO 示範模式 · 非研究證據 · 未接演化引擎</strong></p>
+<p>島＝演化族群；圓形蟲＝策略個體；Worker＝運算程序。此處四座島、兩個 Worker 均為示範。</p>
+<p id="status" role="status">連線中</p>
+<button id="pause">暫停畫面</button> <button id="live">返回直播</button>
+<label for="timeline">事件時間軸（拖曳回放）</label><input id="timeline" type="range" min="0" max="0" value="0">
+<section id="islands" aria-label="演化島嶼"></section><pre id="detail">等待示範事件；不代表正式搜尋已啟動。</pre>
+<p>完整模擬交易尚未接線；不提供虛構 PnL。服務結束後不會自行產生新事件。</p>
+</main><script>
+const history=[], states=new Map(); let paused=false;
+const statusEl=document.getElementById('status'), timeline=document.getElementById('timeline');
+const detail=document.getElementById('detail'), islands=document.getElementById('islands');
+function draw(index){
+ states.clear();
+ for(const e of history.slice(0,index+1)){if(e.operation==='demo_end')continue;states.set(e.organism,e);}
+ islands.replaceChildren();
+ for(let island=0;island<4;island++){
+  const card=document.createElement('article'), title=document.createElement('h2');title.textContent='島 '+island;card.append(title);
+  const bugs=document.createElement('div');bugs.className='bugs';
+  for(const e of states.values())if(e.island===island){
+   const b=document.createElement('button');b.className='bug'+(e.operation==='death'?' dead':'');
+   b.textContent='蟲 '+e.organism;b.setAttribute('aria-label','蟲 '+e.organism+' '+e.operation);
+   if(e===history[index])b.classList.add('pulse');
+   b.onclick=()=>{detail.textContent=JSON.stringify(e,null,2);};bugs.append(b);
+  }card.append(bugs);islands.append(card);
+ }
+ timeline.value=index;detail.textContent=history[index]?JSON.stringify(history[index],null,2):'尚無事件';
+}
+const source=new EventSource('/events');
+source.onopen=()=>{statusEl.textContent='SSE 已連線 · DEMO';};
+source.onerror=()=>{statusEl.textContent='串流中斷，嘗試補接；畫面保留最後事件';};
+source.onmessage=message=>{
+ const e=JSON.parse(message.data);if(e.mode!=='DEMO'){source.close();statusEl.textContent='拒絕非示範資料';return;}
+ history.push(e);timeline.max=history.length-1;
+ if(!paused)draw(history.length-1);
+ if(e.operation==='demo_end'){statusEl.textContent='示範已結束；可拖曳回放';source.close();}
+};
+document.getElementById('pause').onclick=()=>{paused=true;};
+document.getElementById('live').onclick=()=>{paused=false;draw(history.length-1);};
+timeline.oninput=()=>{paused=true;draw(Number(timeline.value));};
+</script></body></html>

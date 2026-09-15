@@ -1,0 +1,30 @@
+name: Strategy Evolution Breeding v3
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-breeding-v3
+    paths:
+      - 'scripts/strategy_evolution_breeding_v3.py'
+      - '.github/workflows/strategy-evolution-breeding-v3.yml'
+  workflow_dispatch:
+
+jobs:
+  breed-v3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout breeding branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Breed and screen positive survivors
+        run: python scripts/strategy_evolution_breeding_v3.py
+      - name: Upload breeding v3 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-breeding-v3
+          path: backtest_results/strategy_evolution_breeding_v3/
+          if-no-files-found: error

@@ -1,0 +1,35 @@
+name: Strategy Evolution Breeding v4
+
+on:
+  push:
+    branches:
+      - research/strategy-evolution-breeding-v4
+    paths:
+      - 'scripts/strategy_evolution_breeding_v4.py'
+      - 'research_specs/strategy_evolution_breeding_v4.json'
+      - '.github/workflows/strategy-evolution-breeding-v4.yml'
+  workflow_dispatch:
+
+jobs:
+  breed-v4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout v4 branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run v4 two-segment breeding sweep
+        run: |
+          python scripts/strategy_evolution_breeding_v4.py
+
+      - name: Upload v4 evolution results
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-evolution-breeding-v4
+          path: backtest_results/strategy_evolution_breeding_v4/
+          if-no-files-found: error
