@@ -308,7 +308,7 @@
       },
       {
         "path": "research_specs/v17_methodology_successor_amendment_v3.json",
-        "sha256": "317adc5bacd2637461ec7173f046738c9250986b83b1becd6ef00d8b69a98990"
+        "sha256": "8facd7e9d657cb935e2bfdf27c32baa3b1b8e1e0d0fe10c4bc3a852cce8dffad"
       },
       {
         "path": "tests/test_v17_usdt_environment.py",
@@ -376,7 +376,7 @@
       },
       {
         "path": "research_specs/v17_methodology_successor_amendment_v3.json",
-        "sha256": "317adc5bacd2637461ec7173f046738c9250986b83b1becd6ef00d8b69a98990"
+        "sha256": "8facd7e9d657cb935e2bfdf27c32baa3b1b8e1e0d0fe10c4bc3a852cce8dffad"
       },
       {
         "path": "tests/test_v17_run_ledger.py",
