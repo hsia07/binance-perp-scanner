@@ -1,6 +1,6 @@
 {
   "spec_id": "universal-factor-zoo-v17-certification-framework-v3",
-  "status": "DRAFT_AWAITING_HUMAN_REVIEW",
+  "status": "PREREGISTERED_SUCCESSOR_HUMAN_REVIEWED",
   "purpose": "Independent certification framework: test whether a full search engine can separate real data from null and no-edge worlds without optional stopping or restart drift.",
   "parent_generations": [
     "v14",
@@ -308,7 +308,7 @@
       },
       {
         "path": "research_specs/v17_methodology_successor_amendment_v3.json",
-        "sha256": "dd82308adaa9b083ab9a59d1f5a2b5c32a6c2af6b95e25107d8ff528ad20d00a"
+        "sha256": "317adc5bacd2637461ec7173f046738c9250986b83b1becd6ef00d8b69a98990"
       },
       {
         "path": "tests/test_v17_usdt_environment.py",
@@ -376,7 +376,7 @@
       },
       {
         "path": "research_specs/v17_methodology_successor_amendment_v3.json",
-        "sha256": "dd82308adaa9b083ab9a59d1f5a2b5c32a6c2af6b95e25107d8ff528ad20d00a"
+        "sha256": "317adc5bacd2637461ec7173f046738c9250986b83b1becd6ef00d8b69a98990"
       },
       {
         "path": "tests/test_v17_run_ledger.py",

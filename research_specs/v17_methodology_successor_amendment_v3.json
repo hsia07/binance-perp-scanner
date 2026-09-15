@@ -3,7 +3,7 @@
     "all_1124_worlds_restart_from_zero": true,
     "diagnostic_results_imported": false,
     "final_holdout_read": false,
-    "formal_launch_blocked_until_human_review": true,
+    "formal_launch_blocked_until_human_review": false,
     "new_seed_required": true,
     "predecessor_results_imported": false
   },
@@ -25,6 +25,11 @@
     "validation_expectancy_r": -0.05948780406060905,
     "validation_gate_pass": false,
     "world": "real:0000"
+  },
+  "human_review": {
+    "approved_at_utc": "2026-09-15T04:40:10Z",
+    "authorization": "User explicitly wrote: \u540c\u610f\u555f\u52d5 e",
+    "reviewer": "workspace_user"
   },
   "incident": {
     "completed_result_bundle_sha256": "598c17923bae30b510cb846575ec345bdaac5650f365ead76cda22108f2d02ba",
@@ -85,7 +90,7 @@
   "predecessor_terminal_state": "STOPPED",
   "proposed_successor_run_id": "codex-v17-20260915-e",
   "schema_version": "v17-methodology-successor-amendment-v3",
-  "status": "DRAFT_AWAITING_HUMAN_REVIEW",
+  "status": "PREREGISTERED_SUCCESSOR_HUMAN_REVIEWED",
   "unchanged": [
     "12 real worlds with real:0000 fixed primary",
     "12 equal-budget random worlds",
