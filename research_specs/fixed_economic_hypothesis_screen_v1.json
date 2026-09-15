@@ -1,0 +1,92 @@
+{
+  "spec_id": "fixed-economic-hypothesis-screen-v1",
+  "status": "PREREGISTERED_ADAPTIVE_DIAGNOSTIC_ONLY",
+  "evidence_boundary": {
+    "all_development_is_adaptive": true,
+    "final_holdout_read": false,
+    "may_certify_or_deploy": false,
+    "no_evolution": true,
+    "no_candidate_selection": true,
+    "hypotheses_reported_individually": true
+  },
+  "data_root": "C:/v17_certification_data",
+  "folds": [
+    {"id": "fold_1", "start": "2023-09-13T00:00:00Z", "end": "2024-03-01T00:00:00Z"},
+    {"id": "fold_2", "start": "2024-03-03T00:00:00Z", "end": "2024-09-01T00:00:00Z"},
+    {"id": "fold_3", "start": "2024-09-03T00:00:00Z", "end": "2025-03-01T00:00:00Z"},
+    {"id": "fold_4", "start": "2025-03-03T00:00:00Z", "end": "2025-09-01T00:00:00Z"}
+  ],
+  "anchor_spacing_hours": 6,
+  "exit_geometry": {"stop_atr": 1.5, "take_profit_atr": 2.0, "maximum_hold_hours": 24},
+  "bootstrap": {"block_days": 7, "resamples": 5000, "one_sided_lower_tail": 0.05, "world_id": "adaptive-real-fixed-hypotheses"},
+  "diagnostic_gate": {
+    "aggregate_minimum_trades": 200,
+    "aggregate_minimum_entry_anchors": 120,
+    "per_fold_minimum_entry_anchors": 30,
+    "minimum_positive_expectancy_folds": 3,
+    "aggregate_bootstrap_lcb_expectancy_operator": ">",
+    "aggregate_bootstrap_lcb_expectancy_r": 0.0
+  },
+  "hypotheses": [
+    {
+      "id": "H1_SHORT_CROWDED_UPSIDE",
+      "rationale": "Extreme relative gains with high funding and rising open interest represent crowded long positioning vulnerable to a 24-hour unwind.",
+      "side": "short",
+      "conditions": [
+        {"factor": "ret_24h_percentile", "operator": ">=", "value": 0.9},
+        {"factor": "funding_percentile", "operator": ">=", "value": 0.8},
+        {"factor": "oi_change_24h_percentile", "operator": ">=", "value": 0.8}
+      ]
+    },
+    {
+      "id": "H2_LONG_CAPITULATION",
+      "rationale": "Extreme relative losses with low funding and falling open interest represent long liquidation and potential 24-hour rebound.",
+      "side": "long",
+      "conditions": [
+        {"factor": "ret_24h_percentile", "operator": "<=", "value": 0.1},
+        {"factor": "funding_percentile", "operator": "<=", "value": 0.2},
+        {"factor": "oi_change_24h_percentile", "operator": "<=", "value": 0.2}
+      ]
+    },
+    {
+      "id": "H3_SHORT_VOLUME_CLIMAX",
+      "rationale": "An extreme six-hour rally with exceptional volume and volatility is a price climax that may mean-revert over 24 hours.",
+      "side": "short",
+      "conditions": [
+        {"factor": "ret_6h_percentile", "operator": ">=", "value": 0.9},
+        {"factor": "volume_impulse_percentile", "operator": ">=", "value": 0.8},
+        {"factor": "rv_24h_percentile", "operator": ">=", "value": 0.8}
+      ]
+    },
+    {
+      "id": "H4_LONG_VOLATILITY_FLUSH",
+      "rationale": "An extreme six-hour selloff with exceptional volume and volatility is a forced-selling flush that may rebound over 24 hours.",
+      "side": "long",
+      "conditions": [
+        {"factor": "ret_6h_percentile", "operator": "<=", "value": 0.1},
+        {"factor": "volume_impulse_percentile", "operator": ">=", "value": 0.8},
+        {"factor": "rv_24h_percentile", "operator": ">=", "value": 0.8}
+      ]
+    },
+    {
+      "id": "H5_SHORT_IDIOSYNCRATIC_EUPHORIA",
+      "rationale": "A coin rallying into positive funding while Bitcoin is not rising is an idiosyncratic crowded move vulnerable to reversal.",
+      "side": "short",
+      "conditions": [
+        {"factor": "ret_24h_percentile", "operator": ">=", "value": 0.9},
+        {"factor": "funding_percentile", "operator": ">=", "value": 0.7},
+        {"factor": "btc_ret_24h", "operator": "<=", "value": 0.0}
+      ]
+    },
+    {
+      "id": "H6_LONG_IDIOSYNCRATIC_PANIC",
+      "rationale": "A coin selloff into low funding while Bitcoin is not falling is an idiosyncratic panic vulnerable to rebound.",
+      "side": "long",
+      "conditions": [
+        {"factor": "ret_24h_percentile", "operator": "<=", "value": 0.1},
+        {"factor": "funding_percentile", "operator": "<=", "value": 0.3},
+        {"factor": "btc_ret_24h", "operator": ">=", "value": 0.0}
+      ]
+    }
+  ]
+}
