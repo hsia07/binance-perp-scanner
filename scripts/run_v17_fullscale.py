@@ -65,7 +65,7 @@ def main():
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--run-root", type=Path, required=True)
-    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--workers", type=int, default=7)
     parser.add_argument("--predecessor")
     parser.add_argument("--review-artifact", type=Path)
     parser.add_argument("--spec", type=Path, default=Path("research_specs/universal_factor_zoo_v17_certification_framework_v2.json"))
@@ -78,6 +78,8 @@ def main():
         raise SystemExit("--predecessor and --review-artifact must be supplied together")
     vector_cache = verify_vector_cache(
         args.data_root, spec["execution"]["vector_cache_manifest_sha256"])
+    if vector_cache["matrix_sha256"] != spec["execution"]["vector_cache_matrix_sha256"]:
+        raise SystemExit("vector cache matrix does not match locked specification")
     run_dir = args.run_root / args.run_id
     # Existing directories are never treated as resumable evidence.
     run_dir.mkdir(parents=True, exist_ok=False)
@@ -89,8 +91,11 @@ def main():
         raise SystemExit("BLOCKED: v17 execution locks did not verify")
     spec_hash = file_sha(args.spec)
     manifest = {"run_id": args.run_id, "status": "LOCKED_BEFORE_EXECUTION",
-                "spec_sha256": spec_hash, "world_count": len(plan),
-                "world_plan_hash": digest([asdict(x) for x in plan]),
+                 "spec_sha256": spec_hash, "world_count": len(plan),
+                 "workers": args.workers,
+                 "worker_initialization_stagger_seconds": int(
+                     spec["execution"]["worker_initialization_stagger_seconds"]),
+                 "world_plan_hash": digest([asdict(x) for x in plan]),
                 "worlds": [asdict(x) for x in plan], "final_holdout_read": False,
                 "vector_cache": vector_cache}
     atomic_json(run_dir / "locked_run_manifest.json", manifest)

@@ -3,7 +3,7 @@ import random
 import unittest
 
 from scripts.v17_certification_engine import (SearchEngine, WorldRequest, aggregate,
-                                               empirical_p, make_world_plan)
+                                               empirical_p, make_world_plan, wilson_upper)
 
 
 def metric(score):
@@ -112,6 +112,10 @@ class EngineTests(unittest.TestCase):
     def test_empirical_p_includes_plus_one(self):
         self.assertEqual(empirical_p(3, [1, 2, 3, 4]), 3 / 5)
         self.assertEqual(empirical_p(None, [1]), 1)
+
+    def test_false_king_gate_uses_one_sided_wilson_upper_bound(self):
+        self.assertLess(wilson_upper(1, 100), .05)
+        self.assertGreater(wilson_upper(2, 100), .05)
 
     def test_aggregate_refuses_missing_or_short_world(self):
         spec = tiny_spec()

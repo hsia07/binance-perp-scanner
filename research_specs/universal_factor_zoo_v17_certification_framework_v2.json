@@ -1,6 +1,6 @@
 {
   "spec_id": "universal-factor-zoo-v17-certification-framework-v2",
-  "status": "PREREGISTERED_SUCCESSOR_AWAITING_HUMAN_REVIEW",
+  "status": "PREREGISTERED_SUCCESSOR_HUMAN_REVIEWED",
   "purpose": "Independent certification framework: test whether a full search engine can separate real data from null and no-edge worlds without optional stopping or restart drift.",
   "parent_generations": [
     "v14",
@@ -64,7 +64,7 @@
     "candidate_freeze_statistic": "highest_selection_score_after_selection_gate",
     "world_statistic": "frozen_candidate_validation_score",
     "validation_may_select_candidate": false,
-    "maximum_workers": 8,
+    "maximum_workers": 7,
     "worker_initialization_stagger_seconds": 30,
     "resource_successor_amendment": "research_specs/v17_resource_successor_amendment_v2.json",
     "vector_cache_manifest_sha256": "6f42e7424b9695346500a8e5826a91d47f2c6a728fb81fa887a714b4d597115b",
@@ -98,14 +98,16 @@
     "maximum_false_king_rate": 0.05,
     "primary_real_world": "real:0000",
     "other_real_worlds_are_robustness_diagnostics_only": true,
-    "real_worlds_may_not_be_best_of_12": true
+    "real_worlds_may_not_be_best_of_12": true,
+    "false_king_confidence_bound": "one_sided_95_percent_wilson_upper"
   },
   "null_statistics": {
     "empirical_p": "(1 + count(null_best_score >= observed_best_score)) / (1 + worlds_in_family)",
     "binding_family": "maximum_family_p",
     "minimum_required": "both_null_families_p < 0.02",
-    "fake_world_false_king_rate": "fraction_of_no_edge_worlds_passing_the_real_candidate_gate",
-    "fixed_world_counts": true
+    "fake_world_false_king_rate": "fraction of 100 independently transformed no-edge worlds passing Selection, frozen Validation, both fixed null-family empirical p thresholds, and all candidate gates",
+    "fixed_world_counts": true,
+    "fake_world_pass_rule": "one-sided 95% Wilson upper bound <= 0.05"
   },
   "candidate_gates": {
     "selection": {
@@ -129,7 +131,8 @@
     "null_certification": {
       "must_pass_both_families": true,
       "maximum_binding_p": 0.02,
-      "maximum_fake_world_false_king_rate": 0.05
+      "maximum_fake_world_false_king_rate": 0.05,
+      "maximum_false_king_rate_upper95": 0.05
     },
     "deployment": {
       "requires_new_final_pass": true,
@@ -160,7 +163,8 @@
       "mechanism_falsification_test",
       "plausibility",
       "reviewer_hash"
-    ]
+    ],
+    "live_dashboard_viewer_is_ineligible_as_blinded_reviewer": true
   },
   "governance": {
     "generation_ledger_required": true,
@@ -171,7 +175,8 @@
     "final_failure": "STOP_NO_RESCUE_NO_SECOND_FINAL",
     "shared_generation_ledger": "run_root/generation_ledger.sqlite",
     "predecessor": "codex-v17-20260914-c",
-    "successor": "codex-v17-20260914-d"
+    "successor": "codex-v17-20260914-d",
+    "human_review_record": "C:\\v17_certification_runs\\reviews\\codex-v17-20260914-d.review.json"
   },
   "certification": {
     "development_pass_required": true,
@@ -193,11 +198,13 @@
       "migration",
       "death",
       "champion_update",
-      "world_end"
+      "world_end",
+      "candidate_frozen",
+      "observer_progress"
     ],
     "fields": [
       "world_id",
-      "island_id",
+      "island",
       "generation",
       "organism_id",
       "parent_ids",
@@ -205,16 +212,22 @@
       "genome_hash",
       "fitness_snapshot",
       "death_reason",
-      "trade_simulation_summary"
+      "selection",
+      "validation",
+      "validation_gate_pass",
+      "trade_simulation",
+      "completed_worlds",
+      "total_worlds"
     ],
     "sampling": "all_real_worlds_and_all_null_worlds",
-    "dashboard_is_non_certifying": true
+    "dashboard_is_non_certifying": true,
+    "localhost_only": true
   },
   "engine_lock": {
     "artifacts": [
       {
         "path": "scripts/v17_certification_engine.py",
-        "sha256": "7b66c3d7994f34e6d5b1c4d78303cbe83c804f14a2bc9386f602dfcb034b0cca"
+        "sha256": "dd5af5d466c2a6dfece8a12e7b7051a72137b3853f97639ba4ddfa60fc2f5564"
       },
       {
         "path": "scripts/run_v17_certification_world.py",
@@ -222,7 +235,7 @@
       },
       {
         "path": "scripts/run_v17_fullscale.py",
-        "sha256": "dd13bd00c9cd517601e0797b26c4c19716dde900dd0880ffc5f332e4425a9d4d"
+        "sha256": "dd123a319083ccb6966a2c9ab17e88f8fba8250609c2eba93d4c20f7c8fd3481"
       },
       {
         "path": "scripts/v17_usdt_environment.py",
@@ -230,11 +243,11 @@
       },
       {
         "path": "tests/test_v17_usdt_environment.py",
-        "sha256": "9a1d86b9651f669e373b0ac110caeeb074cf2f8f9819e8cabeeb8e8f10a83ac1"
+        "sha256": "18d5a1215510f782cdab0ba2dfd7fe591b127a28cb357b2193ac3122d86ff58b"
       },
       {
         "path": "tests/test_v17_certification_engine.py",
-        "sha256": "b012318553c5dccc533d811449815c9f99ea99ceccae7cab0f464f857c3f44c3"
+        "sha256": "48703b2d6e78c44a22066d2760d42df30f60355f22f583ce008f8c8996e4aa17"
       },
       {
         "path": "scripts/build_v17_vector_cache.py",
@@ -263,6 +276,10 @@
       {
         "path": "research_specs/v17_preexecution_amendment_usdt_v1.json",
         "sha256": "1d7deb69abcec40a99d474d4697dbb51fb9413e3e37b2bcb4550ae1c457c6c18"
+      },
+      {
+        "path": "tests/test_v17_usdt_environment.py",
+        "sha256": "18d5a1215510f782cdab0ba2dfd7fe591b127a28cb357b2193ac3122d86ff58b"
       }
     ]
   },
@@ -270,7 +287,11 @@
     "artifacts": [
       {
         "path": "scripts/v17_certification_engine.py",
-        "sha256": "7b66c3d7994f34e6d5b1c4d78303cbe83c804f14a2bc9386f602dfcb034b0cca"
+        "sha256": "dd5af5d466c2a6dfece8a12e7b7051a72137b3853f97639ba4ddfa60fc2f5564"
+      },
+      {
+        "path": "tests/test_v17_certification_engine.py",
+        "sha256": "48703b2d6e78c44a22066d2760d42df30f60355f22f583ce008f8c8996e4aa17"
       }
     ]
   },
@@ -279,6 +300,14 @@
       {
         "path": "scripts/run_v17_certification_world.py",
         "sha256": "b0568321832898c4316eb5e027d23e270a22b748e4767915cbe54be24e0664ee"
+      },
+      {
+        "path": "scripts/v17_usdt_environment.py",
+        "sha256": "827352a82aad394a8b58d0d54d3b136957e4a471bef86e81748699d7aa0e9a57"
+      },
+      {
+        "path": "tests/test_v17_usdt_environment.py",
+        "sha256": "18d5a1215510f782cdab0ba2dfd7fe591b127a28cb357b2193ac3122d86ff58b"
       }
     ]
   },
@@ -286,11 +315,15 @@
     "artifacts": [
       {
         "path": "scripts/v17_certification_engine.py",
-        "sha256": "7b66c3d7994f34e6d5b1c4d78303cbe83c804f14a2bc9386f602dfcb034b0cca"
+        "sha256": "dd5af5d466c2a6dfece8a12e7b7051a72137b3853f97639ba4ddfa60fc2f5564"
       },
       {
         "path": "scripts/run_v17_certification_world.py",
         "sha256": "b0568321832898c4316eb5e027d23e270a22b748e4767915cbe54be24e0664ee"
+      },
+      {
+        "path": "tests/test_v17_certification_engine.py",
+        "sha256": "48703b2d6e78c44a22066d2760d42df30f60355f22f583ce008f8c8996e4aa17"
       }
     ]
   },
@@ -302,7 +335,7 @@
       },
       {
         "path": "scripts/run_v17_fullscale.py",
-        "sha256": "dd13bd00c9cd517601e0797b26c4c19716dde900dd0880ffc5f332e4425a9d4d"
+        "sha256": "dd123a319083ccb6966a2c9ab17e88f8fba8250609c2eba93d4c20f7c8fd3481"
       },
       {
         "path": "research_specs/v17_preexecution_amendment_usdt_v1.json",
@@ -314,7 +347,11 @@
       },
       {
         "path": "research_specs/v17_resource_successor_amendment_v2.json",
-        "sha256": "766df766cd85a7c9ece20a0d65485bd4b5b97bf5a9ff9275f008afa7707ab955"
+        "sha256": "0383fb122a0b7fcebe29b15238f5242516781a019aa44c9336fd5498dfc3341e"
+      },
+      {
+        "path": "tests/test_v17_run_ledger.py",
+        "sha256": "4cd671343bc15e138cad31882eab7427b29e823b1ad1589e1a04c45c2a9f2520"
       }
     ]
   },
@@ -322,19 +359,23 @@
     "artifacts": [
       {
         "path": "scripts/v17_certification_engine.py",
-        "sha256": "7b66c3d7994f34e6d5b1c4d78303cbe83c804f14a2bc9386f602dfcb034b0cca"
+        "sha256": "dd5af5d466c2a6dfece8a12e7b7051a72137b3853f97639ba4ddfa60fc2f5564"
       },
       {
         "path": "scripts/v17_live_observer.py",
-        "sha256": "8422057c121c93a13d63f73ce981ce1b0f09f59dcf35615c5e25d3199b26bd61"
+        "sha256": "69335f2469feb222f72ce14987dd652bed9146857ab0de2b0a026c74f4d28066"
       },
       {
         "path": "observer/v17_live.html",
-        "sha256": "8dcef4dcad2bf6dc6e715f96907ba995670dcb594de3a8f89d6b31903c04e7ad"
+        "sha256": "8fbaf165d08e232a5b5fa5d105465edc80f8dee0f9f5c7e0373376866e72b843"
       },
       {
         "path": "tests/test_v17_certification_engine.py",
-        "sha256": "b012318553c5dccc533d811449815c9f99ea99ceccae7cab0f464f857c3f44c3"
+        "sha256": "48703b2d6e78c44a22066d2760d42df30f60355f22f583ce008f8c8996e4aa17"
+      },
+      {
+        "path": "tests/test_v17_live_observer.py",
+        "sha256": "66b7f007d3378719d87f04ea8763099a2848f78389b1bbce4a9212f467d3b989"
       }
     ]
   },

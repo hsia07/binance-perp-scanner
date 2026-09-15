@@ -16,12 +16,20 @@ class EventHub:
         self.directory = directory
         self.events = deque(maxlen=retained_events)
         self.offsets = {}
+        self.closed_paths = set()
         self.next_id = 0
+        self.completed_worlds = set()
+        manifest = directory.parent / "locked_run_manifest.json"
+        self.total_worlds = 1124
+        if manifest.is_file():
+            self.total_worlds = int(json.loads(manifest.read_text(encoding="utf-8"))["world_count"])
         self.condition = threading.Condition()
 
     def scan(self):
         found = []
         for path in sorted(self.directory.glob("*.jsonl")):
+            if path in self.closed_paths:
+                continue
             offset = self.offsets.get(path, 0)
             size = path.stat().st_size
             if size < offset:
@@ -43,6 +51,9 @@ class EventHub:
                 for event in found:
                     self.next_id += 1
                     self.events.append((self.next_id, event))
+                    if event.get("event") == "world_end":
+                        self.completed_worlds.add(event.get("world_id") or event["event_file"])
+                        self.closed_paths.add(self.directory / event["event_file"])
                 self.condition.notify_all()
 
     def follow(self):
@@ -55,6 +66,10 @@ class EventHub:
                 self.condition.wait(timeout)
             return [(identifier, event) for identifier, event in self.events
                     if identifier > cursor][:200]
+
+    def progress(self):
+        with self.condition:
+            return len(self.completed_worlds), self.total_worlds
 
 
 def handler(hub):
@@ -77,12 +92,20 @@ def handler(hub):
             self.send_header("Cache-Control", "no-store"); self.send_header("X-Accel-Buffering", "no")
             self.end_headers()
             try:
+                last_progress = None
                 while True:
                     batch = hub.batch(cursor)
                     if not batch: self.wfile.write(b": heartbeat\n\n")
                     for identifier, event in batch:
                         payload = json.dumps(event, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
                         self.wfile.write(f"id: {identifier}\ndata: {payload}\n\n".encode()); cursor = identifier
+                    progress = hub.progress()
+                    if progress != last_progress:
+                        payload = json.dumps({"event": "observer_progress",
+                                              "completed_worlds": progress[0],
+                                              "total_worlds": progress[1]}, separators=(",", ":"))
+                        self.wfile.write(f"data: {payload}\n\n".encode())
+                        last_progress = progress
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError): pass
         def log_message(self, *_): pass

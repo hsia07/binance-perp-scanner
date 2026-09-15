@@ -6,6 +6,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 from v17_usdt_environment import V17USDTEnv, usdt_only
+from run_v17_certification_world import fake_mapping
 
 
 def test_usdt_filter_is_exact_and_preserves_order():
@@ -41,3 +42,13 @@ def test_locked_data_contains_only_usdt_after_adapter_load():
         assert env.vector_cache_identity() == "6f42e7424b9695346500a8e5826a91d47f2c6a728fb81fa887a714b4d597115b"
         assert isinstance(env._vector_matrix, np.memmap)
         assert env._vector_matrix.shape == (548, 752_993)
+
+    circular = env.nullmap("symbolwise_circular_outcome_shift", 1_070_017)
+    monthly = env.nullmap("within_month_outcome_permutation", 1_170_017)
+    fake = fake_mapping(env, 1_270_017)
+    for partition in env.part.values():
+        rows = np.flatnonzero(partition & env.valid)
+        for mapping in (circular, monthly, fake):
+            assert np.array_equal(np.sort(mapping[rows]), rows)
+        assert np.array_equal(env.sym[circular[rows]], env.sym[rows])
+        assert np.array_equal(env.month[monthly[rows]], env.month[rows])

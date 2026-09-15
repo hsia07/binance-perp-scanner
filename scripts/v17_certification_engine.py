@@ -352,6 +352,17 @@ def empirical_p(observed: float | None, nulls: list[float | None]) -> float:
     return (1 + sum(x >= observed for x in scores)) / (1 + len(scores))
 
 
+def wilson_upper(successes: int, trials: int, z: float = 1.6448536269514722) -> float:
+    """One-sided 95% Wilson upper bound for a binomial false-positive rate."""
+    if trials <= 0 or successes < 0 or successes > trials:
+        raise ValueError("invalid binomial counts")
+    rate = successes / trials
+    denominator = 1 + z * z / trials
+    center = rate + z * z / (2 * trials)
+    radius = z * math.sqrt(rate * (1 - rate) / trials + z * z / (4 * trials * trials))
+    return (center + radius) / denominator
+
+
 def aggregate(records: list[dict], spec: dict) -> dict:
     expected = make_world_plan(spec)
     by_id = {x["world"]["world_id"]: x for x in records}
@@ -372,12 +383,17 @@ def aggregate(records: list[dict], spec: dict) -> dict:
         fake_kings.append(bool(item["validation_gate_pass"] and
                                empirical_p(item["world_statistic"], circular) < spec["statistics"]["alpha"] and
                                empirical_p(item["world_statistic"], month) < spec["statistics"]["alpha"]))
-    false_king_rate = sum(fake_kings) / len(fake_kings)
+    false_king_count = sum(fake_kings)
+    false_king_rate = false_king_count / len(fake_kings)
+    false_king_rate_upper95 = wilson_upper(false_king_count, len(fake_kings))
     passed = bool(primary["validation_gate_pass"] and
                   max(p_circular, p_month) < spec["statistics"]["alpha"] and
-                  false_king_rate <= spec["statistics"]["maximum_false_king_rate"])
+                  false_king_rate_upper95 <= spec["statistics"]["maximum_false_king_rate"])
     return {"status": "PASS" if passed else "FAIL", "certified_edge": passed,
             "primary_real_world": "real:0000", "primary_validation_gate_pass": primary["validation_gate_pass"],
             "p_circular": p_circular, "p_within_month": p_month,
-            "binding_p": max(p_circular, p_month), "false_king_rate": false_king_rate,
+            "binding_p": max(p_circular, p_month),
+            "false_king_count": false_king_count,
+            "false_king_rate": false_king_rate,
+            "false_king_rate_upper95": false_king_rate_upper95,
             "world_count": len(records), "fixed_plan_hash": digest([asdict(x) for x in expected])}
