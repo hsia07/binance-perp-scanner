@@ -32,14 +32,8 @@ jobs:
           run-id: 34782926882
           github-token: ${{ github.token }}
 
-      - name: Download locked gene registry
-        uses: actions/download-artifact@v4
-        with:
-          name: universal-factor-zoo-v14-gene-registry-v1-fix1
-          path: v15_substrate
-          repository: hsia07/binance-perp-scanner
-          run-id: 34756780487
-          github-token: ${{ github.token }}
+      - name: Install locked v17 outcome-blind registry view
+        run: cp research_specs/v17_gene_registry.csv v15_substrate/gene_registry.csv
 
       - name: Run preregistered BTC-only fixed baseline screen
         run: |
