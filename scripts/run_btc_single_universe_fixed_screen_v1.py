@@ -116,11 +116,18 @@ def main() -> None:
         type=Path,
         default=Path("research_notes/btc_single_universe_fixed_screen_v1_result.json"),
     )
+    parser.add_argument(
+        "--data-root",
+        type=Path,
+        default=None,
+        help="Path-only override for the locked substrate location; research parameters remain those in the hashed spec.",
+    )
     args = parser.parse_args()
 
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
     validate_spec(spec)
-    env = base.environment(Path(spec["data_root"]))
+    resolved_data_root = args.data_root if args.data_root is not None else Path(spec["data_root"])
+    env = base.environment(resolved_data_root)
     universe = target_symbol_mask(env, spec["target_symbol"])
     results = [evaluate(env, spec, hypothesis, universe) for hypothesis in spec["hypotheses"]]
 
@@ -138,6 +145,7 @@ def main() -> None:
         ),
         "vector_cache_manifest_sha256": env.vector_cache_identity(),
         "input_integrity": env.integrity,
+        "data_root_override_used": args.data_root is not None,
         "target_symbol": spec["target_symbol"],
         "target_symbol_rows": int(universe.sum()),
         "target_symbol_valid_rows": int((universe & env.valid).sum()),
