@@ -55,19 +55,24 @@ def evaluate(env, spec: dict, hypothesis: dict, universe_mask: np.ndarray) -> di
     aggregate["trades"] = int(sum(item["n"] for item in folds))
     aggregate["entry_anchors"] = int(sum(item["effective_anchor_count"] for item in folds))
     aggregate["positive_expectancy_folds"] = int(
-        sum(item["expectancy_r"] > 0 for item in folds)
+        sum(
+            item["expectancy_r"] is not None and item["expectancy_r"] > 0
+            for item in folds
+        )
+    )
+    zero_cost_total = sum(
+        float(item["zero_cost_expectancy_r_posthoc"]) * int(item["n"])
+        for item in folds
+        if int(item["n"]) > 0 and item["zero_cost_expectancy_r_posthoc"] is not None
     )
     aggregate["zero_cost_expectancy_r_posthoc"] = (
-        float(
-            sum(item["zero_cost_expectancy_r_posthoc"] * item["n"] for item in folds)
-            / aggregate["trades"]
-        )
-        if aggregate["trades"]
-        else None
+        zero_cost_total / aggregate["trades"] if aggregate["trades"] else None
     )
     aggregate["cost_drag_r_posthoc"] = (
         None
         if aggregate["trades"] == 0
+        or aggregate["zero_cost_expectancy_r_posthoc"] is None
+        or aggregate["expectancy_r"] is None
         else aggregate["zero_cost_expectancy_r_posthoc"] - aggregate["expectancy_r"]
     )
 
