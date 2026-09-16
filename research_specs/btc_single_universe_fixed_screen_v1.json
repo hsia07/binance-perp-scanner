@@ -1,0 +1,93 @@
+{
+  "spec_id": "btc-single-universe-fixed-screen-v1",
+  "status": "PREREGISTERED_ADAPTIVE_DIAGNOSTIC_ONLY",
+  "evidence_boundary": {
+    "all_development_is_adaptive": true,
+    "final_holdout_read": false,
+    "may_certify_or_deploy": false,
+    "no_evolution": true,
+    "no_candidate_selection": true,
+    "hypotheses_reported_individually": true,
+    "gods_overlay_enabled": false,
+    "rule": "This screen only asks whether a simple BTC-only baseline shows stable cost-adjusted edge. Gods may not rescue a failed baseline and are not evaluated unless a separately frozen successor experiment is authorized."
+  },
+  "target_symbol": "BTCUSDT",
+  "data_root": "C:/v17_certification_data",
+  "folds": [
+    {"id": "fold_1", "start": "2023-09-13T00:00:00Z", "end": "2024-03-01T00:00:00Z"},
+    {"id": "fold_2", "start": "2024-03-03T00:00:00Z", "end": "2024-09-01T00:00:00Z"},
+    {"id": "fold_3", "start": "2024-09-03T00:00:00Z", "end": "2025-03-01T00:00:00Z"},
+    {"id": "fold_4", "start": "2025-03-03T00:00:00Z", "end": "2025-09-01T00:00:00Z"}
+  ],
+  "anchor_spacing_hours": 6,
+  "exit_geometry": {
+    "stop_atr": 1.5,
+    "take_profit_atr": 2.0,
+    "maximum_hold_hours": 24,
+    "reason": "Reuses the already disclosed fixed-screen geometry rather than tuning a new exit against seen Development outcomes."
+  },
+  "bootstrap": {
+    "block_days": 7,
+    "resamples": 5000,
+    "one_sided_lower_tail": 0.05,
+    "world_id": "adaptive-btc-fixed-baselines-v1"
+  },
+  "diagnostic_gate": {
+    "aggregate_minimum_trades": 200,
+    "aggregate_minimum_entry_anchors": 120,
+    "per_fold_minimum_entry_anchors": 30,
+    "minimum_positive_expectancy_folds": 3,
+    "aggregate_bootstrap_lcb_expectancy_operator": ">",
+    "aggregate_bootstrap_lcb_expectancy_r": 0.0
+  },
+  "hypotheses": [
+    {
+      "id": "BTC_H1_LONG_BREAKOUT_CONTINUATION",
+      "rationale": "BTC with positive 72-hour and 24-hour momentum, trading near its 24-hour high with at least normal six-hour volume, represents a simple trend-continuation hypothesis.",
+      "side": "long",
+      "conditions": [
+        {"factor": "ret_72h", "operator": ">=", "value": 0.03},
+        {"factor": "ret_24h", "operator": ">=", "value": 0.01},
+        {"factor": "distance_to_24h_high", "operator": ">=", "value": -0.015},
+        {"factor": "quotevol_6h_vs_7d_mean6h", "operator": ">=", "value": 1.0}
+      ]
+    },
+    {
+      "id": "BTC_H2_SHORT_BREAKDOWN_CONTINUATION",
+      "rationale": "BTC with negative 72-hour and 24-hour momentum, trading near its 24-hour low with at least normal six-hour volume, represents the symmetric downside trend-continuation hypothesis.",
+      "side": "short",
+      "conditions": [
+        {"factor": "ret_72h", "operator": "<=", "value": -0.03},
+        {"factor": "ret_24h", "operator": "<=", "value": -0.01},
+        {"factor": "distance_to_24h_low", "operator": "<=", "value": 0.015},
+        {"factor": "quotevol_6h_vs_7d_mean6h", "operator": ">=", "value": 1.0}
+      ]
+    },
+    {
+      "id": "BTC_H3_LONG_TREND_OI_CONFIRM",
+      "rationale": "Positive BTC trend accompanied by rising open interest may represent participation-backed continuation; extreme positive funding is excluded to avoid the most crowded long state.",
+      "side": "long",
+      "conditions": [
+        {"factor": "ret_72h", "operator": ">=", "value": 0.03},
+        {"factor": "ret_24h", "operator": ">=", "value": 0.01},
+        {"factor": "open_interest_change_24h", "operator": ">=", "value": 0.02},
+        {"factor": "latest_realized_funding", "operator": "<=", "value": 0.0015}
+      ]
+    },
+    {
+      "id": "BTC_H4_SHORT_TREND_OI_CONFIRM",
+      "rationale": "Negative BTC trend accompanied by rising open interest may represent participation-backed downside continuation; extreme negative funding is excluded to avoid the most crowded short state.",
+      "side": "short",
+      "conditions": [
+        {"factor": "ret_72h", "operator": "<=", "value": -0.03},
+        {"factor": "ret_24h", "operator": "<=", "value": -0.01},
+        {"factor": "open_interest_change_24h", "operator": ">=", "value": 0.02},
+        {"factor": "latest_realized_funding", "operator": ">=", "value": -0.0015}
+      ]
+    }
+  ],
+  "successor_rule": {
+    "if_no_hypothesis_passes": "STOP. Do not add Gods, evolution, threshold tuning, or a new exit geometry to rescue the result.",
+    "if_one_or_more_pass": "Freeze the passing baseline definitions, then preregister a separate paired BASELINE_ONLY vs BASELINE_PLUS_GODS vs FAKE_GODS experiment. Gods remain allow/block only and cannot create entries or change SL/TP/size."
+  }
+}
